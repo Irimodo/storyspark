@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#fff8ec" />
     <title>storyspark</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="assets/tailwind.css" />
     <style>
       /* Zpix by SolidZORO; see the project license for educational-use terms. */
       @font-face {
@@ -102,6 +102,23 @@
         height: 100%;
         object-fit: cover;
         image-rendering: pixelated;
+      }
+
+      #eventCg {
+        opacity: 0;
+        transition: opacity 500ms ease;
+        pointer-events: none;
+      }
+
+      #eventCg.is-visible {
+        opacity: 1;
+      }
+
+      #eventCgImage {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        image-rendering: auto;
       }
 
       .vn-character.is-visible {
@@ -524,6 +541,9 @@
         <div id="endingCg" class="absolute inset-0 z-[5] hidden opacity-0" aria-hidden="true">
           <img id="endingCgImage" alt="" />
         </div>
+        <div id="eventCg" class="absolute inset-0 z-[4] hidden opacity-0 transition-opacity duration-500 pointer-events-none" aria-hidden="true">
+          <img id="eventCgImage" alt="" class="w-full h-full object-contain" />
+        </div>
         <img id="characterSprite" decoding="async" src="男生素材/男生立绘.webp" alt="小星" class="vn-character absolute z-[2] object-cover object-top" onerror="handleSpriteError(this)" />
         <div id="choicePanel" class="absolute bottom-[31%] left-1/2 z-10 hidden w-[min(90%,620px)] -translate-x-1/2 flex-col gap-3"></div>
         <div id="endingBanner" class="absolute left-1/2 top-[18%] z-10 hidden w-[min(90%,760px)] -translate-x-1/2 bg-transparent px-5 py-4 text-center text-base font-bold leading-relaxed text-amber-100 sm:text-xl" role="status"></div>
@@ -832,6 +852,7 @@
           safetyResumeDialoguePageIndex: 0,
           roundStartedAt: 0,
           starlight: 0,
+          carryStarlight: 0,
           selfDenial: false,
           week1Choices: {},
           validMetaInput: false,
@@ -843,6 +864,8 @@
           week1EndLines: null,
           week1EndIndex: 0,
           week1EndBranch: "",
+          eventCg: "",
+          eventCgCharacter: "",
           currentNode: "",
         };
       }
@@ -893,6 +916,90 @@
           image: "第一周图片/夜晚星空.webp",
           guidance: "故事发生在夜晚星空。",
         },
+        // —— 第二周 · 心底的小孤单 ——
+        w2dorm: { label: "宿舍·熄灯后", image: "第二周图片/寝室.png", guidance: "六人间宿舍，熄灯后的夜晚。" },
+        w2contacts: { label: "通讯录", image: "第二周图片/通讯录.png", guidance: "手机通讯录停在“妈妈”两个字上。" },
+        w2busStop: { label: "周日公交站", image: "第二周图片/妈妈塞橘子.png", guidance: "周日下午的公交站，妈妈把橘子塞进书包。" },
+        w2busWindow: { label: "公交车窗", image: "第二周图片/公交车窗.png", guidance: "公交车内靠窗的座位。" },
+        w2dormTop: { label: "宿舍俯视", image: "第二周图片/宿舍俯拍.png", guidance: "宿舍高位俯视的夜晚。" },
+        w2radio: { label: "深夜电台", image: "第二周图片/电台.png", guidance: "熄灯后手机屏幕的微光。" },
+        w2balcony: { label: "阳台衣架", image: "第二周图片/阳台衣架被风.png", guidance: "宿舍阳台的夜风。" },
+        w2bedboard: { label: "宿舍床铺", image: "第二周图片/对面床板吱呀.png", guidance: "宿舍床铺的细节。" },
+        w2memo: { label: "备忘录", image: "第二周图片/备忘录空白页与光标.png", guidance: "手机备忘录空白页，光标在闪。" },
+        w2dawn: { label: "天亮前的走廊", image: "第二周图片/天亮前的走廊窗.png", guidance: "宿舍走廊尽头的窗，天亮前。" },
+        w2sms: { label: "妈妈的两条短信", image: "第二周图片/妈妈的两条短信.png", guidance: "老人机屏幕上的短信。" },
+        w2corridor: { label: "清晨的走廊", image: "第二周图片/走廊里小星眨眼说“早”.png", guidance: "清晨学校走廊，小星回头眨眼。" },
+        w2notice: { label: "通知栏", image: "第二周图片/通知栏“树洞一直开着”.png", guidance: "手机通知栏的一行小字。" },
+        w2sky: { label: "宿舍窗外的星空", image: "第二周图片/宿舍窗外的星空.png", guidance: "宿舍窗外的夜空。" },
+
+        // —— 第三周 · 身边人的小温暖 ——
+        w3meeting: { label: "家长会教室", image: "第三周图片/家长会教室·俯视.png", guidance: "家长会时的教室，高位俯视。" },
+        w3sign: { label: "签到表", image: "第三周图片/签到表·第三排空格.png", guidance: "签到表第三排中间的空格。" },
+        w3emptySeat: { label: "空着的家长席", image: "第三周图片/空着的家长席.png", guidance: "最后一排旁边那半张空桌。" },
+        w3teacher: { label: "讲台前", image: "第三周图片/讲台前班主任念名字.png", guidance: "班主任在讲台前念名字。" },
+        w3stairs: { label: "楼梯间", image: "第三周图片/楼梯间声控灯与水磨石台阶.png", guidance: "楼梯间的声控灯与水磨石台阶。" },
+        w3teacherEnd: { label: "走廊尽头", image: "第三周图片/走廊尽头周老师与保温袋.png", guidance: "走廊尽头的周老师，拎着保温袋。" },
+        w3playground: { label: "校门口空操场", image: "第三周图片/校门口空操场与国旗绳.png", guidance: "校门口的空操场，国旗绳在响。" },
+        w3documentary: { label: "纪录片教室", image: "第三周图片/周三下午教室·纪录片鱼群.png", guidance: "周三下午放纪录片的教室。" },
+        w3three: { label: "桌角三样东西", image: "第三周图片/桌角三样东西：橘子、纸鹤、橡皮.png", guidance: "桌角并排的橘子、纸鹤和橡皮。" },
+        w3orange: { label: "剥开的橘子", image: "第三周图片/剥开的橘子.png", guidance: "剥开分成八瓣的橘子。" },
+        w3bus: { label: "放学公交站", image: "第三周图片/放学公交站与后退路灯.png", guidance: "放学后的公交站与后退的路灯。" },
+        w3alley: { label: "无灯的巷子", image: "第三周图片/无灯巷子·奶奶家厨房的黄灯.png", guidance: "无灯巷子尽头，厨房透出的黄光。" },
+        w3noodle: { label: "一碗挂面", image: "第三周图片/一碗清汤挂面与荷包蛋.png", guidance: "一碗清汤挂面，卧一个荷包蛋。" },
+        w3grandma: { label: "拎着馄饨的奶奶", image: "第三周图片/拎着馄饨回来的奶奶.png", guidance: "冬天清晨，奶奶拎着一袋馄饨回来。" },
+        w3sms: { label: "打错字的短信", image: "第三周图片/两条打错字的短信.png", guidance: "老人机屏幕上的两条短信。" },
+        w3stain: { label: "天花板的水渍", image: "第三周图片/天花板上的水渍.png", guidance: "天花板上像歪椭圆的淡淡水渍。" },
+        w3moonlight: { label: "月光", image: "第三周图片/月光从窗帘缝漏进来.png", guidance: "月光从窗帘缝漏进卧室。" },
+        w3morning: { label: "周一早教室", image: "第三周图片/周一早教室·围巾与一颗糖.png", guidance: "周一早晨的教室，围巾和一颗糖。" },
+        w3report: { label: "成绩单", image: "第三周图片/课本里没翻开的成绩单.png", guidance: "课本里没被翻开的成绩单。" },
+
+        // —— 第四周 · 勇敢开口（通用版） ——
+        w4classReg: { label: "课间报名", image: "第四周图片/课间教室（讲台前的报名和分组）.png", guidance: "课间教室，讲台前围着报名的同学。" },
+        w4list: { label: "没填满的名单", image: "第四周图片/桌面上没填满的名单.png", guidance: "桌上只填了一半的名单。" },
+        w4corridor: { label: "走廊·画纸", image: "第四周图片/走廊（小星抱着画纸） CG.png", guidance: "走廊里，小星抱着一卷画纸。" },
+        w4seat: { label: "操场边的长椅", image: "第四周图片/下午的活动场地（操场边的长椅）.png", guidance: "下午的操场，长椅上摊着画纸。" },
+        w4paper: { label: "三格草稿纸", image: "第四周图片/三格话术草稿纸：（加入、请求、表达）.png", guidance: "画着三个小框的草稿纸。" },
+        w4roleplay: { label: "小星在练习", image: "第四周图片/小星做角色扮演 CG.png", guidance: "小星在长椅旁夸张地练习开口。" },
+        w4evening: { label: "傍晚的操场", image: "第四周图片/傍晚的活动场地（收拾东西）.png", guidance: "傍晚的操场，大家收拾东西。" },
+        w4desk: { label: "夜里书桌", image: "第四周图片/夜里书桌（草稿纸背面写“我也想试试”）CG.png", guidance: "夜里台灯下的书桌与草稿纸背面。" },
+        w4join: { label: "主动加入", image: "第四周图片/次日主动加入 CGHappy.png", guidance: "第二天下午，伸手接住飞来的篮球。" },
+        w4note: { label: "桌角的新纸条", image: "第四周图片/桌角的新纸条 CG·Normal.png", guidance: "课桌角上折过的小纸条。" },
+
+        // —— 第五周 · 咽回去的那句话 ——
+        w5rehearsal: { label: "走廊彩排", image: "第五周插图/走廊彩排·人群与钢琴声｜背景.png", guidance: "挤满校服的走廊，钢琴声从音乐教室漫出。" },
+        w5empty: { label: "第三排空位", image: "第五周插图/第三排靠窗的空位｜CG.png", guidance: "第三排靠窗一直空着的那个位子。" },
+        w5stairs: { label: "楼梯口", image: "第五周插图/楼梯口抱着画具的小星｜CG1.png", guidance: "楼梯口抱画具的小星，袖口一片没干的蓝。" },
+        w5art: { label: "美术室", image: "第五周插图/美术室｜背景.png", guidance: "颜料味很重、草稿堆满的美术室。" },
+        w5notebook: { label: "半只蝴蝶", image: "第五周插图/半只蝴蝶的作业本｜道具·核心.png", guidance: "作业本上只画了一半的彩铅蝴蝶。" },
+        w5roof: { label: "天台台阶", image: "第五周插图/天台台阶·两人隔半步坐下｜背景.png", guidance: "天台台阶，两人隔着半步坐下。" },
+        w5schedule: { label: "手写日程表", image: "第五周插图/手写日程表｜道具·核心.png", guidance: "写得很用力的手写日程表。" },
+        w5field: { label: "麦田背景板", image: "第五周插图/麦田背景板｜CG.png", guidance: "画着麦田与全班同学的背景板。" },
+        w5morning: { label: "早读教室", image: "第五周插图/早读教室·林芳堵在门口｜背景.png", guidance: "早读时林芳堵在教室门口。" },
+        w5clap: { label: "教室鼓掌", image: "第五周插图/教室里有人带头鼓掌｜背景变体.png", guidance: "教室里有人带头鼓掌。" },
+        w5stage: { label: "礼堂舞台", image: "第五周插图/礼堂·幕布拉开，灯光打在背景板上｜CG·主视觉.png", guidance: "礼堂幕布拉开，灯光打在麦田背景板上。" },
+        w5wing: { label: "侧幕阴影", image: "第五周插图/侧幕阴影里抹眼睛的小星｜CG.png", guidance: "侧幕阴影里，小星抬手抹眼睛。" },
+        w5desk: { label: "台灯下", image: "第五周插图/台灯下的小书桌与日程表｜背景.png", guidance: "台灯只照亮桌上的日程表。" },
+        w5board: { label: "公告栏", image: "第五周插图/公告栏里多出来的照片｜CG·Happy.png", guidance: "公告栏里多贴了一张比赛照片。" },
+        w5folder: { label: "文件袋", image: "第五周插图/文件袋里的一沓画｜CG·Happy.png", guidance: "文件袋里的一沓画，角落停着歪蝴蝶。" },
+        w5road: { label: "放学路", image: "第五周插图/放学路上被夕阳拉长的影子｜背景·Normal.png", guidance: "放学路上，夕阳把影子拉得很长。" },
+        w5note: { label: "画着蝴蝶的纸条", image: "第五周插图/画着蝴蝶的纸条与未拆封的彩铅｜CG·Normal.png", guidance: "画着蝴蝶的纸条与没拆封的彩铅。" },
+
+        // —— 第六周 · 温暖回音 ——
+        w6media: { label: "多媒体教室", image: "第六周图片/夕阳下的空教室.png", guidance: "多媒体教室，窗帘只拉了一半。" },
+        w6cards: { label: "一叠故事卡", image: "第六周图片/夕阳下的蝴蝶卡片教室.png", guidance: "一叠塑封过的故事卡。" },
+        w6rope: { label: "挂满卡的麻绳", image: "第六周图片/走廊尽头挂满卡的麻绳.png", guidance: "走廊尽头的麻绳上挂满塑封卡片。" },
+        w6poster: { label: "小星的海报", image: "第六周图片/小星的海报｜CG.png", guidance: "走廊墙上手绘的海报：窗、光、蓝蝴蝶。" },
+        w6six: { label: "六张卡片", image: "第六周图片/夕阳下的回音卡投递箱.png", guidance: "六张卡片一字排开。" },
+        w6classroom: { label: "晚自习前的教室", image: "第六周图片/晚自习前的空教室.png", guidance: "晚自习前，人还很少的教室。" },
+        w6pin: { label: "钉图钉", image: "第六周图片/小星踩椅子钉图.png", guidance: "小星站在椅子上把卡片钉到绳上。" },
+        w6box: { label: "回音卡与纸盒", image: "第六周图片/回音卡与门口的纸盒图.png", guidance: "教室门口的纸盒与一叠回音卡。" },
+        w6hall: { label: "家门口的楼道", image: "第六周图片/家门口楼道与厨房美味图.png", guidance: "老居民楼的楼道，门缝透出厨房的暖光。" },
+        w6woodbox: { label: "小木盒", image: "第六周图片/生成带玻璃盖的小木盒图.png", guidance: "报纸半包着、带玻璃盖的小木盒。" },
+        w6mom: { label: "厨房里的妈妈", image: "第六周图片/厨房里背对着的妈妈图.png", guidance: "厨房里背对着镜头做饭的妈妈。" },
+        w6newcard: { label: "被风翻起的新卡", image: "第六周图片/生成绳子上被风翻起的新卡图.png", guidance: "绳上的新卡被风翻起来。" },
+        w6drawer: { label: "抽屉里的彩铅与卡片", image: "第六周图片/抽屉里的彩铅与卡片.png", guidance: "课桌抽屉里的彩铅和卡片。" },
+        w6butterfly: { label: "窗台上的蓝碧凤蝶", image: "第六周图片/窗台上的蓝碧凤蝶.png", guidance: "蓝碧凤蝶停在窗台的花上。" },
+
         black: {
           label: "黑幕",
           image: "",
@@ -944,13 +1051,13 @@
             { speaker: "me_monologue", scene: "rooftopStairs", text: "我没有直接往校门口走，而是鬼使神差地顺着楼梯，一路走到了五楼。", showPartner: false },
             { speaker: "me_monologue", text: "五楼是废弃的旧美术室和通往天台的铁门。天台常年上锁，只有楼梯拐角那扇高窗没锁死，傍晚的时候，风会从那里吹进来。我习惯在心里发闷的时候，一个人跑到这里站一会儿。", showPartner: false },
             { speaker: "me_monologue", text: "踩上最后一级台阶，我猛地停住了脚步。", showPartner: false },
-            { speaker: "me_monologue", text: "窗台下坐着一个人。那人抱着膝盖缩在阴影里，脚边散落着几张被揉皱的彩铅画纸。听到脚步声，那人肩膀一僵，迅速回过头来。", showPartner: false },
+            { speaker: "me_monologue", text: "窗台下坐着一个人。那人抱着膝盖缩在阴影里，脚边散落着几张被揉皱的彩铅画纸。听到脚步声，那人肩膀一僵，迅速回过头来。", showPartner: false, week1EventCG: "stairMeet" },
             { speaker: "user", text: "「……小星？」", showPartner: false },
             { speaker: "me_monologue", text: "是坐在我斜前方的同班同学，小星。", showPartner: false },
             { speaker: "me_monologue", text: "在班里，小星和我完全相反。{TA}画画极好，性格又开朗，黑板报、运动会海报都是{TA}包办。不管谁找{TA}帮忙，{TA}总是笑眯眯地一口答应。可此刻，{TA}的眼眶有点泛红，整个人像被抽干了力气。", showPartner: false },
             { speaker: "小星", text: "「呀，user？你怎么跑到这儿来啦？」", showPartner: true },
             { speaker: "user", text: "「你怎么了？看上去不太好。」", showPartner: true },
-            { speaker: "me_monologue", text: "{TA}撑着膝盖想站起来，脚边却踢到一支滚落的蓝色彩铅。{TA}弯腰去捡，手指微微发抖，一连两次都没捏起来。那个勉强撑起来的笑容，终于一点一点垮了下去。", showPartner: true },
+            { speaker: "me_monologue", text: "{TA}撑着膝盖想站起来，脚边却踢到一支滚落的蓝色彩铅。{TA}弯腰去捡，手指微微发抖，一连两次都没捏起来。那个勉强撑起来的笑容，终于一点一点垮了下去。", showPartner: true, week1EventCG: "bluePencil" },
             { speaker: "小星", text: "「……其实也没什么，就是最近有点累。」", showPartner: true, week1Node: "C" },
 
             { speaker: "me_monologue", week1Label: "M3", text: "我们在沉默里并排坐了一会儿。夕阳把窗户的影子拉得很长，斜斜地切过我们的鞋尖。", showPartner: true },
@@ -1080,157 +1187,1343 @@
             INPUT_2: "今天选过的那些选项里，有没有哪一个，让你觉得『我也有过这样的经历』？"
           },
           week1RetryPrompt: "那换一个更小的问题：最近有没有一件很小的事，让你觉得自己有一点点被需要、或者做得还不错？",
-          cardTitle: "星轨手账卡"
+          cardTitle: "星轨手账卡",
+          goodEnding: "《点亮星星的是微光》已完成：谢谢你，愿意把你的事情告诉我。",
+          normalEnding: "《点亮星星的是微光》已完成：也许下次，你会愿意说出更多。",
+          metaGuidance: "复述玩家提到的具体细节，引用一次玩家前面的选择；不空泛夸奖，不说教，最后轻轻问一个小问题。",
+          endingRule: { minStarlight: 7, requireValidInput: true },
+          endings: {
+            good: [
+              { speaker: "me_monologue", text: "第二天早自习前，我把评价表交到班主任手里。最后一栏，我写着：「擅长制作蝴蝶标本。」" },
+              { speaker: "me_monologue", text: "走廊里，小星远远地看着我。他怀里抱着一卷新的海报——听说这一次，他画的是他自己喜欢的那一版。" },
+              { speaker: "me_monologue", text: "我忽然想，那些被我放进纸箱里的蝴蝶，也许从来没有真正消失过。" },
+              { speaker: "me_monologue", text: "窗外，有一只蓝色的碧凤蝶，停在了窗台的花上。", week1ShowCG: "good" },
+              { speaker: "???", text: "「谢谢你，愿意把你的事情告诉我。」" },
+              { speaker: "???", scene: "black", text: "「那么，下次再见了。」", week1FinalBlack: true }
+            ],
+            normal: [
+              { speaker: "me_monologue", text: "第二天早自习，我把评价表交了上去。最后一栏，总算填上了。" },
+              { speaker: "me_monologue", text: "小星依旧笑眯眯的，和平时一样。但我隐约觉得，他好像在等我，等一个以后才会说出口的回答。" },
+              { speaker: "me_monologue", text: "课间，我在抽屉里发现了一支彩铅，下面压着一张小纸条：「如果哪天想说了，就来顶楼吧。」", week1ShowCG: "normal" },
+              { speaker: "???", text: "「我一直在这里等你。」" },
+              { speaker: "???", scene: "black", text: "「我一直在这里。」", week1FinalBlack: true }
+            ]
+          }
         },
+
         2: {
           title: "心底的小孤单",
-          scene: "treeHollow",
+          scene: "w2dorm",
           script: [
-            { speaker: "me_monologue", text: "熄灯十分钟后，宿舍只剩下呼吸声。", showPartner: false },
-            { speaker: "me_monologue", text: "上铺的室友把被子蒙过头，压低声音在笑，他在和爸妈视频，我听见他妈妈说“今天吃什么了”。", showPartner: false },
-            { speaker: "me_monologue", text: "我摸出手机，通讯录里“妈妈”两个字亮着。我想了很久，怕她在忙，怕她又只问成绩。屏幕自己暗了下去。", showPartner: false },
-            { speaker: "partner", action: "（深夜消息弹出，小星在微光中浮现）", text: "还没睡吧？我这里有个只开给深夜的电台。", showPartner: true, emotion: "default" },
-            { speaker: "me", text: "你怎么知道我没睡。", showPartner: true },
-            { speaker: "partner", text: "熄灯后还在线的人，一般都有点话想说。", showPartner: true, emotion: "default" },
-            { speaker: "me", text: "……没有。", showPartner: true },
-            { speaker: "partner", text: "好，那我先说。我以前也有过，给人打电话，拨出去之前把想说的话在心里练了十遍，接通以后只说了“没事，就是问问”。", showPartner: true, emotion: "sad" },
-            { speaker: "me", text: "然后呢。", showPartner: true },
-            { speaker: "partner", text: "然后挂了电话，更难受。（停顿）后来我发现，那句咽回去的话不会消失，只会变重。", showPartner: true, emotion: "sad" },
-            { speaker: "me", text: "……（打了一行字又删掉）", showPartner: true },
-            { speaker: "partner", text: "不用发给别人。这里可以先把心里的话写下来；如果关系到人身安全，也要找可信任的大人帮忙。", showPartner: true, emotion: "default" },
+            { speaker: "me_monologue", scene: "w2dorm", text: "评价表交上去以后，转眼又是一周。" },
+            { speaker: "me_monologue", text: "宿舍是六人间，晚上十点半准时熄灯。白天这里吵得像菜市场，到了夜里，才安静得能听见每个人翻身的声音。" },
+            { speaker: "me_monologue", text: "熄灯十分钟后，宿舍只剩下呼吸声。" },
+            { speaker: "me_monologue", scene: "w2dormTop", text: "上铺的室友把被子蒙过头，压低声音在笑。他在和爸妈视频，我听见他妈妈在那头问：「今天吃什么了？」" },
+            { speaker: "me_monologue", text: "就这么一句。我盯着天花板上被走廊灯映出的一小块光斑，忽然觉得鼻子有点发酸。" },
+            { speaker: "me_monologue", text: "隔壁床的人在打呼噜，下铺的人在小声背单词。每个人都有自己的一小块夜晚，只有我的这一块，是空的。" },
+            { speaker: "me_monologue", text: "我没有告诉过任何人，其实我有点怕宿舍的夜晚。白天有课、有操场、有排不完的值日，可到了熄灯以后，所有被忙碌压下去的情绪，都会一点一点浮上来。" },
+            { speaker: "me_monologue", scene: "w2contacts", text: "我摸出手机，通讯录里「妈妈」两个字亮着。我想了很久：怕她在忙，怕她已经睡了，怕她一开口，又只问成绩。" },
+            { speaker: "me_monologue", text: "手指停在屏幕上。", week1Node: "A" },
+
+            { speaker: "me_monologue", week1Label: "M1", scene: "w2dorm", text: "屏幕自己暗了下去。" },
+            { speaker: "me_monologue", scene: "w2busStop", text: "记忆滑回了周日下午的公交站。妈妈拎着一袋洗好的橘子，非要塞进我的书包侧袋，说宿舍里又没有水果吃。" },
+            { speaker: "妈妈", text: "「到了学校，给我发个消息。」" },
+            { speaker: "me", text: "「知道了。」" },
+            { speaker: "妈妈", text: "「这周月考的卷子，回来给我看看。」" },
+            { speaker: "me", text: "「……嗯。」" },
+            { speaker: "me_monologue", scene: "w2busWindow", text: "车来了，我没有回头。直到车开出两站，我才发现眼眶有点烫，我把它归结为风太大。" },
+            { speaker: "me_monologue", text: "到宿舍以后，我发了两个字：「到了。」" },
+            { speaker: "me_monologue", scene: "w2sms", text: "过了很久，妈妈回了一句：「嗯，好好学习，别想东西。」" },
+            { speaker: "me_monologue", text: "我对着这条消息看了很久。其实我想回的，不是这个。" },
+            { speaker: "me_monologue", text: "她这条消息，我该怎么想。", week1Node: "B" },
+
+            { speaker: "me_monologue", week1Label: "M2", scene: "w2dorm", text: "那句话，被我咽了回去。" },
+            { speaker: "me_monologue", text: "这个学期的每个周日都是这样。我在心里把想说的话练好几遍，真正发出去的，永远只有「到了」「知道了」「没事」。大人说「你真省心」，我就笑笑。" },
+            { speaker: "me_monologue", text: "时间久了，我好像已经不太会说「我想你」了。" },
+            { speaker: "me_monologue", text: "上个月我拨过一次电话。妈妈接起来的第一句是：「怎么了？出什么事了吗？」我张了张嘴，说：「没事，就是问问。」她说：「没事就早点睡。」" },
+            { speaker: "me_monologue", text: "有时候在食堂排队，听见别人在电话里撒娇，我会下意识看向别处，好像那是一件不该被我听见的事。" },
+            { speaker: "user", text: "（……大概是因为，说了也没什么用吧。）" },
+            { speaker: "me_monologue", text: "枕边的手机忽然震了一下。" },
+            { speaker: "me_monologue", scene: "w2radio", text: "屏幕的微光里，浮现出小星的头像。那个头像我认得，是上周在顶楼楼梯间，陪我坐了很久的人。只不过今天，他的头像不再是笑脸，只是一颗很小的星星。" },
+            { speaker: "小星", text: "「还没睡吧？我这里有个只开给深夜的电台。」" },
+            { speaker: "me_monologue", text: "电台里没有人说话，只有很轻的、像雨点落在窗台上的白噪音。" },
+            { speaker: "me_monologue", text: "我该怎么回他。", week1Node: "C" },
+
+            { speaker: "小星", week1Label: "M3", scene: "w2radio", text: "「熄灯后还在线的人，一般都有点话想说。」" },
+            { speaker: "me", text: "「……没有。」" },
+            { speaker: "me_monologue", text: "我嘴上这么说，手指却停在屏幕上，没有退出对话框。" },
+            { speaker: "小星", text: "「好，那我先说。我以前也有过。给人打电话，拨出去之前，把想说的话在心里练了十遍。接通以后，我只说了一句：『没事，就是问问。』」" },
+            { speaker: "me", text: "「然后呢。」" },
+            { speaker: "小星", text: "「然后挂了电话，更难受。」" },
+            { speaker: "小星", text: "「所以我后来给自己开了这个电台。这样睡不着的时候，至少有个人在听。」" },
+            { speaker: "me_monologue", text: "对话框里的「正在输入」亮了很久，小星才又补了一句。" },
+            { speaker: "me_monologue", text: "我要说点什么呢。", week1Node: "D" },
+
+            { speaker: "小星", week1Label: "M4", scene: "w2radio", text: "「后来我发现，那句咽回去的话不会消失，只会变重。」" },
+            { speaker: "me_monologue", text: "我握着手机，指腹在屏幕上无意识地来回蹭。" },
+            { speaker: "me", text: "「……我今晚，本来也想打给我妈的。」" },
+            { speaker: "me_monologue", text: "发出去以后，我自己都愣了一下。这句话，我连室友都没说过。" },
+            { speaker: "小星", text: "「嗯。想打给她，然后呢？」" },
+            { speaker: "me_monologue", text: "然后呢。", week1Node: "E" },
+
+            { speaker: "小星", week1Label: "M5", scene: "w2radio", text: "「想家不算没什么。而且想一个人，也不是奇怪的事情。」" },
+            { speaker: "小星", text: "「白天我是那个什么都说『好』的人。只有夜里，我才有时间，当一个会说『不好』的人。」" },
+            { speaker: "me_monologue", scene: "w2balcony", text: "我没有回。窗外起了风，阳台上的衣架被吹得轻轻碰了一下。" },
+            { speaker: "me_monologue", scene: "w2bedboard", text: "对面床铺的人翻了个身，床板吱呀响了一声，我下意识屏住了呼吸，直到宿舍重新安静下来。" },
+            { speaker: "me_monologue", text: "我在输入框里打了一行字：「其实我今天……」想了想，又一个字一个字删掉了。" },
+            { speaker: "me_monologue", text: "我到底在怕什么。", week1Node: "F" },
+
+            { speaker: "小星", week1Label: "M6", scene: "w2radio", text: "「不用发给别人。这里可以先把心里的话写下来。」" },
+            { speaker: "小星", text: "「如果哪天，关系到你的人身安全，也要告诉身边可信任的大人。那是另一回事，不能一个人扛着。」" },
+            { speaker: "小星", text: "「我的电台很小，一次只有一个听众。所以你写什么，我都只是听着。」" },
+            { speaker: "me_monologue", scene: "w2memo", text: "我看着屏幕上那两行字，没有立刻回答。过了一会儿，我点开了手机里的备忘录。" },
+            { speaker: "me_monologue", text: "备忘录是空白的，光标一闪一闪，像在等我。" },
+            { speaker: "me_monologue", text: "我想起上周在楼梯间，小星说过的那句话：「擅长做的事情，当然也算啊。」" },
+            { speaker: "me_monologue", text: "那么，说不出口的话，大概也算是一种，值得被好好对待的东西。" },
+            { speaker: "me_monologue", text: "我要写什么呢。", week1Node: "G" },
+
+            { speaker: "me_monologue", week1Label: "M7", scene: "w2memo", text: "放下手机以后，宿舍重新安静下来。" },
+            { speaker: "user", text: "（不管怎么样，今晚好像，不是一个人在熬。）" },
+            { speaker: "me_monologue", text: "上铺的室友已经睡着了，呼吸声很轻，很平稳。我想，也许每个人都在各自的夜晚里，守着各自没说出口的话。" },
+            { speaker: "me_monologue", scene: "w2sky", text: "我慢慢闭上眼睛，窗外的星星还亮着……" },
+            { speaker: "me_monologue", text: "……" },
+            { speaker: "me_monologue", scene: "black", text: "宿舍的灯影、室友的鼾声、窗外的风，都像被谁按下了暂停键。只有屏幕那头，那颗小小的星星还亮着。" },
+            { speaker: "？？", text: "「先别关。」", showPartner: false },
+            { speaker: "me_monologue", text: "那个声音又出现了。像从收音机的底噪里，被谁轻轻拎出来的一根线。" },
+            { speaker: "？？", text: "「今晚的你，和昨夜有什么不一样吗？」", showPartner: false, week1Node: "META" },
+            { speaker: "me_monologue", week1Label: "M8", text: "屏幕的光映在天花板上，一晃一晃的。" },
+            { speaker: "小星", text: "「你愿意把那句话写下来吗？那句没能对爸妈，或者别人说出口的话。」", week1Node: "INPUT" }
+            ],
+          week1Nodes: {
+            A: {
+              title: "A",
+              choices: [
+                { text: "点进通话记录，拇指悬在拨号键上方。", starlight: 1, feedback: [{ speaker: "user", text: "（……再等一下。）" }], merge: "M1" },
+                { text: "把手机扣在枕边，翻了个身。", starlight: 0, feedback: [{ speaker: "user", text: "（算了，明天再说吧。）" }], merge: "M1" },
+                { text: "点开聊天框，打了一个「妈」字。", starlight: 1, feedback: [{ speaker: "user", text: "（然后呢……后面该写什么？）" }], merge: "M1" }
+              ]
+            },
+            B: {
+              title: "B",
+              record: "B",
+              recordLabel: "看着妈妈那句「好好学习，别想东西」的时候",
+              choices: [
+                { id: "B1", summary: "想她只是不太会说话，但关心听起来总是很远", text: "（她只是不太会说话吧……）", starlight: 1, feedback: [{ speaker: "user", text: "（可是她的关心，为什么听起来总是这么远。）" }], merge: "M2" },
+                { id: "B2", summary: "想说「这里有点冷」，但不只是这些", text: "（可是我想说的，不是「到了」。）", starlight: 1, feedback: [{ speaker: "user", text: "（我想说的是，这里有点冷。）" }], merge: "M2" },
+                { id: "B3", summary: "觉得自己又在矫情，把话咽回去", text: "（我又在想东西了。真矫情。）", starlight: 0, selfDenial: true, feedback: [{ speaker: "user", text: "（还是别说了。）" }], merge: "M2" }
+              ]
+            },
+            C: {
+              title: "C",
+              choices: [
+                { text: "「你怎么知道我没睡。」", starlight: 1, feedback: [{ speaker: "小星", text: "「因为你的头像还亮着呀。」" }], merge: "M3" },
+                { text: "「……你怎么也没睡。」", starlight: 1, feedback: [{ speaker: "小星", text: "「睡不着的人，通常会互相找到。」" }], merge: "M3" },
+                { text: "没有回复，只是盯着屏幕。", starlight: 0, feedback: [{ speaker: "小星", text: "「不回也没关系，我在这儿。」" }], merge: "M3" }
+              ]
+            },
+            D: {
+              title: "D",
+              record: "D",
+              recordLabel: "听到他说「然后挂了电话，更难受」的时候",
+              choices: [
+                { id: "D1", summary: "说「我懂」", text: "「……我懂。」", starlight: 2, feedback: [{ speaker: "小星", text: "「嗯。你懂。」" }], merge: "M4" },
+                { id: "D2", summary: "问他后来怎么办了", text: "「那你后来怎么办了？」", starlight: 1, feedback: [{ speaker: "小星", text: "「后来就开始给自己开电台了。」" }], merge: "M4" },
+                { id: "D3", summary: "说你又不是我，怎么知道我懂不懂", text: "「你又不是我，怎么知道我懂不懂。」", starlight: 1, feedback: [{ speaker: "小星", text: "「你说得对，我不知道你的。我只是想说，我也这样过。」" }], merge: "M4" }
+              ]
+            },
+            E: {
+              title: "E",
+              choices: [
+                { text: "「但我不知道该说什么。说想你，好像很奇怪。」", starlight: 2, feedback: [{ speaker: "小星", text: "「不奇怪。想念本来就不需要理由。」" }], merge: "M5" },
+                { text: "「没什么，就是有点想家。」", starlight: 1, feedback: [{ speaker: "小星", text: "「嗯，『有点想家』，也是一句很完整的话。」" }], merge: "M5" }
+              ]
+            },
+            F: {
+              title: "F",
+              choices: [
+                { text: "「我怕说了，她会觉得我不懂事。」", starlight: 1, feedback: [{ speaker: "小星", text: "「这么怕，说明你一直都在很用力地做那个『懂事』的人。」" }], merge: "M6" },
+                { text: "「说了又怎样，她也不会懂的。」", starlight: 0, feedback: [{ speaker: "小星", text: "「说了不一定有用。但不说，它也还在那儿。」" }], merge: "M6" }
+              ]
+            },
+            G: {
+              title: "G",
+              record: "G",
+              recordLabel: "打开备忘录、光标一闪一闪的时候",
+              choices: [
+                { id: "G1", summary: "写下「妈，我其实有点想你」", text: "写下「妈，我其实有点想你。」", starlight: 3, feedback: [{ speaker: "user", text: "（……写出来了。）" }], merge: "M7" },
+                { id: "G2", summary: "写下「妈，我……」，后面空着", text: "写下「妈，我……」，后面空着。", starlight: 2, feedback: [{ speaker: "me_monologue", text: "指尖停在省略号后面，光标还在一闪一闪。" }, { speaker: "user", text: "（先写到这里吧。）" }], merge: "M7" },
+                { id: "G3", summary: "什么都没写，把备忘录关掉", text: "什么都没写，把备忘录关掉。", starlight: 0, feedback: [{ speaker: "me_monologue", text: "屏幕黑下去的一瞬间，我看见了自己的脸。" }, { speaker: "user", text: "（……还是算了。）" }], merge: "M7" }
+              ]
+            },
+            META: {
+              title: "META",
+              choices: [
+                { text: "「你怎么又来了？」", starlight: 0, feedback: [{ speaker: "小星", text: "「因为深夜的电台，本来就只有两个人在听。」" }], merge: "M8" },
+                { text: "「我今天……有点想家。」", starlight: 0, feedback: [{ speaker: "小星", text: "「我知道。」" }, { speaker: "小星", text: "「你刚才那通电话里，已经说了一半。」" }], merge: "M8" },
+                { text: "「你想问什么？」", starlight: 0, feedback: [{ speaker: "小星", text: "「一个很小的问题。只问给还醒着的人。」" }], merge: "M8" }
+              ]
+            },
+            INPUT: {
+              title: "INPUT",
+              choices: [
+                { id: "IN1", summary: "愿意把那句话写下来", text: "「好，我想写下来。」", starlight: 0, feedback: [{ speaker: "小星", text: "「想写出来的话，我会认真读。你不用现在发给任何人。」" }], merge: "INPUT_1" },
+                { id: "IN2", summary: "不知道该怎么写", text: "「我不知道该怎么写。」", starlight: 0, feedback: [{ speaker: "小星", text: "「没关系，那换一个小问题：今天选过的那些选项里，有没有哪一个，让你觉得『这话我也想对谁说过』？」" }], merge: "INPUT_2" },
+                { id: "IN3", summary: "今晚只想听电台", text: "「今晚不想说，就想听你放电台。」", starlight: 0, feedback: [{ speaker: "小星", text: "「好，今晚只放歌。」" }, { speaker: "me_monologue", text: "电台里响起很轻的音乐。" }, { speaker: "小星", text: "「不急，保护好自己的节奏也很酷。想说的时候，树洞一直开着。晚安。」" }], merge: "INPUT_3" }
+              ]
+            }
+          },
+          week1InputPrompts: {
+            INPUT_1: "那句没能对爸妈（或别人）说出口的委屈／想念是……",
+            INPUT_2: "今天选过的选项里，有没有哪一个让你觉得『这话我也想对谁说过』？",
+            INPUT_3: "今晚不想说，那就只放歌。"
+          },
+          week1RetryPrompt: "没关系，那换一个更小的问题：如果只能说三个字给妈妈，你会说哪三个？",
+          skipMetaLine: "「好，今晚只放歌。想说的时候，树洞一直开着。晚安。」",
+          metaGuidance: "原样接住玩家写下的内容，不纠正、不给建议；引用一次玩家前面的选择；用一句话轻轻命名可能的情绪并保留不确定性；最后问一句「说出来之后，心里松了一点点吗」。不劝玩家「要体谅父母」，不承诺保密。",
+          m9Lines: [
+            "「谢谢你，愿意告诉我这一些。」"
           ],
-          choices: ["我想把那句话写出来。", "今晚不想说，就想听你放电台。"],
-          goodIntro: "“想写出来的话，我会认真读。你不用现在发给任何人。”",
-          inputPlaceholder: "那句没能对爸妈（或别人）说出口的委屈／想念是……",
-          aiGuidance: "只做三件事：原样接住玩家写下的内容，不纠正、不给建议；用一句话轻轻命名可能的情绪，保留不确定性；问一句“说出来之后，心里松了一点点吗”。不得劝玩家“要体谅父母”，不承诺保密。",
-          targetTurns: 2,
           cardTitle: "星轨静音卡",
-          goodEnding: "这句话没有发给任何人，但它被好好放下了。《星轨静音卡》已解锁。",
-          normalLines: [
-            "“好，今晚只放歌。（电台里响起很轻的音乐）”",
-            "“不急，保护好自己的节奏也很酷。想说的时候，树洞一直开着。晚安。”",
-          ],
-          normalEnding: "音乐很轻，被子里的世界暖了一点点。",
+          goodEnding: "那句话没有发给任何人，但它被好好放下了。",
+          normalEnding: "有一句话还在等，等一个以后才会说出口的时机。",
+          endingRule: { minStarlight: 7, requireValidInput: true },
+          endings: {
+            good: [
+              { speaker: "me_monologue", scene: "w2dawn", text: "第二天早上，天还没亮透，手机震了一下，是妈妈：「降温了，记得加衣服。」" },
+              { speaker: "me_monologue", text: "我盯着这条消息看了一会儿，回：「知道了。你也是，别太累。」" },
+              { speaker: "me_monologue", text: "和以前相比，只多了半句话。但我忽然觉得，那句没有发出去的话，并不是白写的。" },
+              { speaker: "me_monologue", text: "走廊尽头的窗外，天一点一点亮了起来。" },
+              { speaker: "me_monologue", scene: "w2dorm", text: "上铺的室友探出头，睡眼惺忪地问：「你昨晚是不是也没睡？」我说：「睡了。……后来睡得还挺好。」" },
+              { speaker: "me_monologue", scene: "w2corridor", text: "课间，我在走廊碰见小星。他什么也没问，只是朝我眨了眨眼，用口型说：「早。」我忍不住笑了。" },
+              { speaker: "me_monologue", scene: "w2memo", text: "我把那页备忘录悄悄加了锁。它不属于任何人，只属于那个终于说出口的夜晚。" },
+              { speaker: "me_monologue", text: "也许有些话，不一定要立刻被听见。只要它被好好放下了，就已经算是，朝着家的方向，走了一小步。", week1ShowCG: "good" },
+              { speaker: "???", scene: "black", text: "「这句话没有发给任何人，但它被好好放下了。那么，下次再见了。」", week1FinalBlack: true }
+            ],
+            normal: [
+              { speaker: "me_monologue", scene: "w2radio", text: "音乐很轻，被子里的世界暖了一点点。" },
+              { speaker: "me_monologue", scene: "w2sms", text: "第二天早上，妈妈发来一条消息：「降温了，记得加衣服。」我回了两个字：「知道了。」" },
+              { speaker: "me_monologue", text: "和以前一样。但我隐约觉得，有一句话还在等，等一个以后才会说出口的时机。" },
+              { speaker: "me_monologue", scene: "w2dorm", text: "上铺的室友今晚没有再视频，只是安安静静地在床上看书。我忽然有点羡慕他，又觉得，也许有一天，我也可以。" },
+              { speaker: "me_monologue", scene: "w2notice", text: "手机屏幕暗下去之前，我看见通知栏里有一行小字：「树洞一直开着。」", week1ShowCG: "normal" },
+              { speaker: "???", scene: "black", text: "「我一直在这里等你。」", week1FinalBlack: true }
+            ]
+          }
         },
         3: {
-          title: "身边的小温暖",
-          scene: "desk",
+          title: "身边人的小温暖",
+          scene: "w3meeting",
           script: [
-            { speaker: "me_monologue", text: "周末回到老家，屋子很大，也很静，只有墙上钟表的声音。", showPartner: false },
-            { speaker: "me_monologue", text: "我坐在旧书桌前，作业翻开了一个小时，一个字没写。脑子里一直在放同一部电影：周三发言时我声音发抖，后排有人笑了。", showPartner: false },
-            { speaker: "me_monologue", text: "一遍，两遍，第十遍。笑声一次比一次大。", showPartner: false },
-            { speaker: "partner", action: "（手账本页面自己亮起来，小星浮现在屏幕中央）", text: "喂，别看作业了，看我。", showPartner: true, emotion: "surprised" },
-            { speaker: "me", text: "你怎么进来的。", showPartner: true },
-            { speaker: "partner", text: "手账本呼叫，你桌上那本。来，玩个游戏，叫“感官微光搜寻”。", showPartner: true, emotion: "happy" },
-            { speaker: "me", text: "我没心情。", showPartner: true },
-            { speaker: "partner", text: "不用有心情。规则只有一条：找一个现在能看到的、有颜色的东西。", showPartner: true, emotion: "default" },
-            { speaker: "me", text: "……台灯。是暖黄色的。", showPartner: true },
-            { speaker: "partner", text: "好，那它摸起来呢，有点烫吗？", showPartner: true, emotion: "default" },
-            { speaker: "me", text: "（愣了一下）灯罩边有点温。", showPartner: true },
-            { speaker: "partner", text: "你看，你的脑子刚刚离开了周三。", showPartner: true, emotion: "happy" },
+            { speaker: "me_monologue", scene: "w3meeting", text: "周二是期中考试后的家长会。" },
+            { speaker: "me_monologue", text: "教室被布置成了会议室的样子——课桌拼成长条，上面铺了白纸，角落里摆了几盆从走廊搬来的绿萝，叶片上还沾着水。" },
+            { speaker: "me_monologue", text: "家长们陆续到了。有人在门口和班主任握手，有人弯着腰找自家孩子的座位号，有人带了一袋橘子放在桌上。教室里渐渐热闹起来，羽绒服摩擦的沙沙声，保温杯拧开的声响。" },
+            { speaker: "me_monologue", text: "我坐在最后一排自己的位置上，帮班主任递签到表。" },
+            { speaker: "me_monologue", scene: "w3sign", text: "签到表上的名字一个一个被填满。" },
+            { speaker: "me_monologue", text: "第三排的那一格一直是空的。那是我的位置对应的家长席。" },
+            { speaker: "me_monologue", text: "签到表传了三轮，第三排中间的空格始终没有人填。" },
+            { speaker: "me_monologue", text: "班主任看了那格一眼，没有说话，把签到表收走了。" },
+            { speaker: "me_monologue", scene: "w3teacher", text: "家长会开始以后，班主任在前面讲期中的整体情况。讲完了整体，又讲了几个进步比较大的同学。" },
+            { speaker: "me_monologue", text: "我听到自己的名字。" },
+            { speaker: "班主任", text: "「这半学期进步最明显的是——」班主任念了我的名字，停了一下，「语文和数学都有不小的提升，尤其是作文，写得很认真。」" },
+            { speaker: "me_monologue", text: "下面有家长鼓掌。掌声不大，但在教室里显得格外清楚。" },
+            { speaker: "me_monologue", scene: "w3emptySeat", text: "我低着头，指甲掐进手心里。旁边座位的家长转头看了我一眼，又转回去了。" },
+            { speaker: "me_monologue", text: "家长会结束以后，家长们三三两两地往外走。有人拉着班主任在走廊上说悄悄话，有人绕到孩子座位旁翻开课桌里的作业本看了看。教室空了一半。" },
+            { speaker: "me_monologue", scene: "w3teacher", text: "班主任叫住了我。她站在讲台边，手里拿着一沓成绩单，翻出一张递给我。" },
+            { speaker: "班主任", text: "「你自己看看。」" },
+            { speaker: "me_monologue", text: "成绩单上，我的总分比上一次多了四十一分。" },
+            { speaker: "班主任", text: "「你妈妈打电话跟我说她来不了，让我转告你——」她停了一下，「她说她知道你很努力。」" },
+            { speaker: "me_monologue", text: "我接过成绩单，没有说话。" },
+            { speaker: "班主任", text: "「我也觉得，你这半学期确实不一样了。作文里写的东西，能看出来不是凑字数的。」" },
+            { speaker: "me_monologue", text: "她的声音没有特别大。教室里只剩三四个人了，窗外走廊上的脚步声渐渐远了。我捏着成绩单，纸角硌在虎口上，有一点疼。" },
+            { speaker: "me_monologue", text: "我该相信哪一句呢。", week1Node: "A" },
+
+            { speaker: "me_monologue", week1Label: "M1", scene: "w3stairs", text: "我收好成绩单，跟着人群往教室外走。" },
+            { speaker: "me_monologue", text: "走廊里还有几个家长在跟老师说话。一个阿姨拍了拍自己儿子的肩膀，说「走了，回家吃饭」。那个男生嘟囔了一句什么，两个人一起往楼梯口走了。" },
+            { speaker: "me_monologue", text: "我背着书包，从他们旁边经过。" },
+            { speaker: "me_monologue", text: "楼梯间的声控灯亮着，光打在水磨石台阶上，反射出一种灰白的光。鞋底踩在上面，发出吱的一声。" },
+            { speaker: "me_monologue", text: "走到二楼拐角的时候，身后有人喊了一声。" },
+            { speaker: "周老师", scene: "w3teacherEnd", text: "「同学——」" },
+            { speaker: "me_monologue", text: "我回过头。是隔壁班的语文老师，姓周。她站在走廊尽头，手里拿着一个保温袋。" },
+            { speaker: "周老师", text: "「你是不是上次作文比赛拿了个鼓励奖的那个？」" },
+            { speaker: "me", text: "「那个比赛好像没什么人报名……」" },
+            { speaker: "周老师", text: "「报名少也是奖啊。你那篇写的是你奶奶吧？我记得有一句——『她的手背上有一块疤，是年轻时割稻子留下的』。」" },
+            { speaker: "me_monologue", text: "我站在楼梯拐角，没有动。" },
+            { speaker: "周老师", text: "「写得挺好的。有空可以多写写。」" },
+            { speaker: "me_monologue", text: "她说完就转身回了办公室。保温袋的拉链没拉好，露出半截保温杯的银色外壳。" },
+            { speaker: "me_monologue", text: "我站在原地。楼梯间的声控灯灭了。过了几秒，有人从楼下走上来，灯又亮了。" },
+            { speaker: "me_monologue", scene: "w3playground", text: "我继续往下走。夕阳已经落到教学楼后面去了。" },
+            { speaker: "me_monologue", text: "操场上空荡荡的，只有国旗的绳子被风吹得一下一下打在铁杆上，发出清脆的叮当声。" },
+            { speaker: "me_monologue", text: "我往校门口走。今天没有人来接我。和每个周二一样。" },
+            { speaker: "me_monologue", text: "……" },
+
+            { speaker: "me_monologue", scene: "w3documentary", text: "周三下午，最后一节是体育课。入冬以后天黑得早，体育课改成了室内活动课。班主任让自由活动，可以在教室看电影，也可以去图书馆写作业。" },
+            { speaker: "me_monologue", text: "教室里只留了一半的人。投影仪在放一部什么纪录片，画面里的鱼群在蓝色的水里游来游去。我坐在靠窗的位置，翻数学练习册。" },
+            { speaker: "小星", text: "「我妈让我带的，说分给同学吃。」" },
+            { speaker: "me_monologue", text: "小星从后排走过来，把一袋橘子放在我桌角。他拆了一个自己吃，汁水沾在手指上。" },
+            { speaker: "小星", text: "「你吃不吃？」" },
+            { speaker: "me", text: "「不用了。」" },
+            { speaker: "小星", text: "「你每次都说不用。」" },
+            { speaker: "me_monologue", text: "他把一个橘子放在我练习册旁边，没再说什么，回后排去了。" },
+            { speaker: "me_monologue", scene: "w3three", text: "那个橘子皮上有几道浅浅的划痕，蒂那里还连着一片小叶子。我看了它一会儿，没有剥。" },
+            { speaker: "me_monologue", text: "林悦从前排转过来。她手里拿着一沓折好的纸鹤。" },
+            { speaker: "林悦", text: "「美术课作业嘛，要折二十只，我多折了几只。」她把一只淡粉色的纸鹤放在我桌上，「这个颜色好看吧。」" },
+            { speaker: "me", text: "「给我的？」" },
+            { speaker: "林悦", text: "「嗯啊，多出来的。」" },
+            { speaker: "me_monologue", text: "她说完就转回去了。我把纸鹤拿起来。折痕很整齐，翅膀的边角压得薄薄的。" },
+            { speaker: "me_monologue", text: "不是随便折的那种。" },
+            { speaker: "陈阳", text: "「喂——你数学做完了吗？」" },
+            { speaker: "me_monologue", text: "后排的陈阳在跟人下棋。棋下到一半，他忽然扭过头来。" },
+            { speaker: "me", text: "「还差两道。」" },
+            { speaker: "陈阳", text: "「第三大题第二小题你会不会？」" },
+            { speaker: "me", text: "「还在想。」" },
+            { speaker: "陈阳", text: "「我也不会。等我做完了来看看你的。」" },
+            { speaker: "me_monologue", text: "他转回去继续下棋。棋子落在棋盘上，啪嗒一声。" },
+            { speaker: "me_monologue", text: "过了一会儿，前排的一个女生回过头。我忘了她叫什么名字——好像姓赵，坐在林悦前面两排。" },
+            { speaker: "me_monologue", text: "她递过来一块橡皮。" },
+            { speaker: "女生", text: "「你的橡皮掉地上了。」" },
+            { speaker: "me_monologue", text: "我低头看了看，确实，我的橡皮滚到了过道上。" },
+            { speaker: "me", text: "「谢谢。」" },
+            { speaker: "me_monologue", text: "她把橡皮放在我桌角，转过身去了。那块橡皮上有一个铅笔戳的小洞。是上个月我自己戳的，上课走神的时候。" },
+            { speaker: "me_monologue", text: "她居然注意到了，是它从桌上掉下去的。" },
+            { speaker: "me_monologue", text: "教室里纪录片还在放。画面里的鱼群穿过一片珊瑚，又游远了。投影仪的光打在前排同学的背上，影子随着水波一起一伏。" },
+            { speaker: "me_monologue", scene: "w3three", text: "我把橘子、纸鹤、橡皮并排放在桌角。橘子在最左边，纸鹤在中间，橡皮在最右边。" },
+            { speaker: "me_monologue", text: "下午快结束的时候，班主任进来了一趟。" },
+            { speaker: "班主任", text: "「明天有降温，多穿点。住校的同学记得把被子换厚的。」" },
+            { speaker: "me_monologue", text: "她说完，在教室里扫了一圈。走到我旁边的时候，她停了一下。" },
+            { speaker: "班主任", text: "「你明天回家吧？」" },
+            { speaker: "me", text: "「嗯，周五回去。」" },
+            { speaker: "班主任", text: "「路上冷，围巾记得戴。」" },
+            { speaker: "me", text: "「好。」" },
+            { speaker: "me_monologue", text: "她点了点头，往前排走了。" },
+            { speaker: "me_monologue", text: "放学铃响了。教室里一下子闹起来。" },
+            { speaker: "小星", text: "「橘子吃了没？」" },
+            { speaker: "me_monologue", text: "小星在后排喊了一声。我低头看了看——橘子还在桌角。我把它拿起来，剥开了。" },
+            { speaker: "me_monologue", scene: "w3orange", text: "橘皮裂开的时候，汁水溅了一点在手背上，凉凉的，带着酸涩的甜味。橘子分成八瓣，每一瓣都小小的。我吃了两瓣，把剩下的用纸巾包好，放进了书包侧袋。" },
+            { speaker: "小星", text: "「吃了？」" },
+            { speaker: "me", text: "「吃了。」" },
+            { speaker: "小星", text: "「那纸鹤呢？」" },
+            { speaker: "me", text: "「放笔袋里了。」" },
+            { speaker: "me_monologue", text: "他笑了一下，没再说话。" },
+            { speaker: "陈阳", text: "「数学第三大题——你做了没有？」" },
+            { speaker: "me", text: "「做了一半。」" },
+            { speaker: "陈阳", text: "「明天给我看看呗。」" },
+            { speaker: "me", text: "「好。」" },
+            { speaker: "陈阳", text: "「围巾记得戴啊，明天降温。」" },
+            { speaker: "me_monologue", text: "他往门口走了两步，又回过头说了这一句，说完就跑了。" },
+            { speaker: "me_monologue", text: "他们为什么对我这样呢。", week1Node: "B" },
+
+            { speaker: "me_monologue", week1Label: "M2", scene: "w3bus", text: "放学铃响了很久以后。" },
+            { speaker: "me_monologue", text: "我背着书包走出教学楼。天已经暗了一半，操场上最后一点光从西边的天际线上收走，只剩下旗杆顶端的一点反光。" },
+            { speaker: "me_monologue", text: "电动车的灯从人群中间穿过来，照亮了地面上几片落叶。我走到公交站台的时候，旁边站着一个同班同学。是那个递橡皮给我的女生，好像叫赵什么。她也背着书包，手里拿着一杯热豆浆。" },
+            { speaker: "女生", text: "「你也坐这路车？」" },
+            { speaker: "me", text: "「嗯。」" },
+            { speaker: "女生", text: "「我怎么没见过你坐？」" },
+            { speaker: "me", text: "「我——平时走得晚。」" },
+            { speaker: "me_monologue", text: "她没有再问。站台上风很大，吹得广告牌的边角啪啪响。她把手里的豆浆换了一只手，另一只手缩进了袖子里。" },
+            { speaker: "me_monologue", text: "公交车来了。车门打开的时候，一股柴油味混着暖气扑出来。我上了车，在后排靠窗的位置坐下。她也上来了，坐在前排。" },
+            { speaker: "me_monologue", scene: "w3bus", text: "车子开起来以后，窗外的路灯一盏一盏往后退。暖黄色的光一格一格地扫过车窗，落在座椅靠背上，又滑走了。" },
+            { speaker: "me_monologue", text: "到了某一站，她站起来准备下车。经过我旁边的时候，她停了一下。" },
+            { speaker: "女生", text: "「那个——你的橡皮上有个洞。」" },
+            { speaker: "me", text: "「嗯，我上课戳的。」" },
+            { speaker: "女生", text: "「我知道。」" },
+            { speaker: "me_monologue", text: "她下了车。车门关上的时候，一股冷风灌进来，又很快被暖气压回去了。" },
+            { speaker: "me_monologue", text: "我靠在车窗上。玻璃冰凉的，贴着太阳穴，有一种钝钝的凉。" },
+            { speaker: "me_monologue", text: "她说「我知道」。不是「我看到了」，是「我知道」。意思是，她不是今天才注意到那块橡皮的。" },
+            { speaker: "me_monologue", text: "我把手伸进书包侧袋，摸到了那个用纸巾包着的橘子。纸巾已经被橘子皮上的油浸透了，捏起来有一点软。" },
+            { speaker: "me_monologue", text: "车子转弯的时候，车窗外的光忽然全部消失了——驶进了一段没有路灯的路。黑暗里只有对面车道偶尔闪过的车灯，白晃晃地扫一下，又没了。过了一会儿，路灯又亮了。" },
+            { speaker: "me_monologue", text: "我低头看了一眼手机。没有新消息。手机屏幕暗下去，倒映出车窗上映出来的自己的脸。" },
+            { speaker: "me_monologue", scene: "w3alley", text: "我到站了。下了车，冷空气从四面八方钻进领口。站台离奶奶家还有一段路，要走过一条没有路灯的巷子。" },
+            { speaker: "me_monologue", text: "巷子两边是居民楼的侧墙，墙皮有些地方已经脱落了，露出底下灰色的水泥。我的脚步声在巷子里回荡，像有人在后面跟着走。" },
+            { speaker: "me_monologue", text: "前面有光，是奶奶家的厨房灯。窗户里透出来的光照在巷子里的地面上，是那种老旧白炽灯的颜色，黄黄的，边缘有一点模糊。" },
+            { speaker: "me_monologue", text: "我走到门口，从口袋里摸出钥匙。门没锁。" },
+
+            { speaker: "me_monologue", scene: "w3noodle", text: "奶奶在厨房里。灶台上的铁锅冒着热气，排气扇嗡嗡地转着。" },
+            { speaker: "奶奶", text: "「回来啦？」" },
+            { speaker: "me", text: "「嗯。」" },
+            { speaker: "奶奶", text: "「饿不饿？饭快好了。」" },
+            { speaker: "me", text: "「还行。」" },
+            { speaker: "me_monologue", text: "我把书包放在椅子上，在饭桌前坐下。桌面上还有中午没擦干净的油渍，我用手背蹭了一下。奶奶端出来一碗面条——清汤挂面，上面卧了一个荷包蛋，撒了几颗葱花。" },
+            { speaker: "奶奶", text: "「凑合吃吧，今天去赶集，没来得及做菜。」" },
+            { speaker: "me", text: "「够了。」" },
+            { speaker: "me_monologue", text: "我拿起筷子，挑了几根面条。面条有点软，煮过头了。荷包蛋的边缘炸开了一小圈焦的花边。奶奶坐在对面看着我吃。" },
+            { speaker: "奶奶", text: "「怎么样？好吃不？」" },
+            { speaker: "me", text: "「好吃。」" },
+            { speaker: "奶奶", text: "「真的？」" },
+            { speaker: "me", text: "「嗯。」" },
+            { speaker: "me_monologue", text: "其实面条没什么味道。不是奶奶做的问题，是我这两天——吃什么都没有什么味道。" },
+            { speaker: "me_monologue", text: "舌头好像被什么东西蒙住了。酸的、甜的、咸的，到了嘴里都变成了一种含混的、潮湿的涩。我吃了半碗，把筷子放下了。" },
+            { speaker: "me", text: "「吃不下了。」" },
+            { speaker: "奶奶", text: "「怎么才吃这么点？」" },
+            { speaker: "me", text: "「不饿。」" },
+            { speaker: "奶奶", text: "「中午在学校没吃饱？」" },
+            { speaker: "me", text: "「吃了的。」" },
+            { speaker: "me_monologue", text: "奶奶站起来，把碗端过去又倒回锅里。" },
+            { speaker: "奶奶", text: "「是不是我做得不好吃？」" },
+            { speaker: "me", text: "「不是。」" },
+            { speaker: "奶奶", text: "「那你咋吃这么少？」" },
+            { speaker: "me", text: "「——不饿。」" },
+            { speaker: "me_monologue", text: "奶奶没有再问。她把锅里的面条用筷子拨了拨，盖上锅盖，在围裙上擦了擦手。灶台上的火关了，排气扇还在转。厨房一下子安静下来，只剩下排气扇嗡嗡的声音。" },
+            { speaker: "me_monologue", scene: "w3stain", text: "我回到房间躺在床上，盯着天花板。天花板上有一块水渍，形状像一个歪掉的椭圆。不知道什么时候漏的水。看了很久，眼睛酸了。" },
+            { speaker: "me_monologue", text: "有时候就是这样莫名其妙。不是发生了什么不好的事情。只是——有一个地方空着。" },
+            { speaker: "me_monologue", text: "那个地方不是胃，不是牙齿，不是手指。说不清楚在哪里。但它一直空着，像一口塞了棉花的井。" },
+            { speaker: "me_monologue", text: "要不要跟奶奶说呢。", week1Node: "C" },
+
+            { speaker: "me_monologue", week1Label: "M3", scene: "w3grandma", text: "周末的早晨，阳光从窗帘缝里挤进来。我醒得很早。" },
+            { speaker: "me_monologue", text: "昨天夜里醒了一次，听到了隔壁房间里奶奶翻身的声音，床板吱嘎响了一下，然后又迷迷糊糊睡着了。" },
+            { speaker: "me_monologue", text: "爬起来的时候，厨房里没有声音。灶台是凉的，铁锅里是空的。排气扇没转。奶奶不在厨房。" },
+            { speaker: "me_monologue", text: "我看了一眼墙上的挂钟。七点四十。奶奶通常六点半就起来做饭了。" },
+            { speaker: "me_monologue", text: "我穿上外套，走到院子里。院门开着。巷子口有个卖早点的推车，平时停在那里，今天是周末，推车换了位置，往东移了二十米。" },
+            { speaker: "me_monologue", text: "我看不到奶奶。过了大概十分钟，巷子口传来了脚步声。" },
+            { speaker: "me_monologue", text: "奶奶回来了。她穿着那件深蓝色的棉袄，领口磨得发白，手里拎着一个塑料袋。塑料袋里装着一碗用保鲜膜封好的馄饨。" },
+            { speaker: "奶奶", text: "「醒了？」" },
+            { speaker: "me", text: "「嗯。」" },
+            { speaker: "奶奶", text: "「去巷子口买的，那个老字号的馄饨铺子——你不是爱吃他家的吗？」" },
+            { speaker: "me_monologue", text: "我看着那个塑料袋。" },
+            { speaker: "me_monologue", text: "馄饨铺子在巷子口往东走三百米的地方，过了十字路口还要再走一段。冬天早上七点多，外面还很冷。奶奶的鼻尖红了。" },
+            { speaker: "奶奶", text: "「快趁热吃。」" },
+            { speaker: "me_monologue", text: "她把塑料袋放在餐桌上，自己去厨房拿碗。" },
+            { speaker: "me_monologue", scene: "w3grandma", text: "馄饨还冒着热气。保鲜膜上凝了一层水珠，透过水珠能看到馄饨薄薄的皮，隐约透出里面粉色的肉馅。" },
+            { speaker: "me_monologue", text: "我撕开保鲜膜，拿起勺子，舀了一个。咬开的时候，肉馅的味道忽然涌进来。咸的，鲜的，热的。舌头上的那层涩，好像被这口热汤冲开了一点。" },
+            { speaker: "me_monologue", text: "我吃了十二个。比昨晚那半碗面条多。" },
+            { speaker: "me_monologue", text: "奶奶端着一碗白粥从厨房出来，在对面坐下。" },
+            { speaker: "奶奶", text: "「好吃不？」" },
+            { speaker: "me", text: "「好吃。」" },
+            { speaker: "奶奶", text: "「真的？」" },
+            { speaker: "me", text: "「——真的。」" },
+            { speaker: "me_monologue", text: "这一次我没有骗她。" },
+            { speaker: "me_monologue", text: "奶奶到底是为什么出去买的呢。", week1Node: "D" },
+
+            { speaker: "me_monologue", week1Label: "M4", scene: "w3sms", text: "回到房间，看见手机上躺着一条消息。是妈妈发来的。" },
+            { speaker: "me_monologue", text: "老人机存不了太多字，消息被拆成了两条。" },
+            { speaker: "me_monologue", text: "第一条：「明明期中成绩出来了 老师跟我说了 你进步很打 妈妈很高兴」" },
+            { speaker: "me_monologue", text: "第二条：「等你放假回来带你去吃牌骨」" },
+            { speaker: "me_monologue", text: "我看着那两条消息。字是拼音打出来的，有些字选错了——「打」应该是「大」吧。但「排骨」打成了「牌骨」。" },
+            { speaker: "me_monologue", text: "妈妈的手机是老人机，屏幕只有两个拇指宽，按键也小，她平时不太会打字。" },
+            { speaker: "me_monologue", text: "我回了一条：「收到了。」" },
+            { speaker: "me_monologue", text: "过了大概一分钟，又来了一条。" },
+            { speaker: "me_monologue", text: "「在那边好好吃饭 别老是不吃早饭 对胃不好」" },
+            { speaker: "me_monologue", text: "我盯着最后那句话。她怎么知道我不吃早饭？我没有跟她说过。大概是班主任跟她提的。" },
+            { speaker: "me_monologue", text: "又过了几秒。「奶奶身体怎么样」我：「还好。」「你帮我照顾好奶奶」我：「嗯。」" },
+            { speaker: "me_monologue", text: "「妈妈这边上个月夜班多一点 等这个月忙完了给你打电话」我：「……好。」" },
+            { speaker: "me_monologue", text: "窗外传来奶奶洗碗的声音，水龙头哗哗地响着，碗碰着碗，叮当了两下。" },
+            { speaker: "me_monologue", text: "那条打错字的消息，是说给我听的吗。", week1Node: "E" },
+
+            { speaker: "me_monologue", week1Label: "M5", scene: "w3three", text: "今天好像没有发生什么特别的事情。" },
+            { speaker: "me_monologue", text: "一碗馄饨。两条拼错的短信。但它们不像我以前以为的那样——不重要。" },
+            { speaker: "me_monologue", text: "我翻开数学练习册。夹在里面的是小星给我的那张画着歪歪扭扭星星的便签——不对，那是第二周的。这一周没有便签。" },
+            { speaker: "me_monologue", text: "有的是一个橘子。一只纸鹤。一块被认出来的橡皮。一句「围巾记得戴」。一个在公交车上说「我知道」的同学。" },
+            { speaker: "me_monologue", text: "还有家长会上那格空座位。和空座位之后，班主任单独叫住我说的那句话。" },
+            { speaker: "me_monologue", text: "她说，你这半学期确实不一样了。" },
+            { speaker: "me_monologue", text: "不一样了。不是变好了，也不是变坏了。是不一样了。" },
+            { speaker: "me_monologue", text: "就像那碗馄饨。不是什么特别的东西。巷子口的馄饨铺子开了十几年了，每天都有人去买。但今天早上，奶奶走了三百多米的路，鼻子冻红了，拎着一碗馄饨回来——" },
+            { speaker: "me_monologue", text: "她不知道我为什么不开心。她只是知道我吃不下饭。" },
+            { speaker: "me_monologue", text: "这些小事，加在一起算什么呢。", week1Node: "F" },
+
+            { speaker: "me_monologue", week1Label: "M6", scene: "w3moonlight", text: "我关了台灯，躺下来。" },
+            { speaker: "me_monologue", text: "房间暗了，窗外有一点点月光从窗帘缝里漏进来，落在被子上。巷子里很安静，偶尔有一两声狗叫，远远的，像从另一个世界传过来的。" },
+            { speaker: "me_monologue", text: "我闭上眼睛，脑子里转着今天的事情。" },
+            { speaker: "me_monologue", text: "妈妈的消息里有一个打错的字。" },
+            { speaker: "me_monologue", text: "「牌骨」，应该是「排骨」。她在那块小小的屏幕上，用粗的手指按着小按键，一个字一个字地敲。敲错了，也没发现。就发出去了。" },
+            { speaker: "me_monologue", text: "她不知道我看到了那个错字。她只知道，她发了消息，我就会回她一句「收到了」。" },
+            { speaker: "me_monologue", text: "——「收到了」。就这几个字。" },
+            { speaker: "me_monologue", text: "我翻了个身。被子有点厚，闷得人出汗。" },
+            { speaker: "me_monologue", text: "有时候，人和人之间的联系就是这样。不是面对面坐着，把话说清楚。是隔着几百公里，用一台老人机，用打错的字，用一句「给你打电话」。弯弯绕绕的。" },
+            { speaker: "me_monologue", text: "但到底——还是到了。" },
+            { speaker: "me_monologue", text: "……" },
+            { speaker: "？？", text: "「他已经睡着了。」" },
+            { speaker: "？？", text: "「不过你还在，对吗？」" },
+            { speaker: "me_monologue", text: "熟悉的声音从画面另一端传来。" },
+            { speaker: "小星", text: "「晚上好呀。」" },
+            { speaker: "小星", text: "「这周的故事，你看完了吗？」" },
+            { speaker: "me_monologue", text: "我想了想，回答了他。", week1Node: "META" },
+
+            { speaker: "小星", week1Label: "M7", text: "「这周发生了很多小事。」" },
+            { speaker: "小星", text: "「有人在家长会后单独跟你说了一句鼓励的话。」" },
+            { speaker: "小星", text: "「有人把橘子放在你桌上，有人给你折了一只纸鹤。」" },
+            { speaker: "小星", text: "「有人认出了你掉在地上的橡皮。」" },
+            { speaker: "小星", text: "「有人走了三百米，买了一碗馄饨。」" },
+            { speaker: "小星", text: "「有人用老人机打了错别字，只是为了告诉你她很高兴。」" },
+            { speaker: "小星", text: "「这些事情——好像都不是什么了不起的大事。」" },
+            { speaker: "小星", text: "「但是，你把它们记住了。」" },
+            { speaker: "小星", text: "「我想问你——」" },
+            { speaker: "小星", text: "「你愿意告诉我一件让你觉得温暖的小事吗？」", week1Node: "INPUT" }
           ],
-          choices: ["那这一周里，好像也有一个小瞬间……", "我现在只想把作业写完，别的以后再说。"],
-          goodIntro: "“好呀，我们慢慢找。先从那个小瞬间开始。”",
-          inputPlaceholder: "这周有一个微小的温暖或治愈瞬间，是……（例：晚霞、有人递来的一张纸巾、终于解出的一道题）",
-          aiGuidance: "连续追问三个感官细节：颜色、声音、温度或气味。每次只问一个，等玩家回答后再问下一个，共进行3轮交互；最后把玩家的回答串成一句有画面感的话，作为记录。不要假设具体细节。",
-          targetTurns: 3,
+          week1Nodes: {
+            A: {
+              title: "A",
+              choices: [
+                { text: "「老师可能只是按流程跟每个没来的家长说一下。」", starlight: 0, feedback: [{ speaker: "user", text: "（毕竟班主任要照顾每个人。）" }], merge: "M1" },
+                { text: "「她看了我的作文，还说写得很认真。」", starlight: 2, feedback: [{ speaker: "user", text: "（她居然认真看了。）" }], merge: "M1" },
+                { text: "「她记得妈妈打来过电话。」", starlight: 1, feedback: [{ speaker: "user", text: "（说明她提前就知道，还是单独跟我说了。）" }], merge: "M1" }
+              ]
+            },
+            B: {
+              title: "B",
+              choices: [
+                { text: "「他们可能只是顺手做的这些。」", starlight: 0, feedback: [{ speaker: "user", text: "（橘子是多带的，纸鹤是多折的。）" }], merge: "M2" },
+                { text: "「小星每次都把东西放在我桌上，他好像习惯了。」", starlight: 2, feedback: [{ speaker: "user", text: "（他不是对每个人都这样。）" }], merge: "M2" },
+                { text: "「陈阳最后还提醒我戴围巾。」", starlight: 1, feedback: [{ speaker: "user", text: "（他平时不怎么跟我说这些。）" }], merge: "M2" }
+              ]
+            },
+            C: {
+              title: "C",
+              record: "C",
+              recordLabel: "在床上盯着水渍的时候",
+              choices: [
+                { id: "C1", summary: "觉得跟奶奶说了她也不一定懂", text: "「跟奶奶说了，她也不一定懂。」", starlight: 0, feedback: [{ speaker: "user", text: "（她年纪大了，说了也是白担心。）" }], merge: "M3" },
+                { id: "C2", summary: "留意到奶奶已经发现我吃少了", text: "「奶奶好像已经发现我吃少了。」", starlight: 2, feedback: [{ speaker: "user", text: "（她问我好不好吃的时候，其实是在问我怎么了。）" }], merge: "M3" },
+                { id: "C3", summary: "觉得说了也说不清楚", text: "「说了也说不清楚。」", starlight: 1, feedback: [{ speaker: "user", text: "（这种感觉连我自己都讲不明白。）" }], merge: "M3" }
+              ]
+            },
+            D: {
+              title: "D",
+              choices: [
+                { text: "「奶奶不知道我为什么不开心，但她知道我吃不下饭。」", starlight: 2, feedback: [{ speaker: "user", text: "（她走了那么远，只是为了让我吃一顿馄饨。）" }], merge: "M4" },
+                { text: "「我应该跟奶奶说一声我没事。」", starlight: 1, feedback: [{ speaker: "user", text: "（免得她一直担心。）" }], merge: "M4" },
+                { text: "「奶奶可能以为是自己做饭不好吃，才专门出去买的。」", starlight: 2, feedback: [{ speaker: "user", text: "（她把原因揽到了自己身上。）" }], merge: "M4" }
+              ]
+            },
+            E: {
+              title: "E",
+              record: "E",
+              recordLabel: "收到妈妈那两条消息的时候",
+              choices: [
+                { id: "E1", summary: "想到妈妈不太会打字，却还是发了消息", text: "「妈妈不太会打字，但还是发了消息过来。」", starlight: 2, feedback: [{ speaker: "user", text: "（她按那些小按键，一条消息要打好久吧。）" }], merge: "M5" },
+                { id: "E2", summary: "想到老师说的进步，妈妈专门记下来发了消息", text: "「老师说进步的事，妈妈就记住了，还专门发消息提了。」", starlight: 2, feedback: [{ speaker: "user", text: "（她不是每次都能看到的。）" }], merge: "M5" },
+                { id: "E3", summary: "奇怪妈妈连我不吃早饭都知道", text: "「她连我不吃早饭都知道。」", starlight: 1, feedback: [{ speaker: "user", text: "（一定是班主任跟她说了。）" }], merge: "M5" }
+              ]
+            },
+            F: {
+              title: "F",
+              choices: [
+                { text: "「这些事情好像都是小的，但它们加在一起，好像也不是什么都没有。」", starlight: 2, feedback: [{ speaker: "user", text: "（也许不需要很大才算数。）" }], merge: "M6" },
+                { text: "「我还是不太习惯去想这些事情的意义。」", starlight: 1, feedback: [{ speaker: "user", text: "（但至少，我记住了一些。）" }], merge: "M6" },
+                { text: "「下次有人对我做什么，我可以先不用急着找理由。」", starlight: 2, feedback: [{ speaker: "user", text: "（可以先放着，慢慢看。）" }], merge: "M6" }
+              ]
+            },
+            META: {
+              title: "META",
+              choices: [
+                { text: "「你怎么又来了？」", starlight: 0, feedback: [{ speaker: "小星", text: "「因为还有一个问题没问完呀。」" }], merge: "M7" },
+                { text: "「这周的故事和上周不一样。」", starlight: 0, feedback: [{ speaker: "小星", text: "「哪里不一样？」" }, { speaker: "小星", text: "「——是不是觉得，这些温暖的事情好像不太大？」" }], merge: "M7" },
+                { text: "「你想问什么？」", starlight: 0, feedback: [{ speaker: "小星", text: "「一个很小的问题。真的很小。」" }], merge: "M7" }
+              ]
+            },
+            INPUT: {
+              title: "INPUT",
+              choices: [
+                { id: "IN1", summary: "愿意说一件让自己觉得温暖的小事", text: "「有，我想告诉你。」", starlight: 0, feedback: [{ speaker: "小星", text: "「好呀，我在听。」" }], merge: "INPUT_1" },
+                { id: "IN2", summary: "觉得有，但一时想不起来", text: "「好像有，但我一下子想不起来。」", starlight: 0, feedback: [{ speaker: "小星", text: "「没关系，不用着急。」" }, { speaker: "小星", text: "「可以想想这周有没有人给你递过东西，或者在你需要的时候帮过你？」" }], merge: "INPUT_2" },
+                { id: "IN3", summary: "觉得最近没有什么温暖的事情", text: "「我觉得最近没有什么温暖的事情。」", starlight: 0, feedback: [{ speaker: "小星", text: "「嗯，那也没关系。」" }, { speaker: "小星", text: "「不是每一周都会发生让人印象深刻的事情。你不用为了回答我，硬想出一件。」" }, { speaker: "小星", text: "「那我换一个问题：如果有人愿意为你做一件小事，你希望那是什么？」" }], merge: "INPUT_3" }
+              ]
+            }
+          },
+          week1InputPrompts: {
+            INPUT_1: "一件让你觉得温暖的小事，是……",
+            INPUT_2: "这周有没有人给你递过东西，或者在你需要的时候帮过你？",
+            INPUT_3: "如果有人愿意为你做一件小事，你希望那是什么？"
+          },
+          week1RetryPrompt: "那换一个更小、更具体的问题：这两天有没有人递给你一样东西，或者跟你说过一句话？",
+          skipMetaLine: "「嗯，那也没关系。不是每一周都会发生让人印象深刻的事情。」",
+          metaGuidance: "复述玩家描述的具体细节，识别其中可观察到的善意或积极体验，不夸大、不强行升华，随后提出一个开放问题；也允许玩家表达期待或说没有温暖的事，不将其解释为消极。",
+          m9Lines: [
+            "「谢谢你告诉我这一些。」",
+            "「我发现，很多时候我们记住一件事，不一定是因为它有多特别。」",
+            "「可能只是因为那天刚好有人注意到了你。」",
+            "「当然，也不是每件事都要往好的方向想。」",
+            "「只是下次再遇到类似的事情时，可以先停一停——」",
+            "「除了你第一个想到的原因，还有没有别的可能？」",
+            "「对了，你也可以把这些小事记下来。不用写得多好，只要你自己以后看得懂就行。」"
+          ],
           cardTitle: "日常微光志",
-          goodEnding: "那个瞬间被你抓住了。《日常微光志》已解锁。",
-          normalLines: [
-            "“行，那你写作业，我在页边陪着，不说话。（页脚亮起一小点光）”",
-            "“不急，保护好自己的节奏也很酷。写累了抬头看看台灯，它一直在。”",
-          ],
-          normalEnding: "钟表声还在，但屋里没有那么空了。",
+          goodEnding: "那些小小的事情，值得被记住。《日常微光志》已解锁。",
+          normalEnding: "有些事情，可以慢慢想。你已经记住了一些。",
+          endingRule: { minStarlight: 7, requireValidInput: true },
+          endings: {
+            good: [
+              { speaker: "me_monologue", scene: "w3morning", text: "周一早上，我走进教室。陈阳从后排经过。" },
+              { speaker: "陈阳", text: "「早。围巾戴了？」" },
+              { speaker: "me_monologue", text: "我摸了摸脖子上的围巾。" },
+              { speaker: "me", text: "「戴了。」" },
+              { speaker: "me_monologue", text: "他点了点头，回座位了。小星从后门进来，拉开椅子坐下，往我桌上放了一颗糖。" },
+              { speaker: "小星", text: "「昨天多买的。」" },
+              { speaker: "me_monologue", text: "我收进了笔袋。那只淡粉色的纸鹤也在笔袋里，翅膀的边角还是压得薄薄的。" },
+              { speaker: "me_monologue", text: "早自习铃响之前，班主任从门口经过。她看见我，停了一步。" },
+              { speaker: "班主任", text: "「这周末回家，替我跟奶奶问声好。」" },
+              { speaker: "me", text: "「好。」" },
+              { speaker: "me_monologue", text: "窗外出太阳了。光从窗帘缝里照进来，落在桌面上。" },
+              { speaker: "me_monologue", text: "我翻开课本。夹在里面的成绩单还在。高了四十一分。" },
+              { speaker: "me_monologue", text: "班主任说的那句「你这半学期确实不一样了」——不一样了。也许不是在成绩上。说不清楚。" },
+              { speaker: "me_monologue", text: "但好像——没关系。", week1ShowCG: "good" },
+              { speaker: "小星", text: "「谢谢你愿意告诉我。」" },
+              { speaker: "小星", text: "「那些小小的事情，值得被记住。」" },
+              { speaker: "???", scene: "black", text: "「下次再见啦。」", week1FinalBlack: true }
+            ],
+            normal: [
+              { speaker: "me_monologue", scene: "w3morning", text: "周一早上，我走进教室。陈阳从后排经过。" },
+              { speaker: "陈阳", text: "「早。」" },
+              { speaker: "me", text: "「早。」" },
+              { speaker: "me_monologue", text: "他看了看我的桌子，没说什么，回座位了。小星从后门进来，往我桌上放了一颗糖。" },
+              { speaker: "小星", text: "「昨天多买的。」" },
+              { speaker: "me_monologue", text: "我收进了笔袋。课本里夹着成绩单，我没有翻出来看。" },
+              { speaker: "me_monologue", scene: "w3report", text: "有些事情，我可能还需要一点时间。" },
+              { speaker: "me_monologue", text: "但至少——我记得有一碗馄饨，记得有两条拼错的短信，记得有人在一个普通的周三下午，把一只纸鹤放在我的桌上。", week1ShowCG: "normal" },
+              { speaker: "小星", text: "「没关系呀。有些事情，可以慢慢想。」" },
+              { speaker: "小星", text: "「如果以后又遇到了什么温暖的小事，记得来告诉我。我会在这里听你说。」" },
+              { speaker: "???", scene: "black", text: "「我等你。」", week1FinalBlack: true }
+            ]
+          }
         },
         4: {
           title: "勇敢开口",
-          scene: "playground",
+          scene: "w4classReg",
           script: [
-            { speaker: "me_monologue", text: "体育课自由活动，篮球场那边已经分好了队，笑声很亮。", showPartner: false },
-            { speaker: "me_monologue", text: "我站在操场边的梧桐树下，手心全是汗。我很想过去，可是万一他们说“人够了”呢，万一气氛一下子冷掉呢。", showPartner: false },
-            { speaker: "me_monologue", text: "太阳很好，只有我这块地方像在阴天。", showPartner: false },
-            { speaker: "partner", action: "（走到身边，并排站着，在屏幕中央浮现）", text: "你在看球还是在看人。", showPartner: true, emotion: "default" },
-            { speaker: "me", text: "……在看球。", showPartner: true },
-            { speaker: "partner", text: "骗人，你在计算距离。从这里到那边，十七步。", showPartner: true, emotion: "happy" },
-            { speaker: "me", text: "你数了？", showPartner: true },
-            { speaker: "partner", text: "我也数过很多次，不是这里，是以前的学校。", showPartner: true, emotion: "sad" },
-            { speaker: "me", text: "那你后来过去了吗。", showPartner: true },
-            { speaker: "partner", text: "过去了，但不是直接过去。我先在脑子里过去了一百遍，每一遍都模拟他们可能怎么回答。", showPartner: true, emotion: "default" },
-            { speaker: "partner", text: "要不要试试？我这里有个“战术模拟器”，失败不扣分，不会有人知道。", showPartner: true, emotion: "happy" },
-            { speaker: "me", text: "……真的不扣分？", showPartner: true },
-            { speaker: "partner", text: "真的。练习的意义就是允许搞砸。", showPartner: true, emotion: "happy" },
+            { speaker: "me_monologue", scene: "w4classReg", text: "周三下午，最后一节课的下课铃响了。教室里一下子热闹起来。" },
+            { speaker: "me_monologue", text: "有人把椅子往后一推，有人趴在桌上补觉，还有几个人已经围到了讲台旁边。" },
+            { speaker: "me_monologue", scene: "w4classReg", text: "班长抱着一叠报名表，在黑板上写下几个大字：「班级篮球友谊赛报名」。" },
+            { speaker: "班长", text: "「这次咱们班和隔壁班打。还差两个人，有没有想参加的？」" },
+            { speaker: "陈阳", text: "「算我一个！还有没有人？」" },
+            { speaker: "同学甲", text: "「你不是上次投篮一个都没进吗？」" },
+            { speaker: "陈阳", text: "「那是上次！这次不一样。」" },
+            { speaker: "me_monologue", text: "教室里响起一阵笑声。我坐在座位上，手里握着一支中性笔。" },
+            { speaker: "me_monologue", text: "其实，我也想参加。" },
+            { speaker: "me_monologue", text: "上次体育课的时候，我在操场边看了很久。陈阳他们打球时，篮球滚到了我脚边。我把球捡起来，想了想，还是传了回去。" },
+            { speaker: "me_monologue", text: "那时候我差一点就问了：「我可以一起玩吗？」可是……" },
+            { speaker: "me_monologue", text: "我低头看着桌面。" },
+            { speaker: "user", text: "（如果我投不进去怎么办？）" },
+            { speaker: "user", text: "（他们会不会觉得我拖后腿？）" },
+            { speaker: "陈阳", text: "「还有人吗？快点啊，等会儿要交给体育老师了。」" },
+            { speaker: "me_monologue", scene: "w4list", text: "我抬起头。报名表就在讲台上。只要走过去，写上名字就好了。" },
+            { speaker: "me_monologue", text: "我该走过去吗。", week1Node: "A" },
+
+            { speaker: "me_monologue", week1Label: "M1", scene: "w4list", text: "我把视线重新落回了那张报名表。" },
+            { speaker: "me_monologue", text: "纸张的右下角被风吹得轻轻翘起。" },
+            { speaker: "me_monologue", text: "过了一会儿，陈阳拿着篮球从教室后门走了出去。" },
+            { speaker: "me_monologue", scene: "w4corridor", text: "小星正好从走廊经过，手里还抱着几张画纸。" },
+            { speaker: "小星", text: "「user，去操场吗？」" },
+            { speaker: "me", text: "「干什么？」" },
+            { speaker: "小星", text: "「陈阳他们在练球啊。听说下午要和隔壁班比赛。」" },
+            { speaker: "me", text: "「……你也去？」" },
+            { speaker: "小星", text: "「去看看呗。顺便把他们的加油牌画完。」" },
+            { speaker: "me_monologue", text: "他晃了晃手里的画纸。" },
+            { speaker: "小星", text: "「走不走？」" },
+            { speaker: "me_monologue", scene: "w4seat", text: "我看了看窗外。操场上已经有人在跑动了。" },
+            { speaker: "me", text: "「嗯……」" },
+
+            { speaker: "me_monologue", scene: "w4seat", text: "操场边有些吵。篮球砸在地上，发出一声声沉闷的响声。" },
+            { speaker: "me_monologue", text: "陈阳站在篮筐下面，抬手接住了另一个同学传来的球。" },
+            { speaker: "陈阳", text: "「小星！你来了！」" },
+            { speaker: "小星", text: "「来了来了。」" },
+            { speaker: "陈阳", text: "「正好，帮我看看这个加油牌怎么画。」" },
+            { speaker: "me_monologue", text: "小星把画纸放在旁边的长椅上。我站在一旁，看着他们来回传球。" },
+            { speaker: "me_monologue", text: "一个篮球滚到了我的脚边。我弯腰捡起来。" },
+            { speaker: "陈阳", text: "「诶，user，要不要来试试？」" },
+            { speaker: "me_monologue", text: "我愣了一下。" },
+            { speaker: "me", text: "「我？」" },
+            { speaker: "陈阳", text: "「对啊。反正还差一个人。」" },
+            { speaker: "me_monologue", text: "我看着手里的篮球。它表面有些粗糙，掌心贴上去时能摸到一粒粒细小的纹路。" },
+            { speaker: "me_monologue", text: "我想起刚才教室里的报名表。" },
+            { speaker: "me_monologue", text: "球在我手里，我要说什么呢。", week1Node: "B" },
+
+            { speaker: "小星", week1Label: "M2", scene: "w4seat", text: "「试试？」" },
+            { speaker: "me_monologue", text: "小星把手里的篮球递给了我。" },
+            { speaker: "me", text: "「我怕接不住。」" },
+            { speaker: "小星", text: "「那就慢慢来嘛。」" },
+            { speaker: "me_monologue", text: "陈阳已经跑到了另一边。" },
+            { speaker: "陈阳", text: "「快点！我们开始了！」" },
+            { speaker: "me_monologue", text: "小星没有替我回答。他只是站在旁边等着。" },
+            { speaker: "me_monologue", text: "我低头看着手里的篮球。过了一会儿，我还是把球传了出去。" },
+            { speaker: "me_monologue", text: "球在地上弹了一下。不算太准。但陈阳接住了。" },
+            { speaker: "陈阳", text: "「可以啊！再来一个！」" },
+            { speaker: "me_monologue", text: "我没有说话，只是又伸出了手。" },
+
+            { speaker: "me_monologue", scene: "w4seat", text: "练了一会儿，陈阳把篮球放在地上。" },
+            { speaker: "陈阳", text: "「我去接点水，你们先等一下。」" },
+            { speaker: "me_monologue", text: "几个同学围到长椅旁边。小星正在整理刚才画好的加油牌。" },
+            { speaker: "me_monologue", text: "我看见地上放着一瓶水，瓶盖还没有拧开。嗓子有些干。" },
+            { speaker: "me_monologue", text: "刚才打球的时候，我的水杯忘在教室了。我看了一眼陈阳放在旁边的矿泉水。他好像还有一瓶。" },
+            { speaker: "me_monologue", text: "其实只要问一句就可以。「能借我喝一口吗？」我张了张嘴。又闭上了。" },
+            { speaker: "user", text: "（他会不会觉得我事多？）" },
+            { speaker: "user", text: "（而且，我又不是没有办法回教室拿水。）" },
+            { speaker: "小星", text: "「你怎么了？」" },
+            { speaker: "me", text: "「没事。」" },
+            { speaker: "小星", text: "「你刚才是不是想说什么？」" },
+            { speaker: "me_monologue", text: "我低头踢了一下鞋边的小石子。" },
+            { speaker: "me", text: "「……没有。」" },
+            { speaker: "me_monologue", text: "小星没有继续追问。过了一会儿，我才听见自己开口。" },
+            { speaker: "me", text: "「其实，我有时候不知道怎么跟别人说话。」" },
+            { speaker: "me_monologue", text: "小星抬起头。" },
+            { speaker: "me_monologue", text: "我到底在怕什么呢。", week1Node: "C" },
+
+            { speaker: "me_monologue", week1Label: "M3", scene: "w4seat", text: "可是，我还是没能把那句话说出来。" },
+            { speaker: "me_monologue", text: "小星坐到了长椅上。他把画纸放在膝盖上，拿起一支蓝色彩铅。" },
+            { speaker: "小星", text: "「其实，我以前也不太会拒绝别人。」" },
+            { speaker: "me", text: "「你？」" },
+            { speaker: "小星", text: "「对啊。你还记得第一周文化节海报的事情吗？」" },
+            { speaker: "me_monologue", text: "我点点头。" },
+            { speaker: "小星", text: "「那时候学生会的人让我重画第三版。我明明已经很累了，却还是说好。」" },
+            { speaker: "小星", text: "「其实我当时很想说——能不能先听听我的想法？」" },
+            { speaker: "me", text: "「那你为什么不说？」" },
+            { speaker: "小星", text: "「怕他们觉得我不好相处呗。」" },
+            { speaker: "me_monologue", text: "他把彩铅放下。" },
+            { speaker: "小星", text: "「后来我才发现，别人又不会自动知道我在想什么。有些事情，不说出来，别人真的不知道。」" },
+
+            { speaker: "me_monologue", scene: "w4paper", text: "小星从书包里拿出一张折起来的草稿纸。上面画着三个小框。" },
+            { speaker: "me_monologue", text: "第一个框里是一群正在打球的人。第二个框里是一只伸出去的手。第三个框里是一张写着问号的小纸条。" },
+            { speaker: "me", text: "「这是什么？」" },
+            { speaker: "小星", text: "「我自己画的。」" },
+            { speaker: "me", text: "「你又画什么奇怪的东西？」" },
+            { speaker: "小星", text: "「喂！这叫话术练习图。」" },
+            { speaker: "me_monologue", text: "他把纸摊开。「第一种：想加入别人时，可以这样说。『你们在玩什么？我可以一起吗？』『我也想试试，可以算我一个吗？』」" },
+            { speaker: "小星", text: "「不用说得多复杂。先告诉别人你也想参加就行。」" },
+            { speaker: "me_monologue", text: "接着，他指向第二个小框。「第二种：想请求别人帮助时，可以这样说。『你的球可以借我用一下吗？』『你有多余的笔吗？我可以借一支吗？』」" },
+            { speaker: "小星", text: "「如果别人愿意帮忙，就说声谢谢。如果别人不方便，也可以再想别的办法。」" },
+            { speaker: "me_monologue", text: "最后，他指向第三个小框。「第三种：想表达不同意见时，可以这样说。『我有个想法，你们要不要听听？』『我觉得这样可能不太方便，要不要试试另一种办法？』」" },
+            { speaker: "小星", text: "「看吧，其实没有那么难。」" },
+            { speaker: "me", text: "「可是，真的说出来的时候，还是会紧张吧。」" },
+            { speaker: "小星", text: "「当然会啊。我也会。」" },
+            { speaker: "me", text: "「那怎么办？」" },
+            { speaker: "小星", text: "「那就先从一句话开始。」" },
+            { speaker: "me_monologue", text: "我还是有点担心。", week1Node: "D" },
+
+            { speaker: "小星", week1Label: "M4", scene: "w4paper", text: "「有时候，我也不知道该怎么开口。」" },
+            { speaker: "me_monologue", text: "他把那张纸推到我面前。" },
+            { speaker: "小星", text: "「要不，我们练习一下？」" },
+            { speaker: "me", text: "「怎么练？」" },
+            { speaker: "小星", text: "「角色扮演！」" },
+            { speaker: "me", text: "「……啊？」" },
+            { speaker: "小星", text: "「放心，我不会故意为难你的。第一题，开始！」" },
+
+            { speaker: "me_monologue", scene: "w4roleplay", text: "小星站到长椅旁边，故意摆出一副正在和同学说话的样子。" },
+            { speaker: "小星", text: "「我们几个等会儿还要继续打球，你要不要一起？」" },
+            { speaker: "me_monologue", text: "我看着他。" },
+            { speaker: "user", text: "（这不是刚才发生过的事情吗……）" },
+            { speaker: "小星", text: "「轮到你回答了。」" },
+            { speaker: "me_monologue", text: "我该怎么回答他。", week1Node: "E" },
+
+            { speaker: "me_monologue", week1Label: "M5", scene: "w4roleplay", text: "那我们来试试看吧。" },
+            { speaker: "me_monologue", text: "他从书包里拿出一支黑色记号笔。" },
+            { speaker: "小星", text: "「第二题！假设你忘带笔了，我刚好有一支多余的。」" },
+            { speaker: "me_monologue", text: "他把笔递到我面前。" },
+            { speaker: "小星", text: "「你会怎么跟我说？」" },
+            { speaker: "me_monologue", text: "我看着那支笔。" },
+            { speaker: "me", text: "「那个……」" },
+            { speaker: "小星", text: "「嗯？」" },
+            { speaker: "me_monologue", text: "笔就在眼前，我说什么呢。", week1Node: "F" },
+
+            { speaker: "me_monologue", week1Label: "M6", scene: "w4paper", text: "原来开口也可以不用那么复杂。" },
+            { speaker: "me_monologue", text: "我把那支记号笔接过来。" },
+            { speaker: "小星", text: "「怎么样？」" },
+            { speaker: "me", text: "「……好像还可以。」" },
+            { speaker: "小星", text: "「最后一题。」" },
+            { speaker: "me_monologue", text: "他重新坐回长椅上。" },
+            { speaker: "小星", text: "「假设陈阳安排我们打球，他一直让自己熟悉的同学上场，你也想参加，但一直没有机会。你怎么办？」" },
+            { speaker: "me", text: "「我可以直接说吗？」" },
+            { speaker: "小星", text: "「当然可以啊。」" },
+            { speaker: "me", text: "「可是，会不会显得我很计较？」" },
+            { speaker: "小星", text: "「那你可以说说自己的想法。比如——『我也想上场，可以下一轮让我试试吗？』『我们能不能轮流来？这样大家都有机会。』」" },
+            { speaker: "me_monologue", text: "我低头看着那张草稿纸。加入。请求。表达。" },
+            { speaker: "me_monologue", text: "三个小框旁边，已经被小星写上了对应的话。我终于小声开口。" },
+            { speaker: "me", text: "「……好像真的可以。」" },
+            { speaker: "小星", text: "「对呀。」" },
+
+            { speaker: "me_monologue", scene: "w4evening", text: "太阳已经偏西了。操场上的人少了一些。陈阳正在收拾篮球。" },
+            { speaker: "陈阳", text: "「明天下午还来不来？我们还要继续练。」" },
+            { speaker: "同学甲", text: "「来啊！」" },
+            { speaker: "陈阳", text: "「user，你呢？」" },
+            { speaker: "me_monologue", text: "我抬起头。陈阳已经把球放进了器材袋里。" },
+            { speaker: "me_monologue", text: "其实，我想说我也想来。但我还没有想好怎么回答。" },
+            { speaker: "me_monologue", text: "小星站在一旁，抱着那几张画好的加油牌。他没有替我回答，只是看了我一眼。" },
+            { speaker: "me_monologue", text: "我想起刚才练习的那几句话。如果想参加，可以说出来。如果有请求，可以说出来。如果有不同的想法，也可以说出来。" },
+            { speaker: "me_monologue", text: "我把手伸进校服口袋，摸到了那张草稿纸。" },
+            { speaker: "me_monologue", text: "这一次，我要说吗。", week1Node: "G" },
+
+            { speaker: "me_monologue", week1Label: "M7", scene: "w4evening", text: "我把那张写着话术的纸折好，放进了口袋。" },
+            { speaker: "小星", text: "「怎么样？」" },
+            { speaker: "me", text: "「还行吧。」" },
+            { speaker: "小星", text: "「只是还行？」" },
+            { speaker: "me", text: "「……有一点点不一样。」" },
+            { speaker: "me_monologue", text: "小星笑了。" },
+            { speaker: "小星", text: "「那就好。」" },
+            { speaker: "me_monologue", text: "他把画纸夹进书包。" },
+            { speaker: "小星", text: "「走吧，快到放学时间了。」" },
+
+            { speaker: "me_monologue", scene: "w4desk", text: "回到家里时，天已经黑了。我把书包放在桌边，拿出小星给我的那张草稿纸。" },
+            { speaker: "me_monologue", text: "三个小框被折痕压得有些模糊。加入。请求。表达。" },
+            { speaker: "me_monologue", text: "我拿起笔，在纸张背面写下一句话——「我也想试试。」" },
+            { speaker: "me_monologue", text: "写完之后，我看了很久。窗外传来几声摩托车经过的声音。" },
+            { speaker: "奶奶", text: "「作业写完了没有？先来吃饭吧。」" },
+            { speaker: "me", text: "「马上！」" },
+            { speaker: "me_monologue", text: "我把纸折好，放进了书桌抽屉。然后关掉台灯。" },
+            { speaker: "me_monologue", text: "……" },
+            { speaker: "？？", text: "「他已经睡着了。」" },
+            { speaker: "？？", text: "「不过，我知道——屏幕外面的你，应该还醒着吧？」" },
+            { speaker: "me_monologue", text: "我看着那两道声音，想了想。", week1Node: "META" },
+
+            { speaker: "小星", week1Label: "M8", text: "「你愿意试着说出一句话吗？」", week1Node: "INPUT" }
           ],
-          choices: ["好，我想先练一次。", "今天还是算了，我再看看。"],
-          goodIntro: "“我来扮演一位普通、友善的同学。你想怎么开口都可以，咱们练几次。”",
-          inputPlaceholder: "输入你想对操场上的同学说的第一句破冰话（也可以点左边的灵感嘴替帮你选）……",
-          aiGuidance: "进入角色扮演：先由AI扮演一名友善但普通的同学，不严厉拒绝或刁难；随后换行以【小星】身份给一句具体、不空泛的反馈。共练习3轮。尊重玩家原话，不强迫现实中马上尝试。",
-          targetTurns: 3,
+          week1Nodes: {
+            A: {
+              title: "A",
+              choices: [
+                { text: "站起来，小声问：「还缺人吗？我也想参加。」", starlight: 2, feedback: [{ speaker: "陈阳", text: "「缺啊！那你来一个。」" }], merge: "M1" },
+                { text: "等其他同学先报名。", starlight: 1, feedback: [{ speaker: "user", text: "（再等一下吧……也许等会儿还有位置。）" }], merge: "M1" },
+                { text: "低头继续整理书包，假装没有听见。", starlight: 0, feedback: [{ speaker: "user", text: "（算了，我还是不参加了。）" }], merge: "M1" }
+              ]
+            },
+            B: {
+              title: "B",
+              choices: [
+                { text: "把球传给陈阳，说：「好啊，我也想试试。」", starlight: 2, feedback: [{ speaker: "陈阳", text: "「行！那你先和我们练一会儿。」" }], merge: "M2" },
+                { text: "说：「我不太会打，可以先练一下吗？」", starlight: 2, feedback: [{ speaker: "小星", text: "「当然可以啊，谁不是从不会开始的。」" }], merge: "M2" },
+                { text: "把球递回去，说：「算了，我在旁边看看。」", starlight: 0, feedback: [{ speaker: "陈阳", text: "「好吧，那你先休息。」" }], merge: "M2" }
+              ]
+            },
+            C: {
+              title: "C",
+              choices: [
+                { text: "「我怕别人觉得我很麻烦。」", starlight: 2, feedback: [{ speaker: "小星", text: "「我好像也有过这种担心。」" }], merge: "M3" },
+                { text: "「我怕别人拒绝我。」", starlight: 2, feedback: [{ speaker: "小星", text: "「被拒绝确实会有点难受。不过，问一问也不代表一定会被拒绝。」" }], merge: "M3" },
+                { text: "「我不知道该怎么开口。」", starlight: 1, feedback: [{ speaker: "小星", text: "「那我们可以先想好第一句话。」" }], merge: "M3" }
+              ]
+            },
+            D: {
+              title: "D",
+              choices: [
+                { text: "「如果别人不理我怎么办？」", starlight: 1, feedback: [{ speaker: "小星", text: "「那可以再确认一次。如果对方还是没回应，也不代表你做错了什么。」" }], merge: "M4" },
+                { text: "「如果我说话结结巴巴呢？」", starlight: 2, feedback: [{ speaker: "小星", text: "「那就慢慢说嘛。又不是比赛。」" }], merge: "M4" },
+                { text: "「如果别人拒绝我呢？」", starlight: 2, feedback: [{ speaker: "小星", text: "「那可能会有点失落，不过你至少已经表达了自己的想法。」" }], merge: "M4" }
+              ]
+            },
+            E: {
+              title: "E",
+              choices: [
+                { text: "「好啊！我也想一起，可以算我一个吗？」", starlight: 3, feedback: [{ speaker: "小星", text: "「很好！你已经把自己的想法说出来了。」" }], merge: "M5" },
+                { text: "「我可以先跟你们练一会儿吗？」", starlight: 2, feedback: [{ speaker: "小星", text: "「当然可以！慢慢来就行。」" }], merge: "M5" },
+                { text: "「算了，我还是不去了。」", starlight: 0, feedback: [{ speaker: "小星", text: "「没关系。我们还可以再练一次。」" }], merge: "M5" }
+              ]
+            },
+            F: {
+              title: "F",
+              choices: [
+                { text: "「小星，可以把你的笔借我用一下吗？」", starlight: 3, feedback: [{ speaker: "小星", text: "「当然可以！给你。」" }], merge: "M6" },
+                { text: "「你有多余的笔吗？我忘带了。」", starlight: 2, feedback: [{ speaker: "小星", text: "「有啊，刚好我带了两支。」" }], merge: "M6" },
+                { text: "指了指他的笔，没有说话。", starlight: 0, feedback: [{ speaker: "小星", text: "「你是想借笔吗？下次也可以直接问我哦。」" }], merge: "M6" }
+              ]
+            },
+            G: {
+              title: "G",
+              record: "G",
+              recordLabel: "放学前的操场上",
+              choices: [
+                { id: "G1", summary: "主动说想一起练，能不能算我一个", text: "「来啊！我也想一起练，可以算我一个吗？」", starlight: 3, feedback: [{ speaker: "陈阳", text: "「当然可以！那明天别迟到啊。」" }], merge: "M7" },
+                { id: "G2", summary: "主动说想先跟着练一会儿", text: "「我可以先跟你们练一会儿吗？我还不太熟悉。」", starlight: 2, feedback: [{ speaker: "陈阳", text: "「没问题，慢慢练就行。」" }], merge: "M7" },
+                { id: "G3", summary: "只是笑着点头，没有说出自己的想法", text: "笑着点点头，没有说出自己的想法。", starlight: 0, feedback: [{ speaker: "陈阳", text: "「那明天见啊。」" }, { speaker: "user", text: "（那句「我也想」，又被我按下去了。）" }], merge: "M7" }
+              ]
+            },
+            META: {
+              title: "META",
+              choices: [
+                { text: "「你又来啦？」", starlight: 0, feedback: [{ speaker: "小星", text: "「当然啦！这次我还有几个问题想问你。」" }], merge: "M8" },
+                { text: "「你怎么知道我还没睡？」", starlight: 0, feedback: [{ speaker: "小星", text: "「因为你还在看着我呀。」" }], merge: "M8" },
+                { text: "「今天的练习结束了吗？」", starlight: 0, feedback: [{ speaker: "小星", text: "「嗯，故事里的练习结束了。不过，我还想和你聊聊。」" }], merge: "M8" }
+              ]
+            },
+            INPUT: {
+              title: "INPUT",
+              choices: [
+                { id: "IN1", summary: "愿意试着说出一句话", text: "「好啊，我可以试试。」", starlight: 0, feedback: [{ speaker: "小星", text: "「那我想问你：有没有哪一次，你明明想和别人一起玩，或者想向别人提出请求，却最后没有说出口？」" }], merge: "INPUT_1" },
+                { id: "IN2", summary: "不知道该说什么", text: "「我不知道该说什么。」", starlight: 0, feedback: [{ speaker: "小星", text: "「没关系！那我们换一个简单的问题。如果你想加入同学们正在进行的活动，你觉得哪句话比较容易说出口？」" }], merge: "INPUT_2" },
+                { id: "IN3", summary: "还是有点害怕", text: "「我还是有点害怕。」", starlight: 0, feedback: [{ speaker: "小星", text: "「嗯，我明白。不是每句话都能一下子说出来的。那你愿意告诉我，你最担心的是什么吗？」" }], merge: "INPUT_3" }
+              ]
+            }
+          },
+          week1InputPrompts: {
+            INPUT_1: "有没有哪一次，你明明想和别人一起玩、或想提出请求，却最后没有说出口？",
+            INPUT_2: "如果想加入同学们正在进行的活动，你觉得哪句话比较容易说出口？",
+            INPUT_3: "你最担心的是什么？"
+          },
+          week1RetryPrompt: "那换一个更小、更具体的问题：最近有没有一次，你站在旁边看着别人玩，很想走过去？",
+          skipMetaLine: "「没关系，我们还可以再练一次。等你准备好了，随时找我。」",
+          metaGuidance: "复述玩家描述的具体场景，认可其当时的犹豫，结合本周话术提供一句适合该情境的表达建议；接纳担忧，不强迫完成社交挑战。",
+          m9Lines: [
+            "「谢谢你愿意告诉我。」",
+            "「我觉得你已经做得很好啦。」",
+            "「对了，我想再告诉你一件事。」",
+            "「开口不是一定要声音很大，也不是每次都要得到自己想要的答案。」",
+            "「只是当你有话想说的时候，可以试着给自己一个机会。」",
+            "「那么，下次见啦！」"
+          ],
           cardTitle: "社交破冰指南卡",
-          goodEnding: "你说完了，操场的风吹过来。《社交破冰指南卡》已解锁，那十七步，你已经走过一遍了。",
-          normalLines: [
-            "“好，那我陪你站着，看球也是一种参与。”",
-            "“不急，保护好自己的节奏也很酷。哪天你想练了，模拟器随时开机。”",
-          ],
-          normalEnding: "树影晃动，你不是一个人站在阴天里。",
+          goodEnding: "你说完了，操场的风吹过来。《社交破冰指南卡》已解锁。",
+          normalEnding: "纸条在桌角，等你有一天把它翻过来。",
+          endingRule: { minStarlight: 9, requireValidInput: true, requireG: ["G1", "G2"] },
+          endings: {
+            good: [
+              { speaker: "me_monologue", scene: "w4join", text: "第二天下午。我刚走到操场边，就看见陈阳抱着篮球站在那里。" },
+              { speaker: "陈阳", text: "「user！来了啊！」" },
+              { speaker: "me", text: "「嗯！不是说好一起练吗？」" },
+              { speaker: "陈阳", text: "「对对对，快来。」" },
+              { speaker: "me_monologue", text: "他把篮球传了过来。我伸手接住。" },
+              { speaker: "me_monologue", text: "球在掌心停了一下。" },
+              { speaker: "小星", text: "「哟，今天挺主动啊。」" },
+              { speaker: "me", text: "「……你别说了。」" },
+              { speaker: "me_monologue", text: "小星笑了起来。我低头拍了一下球。" },
+              { speaker: "me_monologue", text: "砰。又一下。砰。" },
+              { speaker: "me_monologue", text: "操场上的声音还是那么吵。可是这一次，我没有站在旁边。", week1ShowCG: "good" },
+              { speaker: "???", text: "「谢谢你，愿意试着说出自己的话。」" },
+              { speaker: "???", scene: "black", text: "「那么，下次再见了。」", week1FinalBlack: true }
+            ],
+            normal: [
+              { speaker: "me_monologue", scene: "w4note", text: "第二天下午。我坐在教室里，翻开了昨天那张草稿纸。" },
+              { speaker: "me_monologue", text: "「加入、请求、表达。」三个小框被折痕压得有些模糊。" },
+              { speaker: "me_monologue", text: "走廊里传来同学们说话的声音。小星从后门经过，手里拿着一支蓝色彩铅。" },
+              { speaker: "小星", text: "「今天还去操场吗？」" },
+              { speaker: "me", text: "「……我再想想。」" },
+              { speaker: "小星", text: "「好啊。」" },
+              { speaker: "me_monologue", text: "他没有催我。只是把一张新的小纸条放在我的桌角。" },
+              { speaker: "me_monologue", text: "上面写着：「如果不知道说什么，可以先从一句『我也想试试』开始。」" },
+              { speaker: "me_monologue", text: "我把纸条翻过来。背面还有一行字。", week1ShowCG: "normal" },
+              { speaker: "???", text: "「不用着急，我等你。」" },
+              { speaker: "???", scene: "black", text: "「我一直在这里。」", week1FinalBlack: true }
+            ]
+          }
         },
         5: {
-          title: "化解小误会",
-          scene: "classroom",
+          title: "当误会发生时怎么说",
+          scene: "w5rehearsal",
           script: [
-            { speaker: "me_monologue", text: "晚自习前，前桌回头借我的笔记，随口说了一句：“你怎么这么慢。”", showPartner: false },
-            { speaker: "me_monologue", text: "他大概没有别的意思，可这一整节课，我什么都没听进去。他是不是烦我了，是不是觉得我很麻烦，是不是以后都不想和我说话了。", showPartner: false },
-            { speaker: "me_monologue", text: "灯光很白，我把一道题看了十遍。", showPartner: false },
-            { speaker: "partner", action: "（传来一张折得很小的纸条，小星在屏幕中央浮现）", text: "别看题了，看这张纸。", showPartner: true, emotion: "default" },
-            { speaker: "me", text: "（展开）上面画了一架天平。", showPartner: true },
-            { speaker: "partner", text: "左边写“事实”，右边写“脑补”。我们来称一称。", showPartner: true, emotion: "default" },
-            { speaker: "me", text: "事实……他说了一句“你怎么这么慢”。", showPartner: true },
-            { speaker: "partner", text: "对，就这一句。那右边呢，你脑补了什么。", showPartner: true, emotion: "default" },
-            { speaker: "me", text: "他讨厌我，不想理我了。", showPartner: true },
-            { speaker: "partner", text: "天平哪边重？", showPartner: true, emotion: "default" },
-            { speaker: "me", text: "……右边。可右边是我自己想的。", showPartner: true },
-            { speaker: "partner", text: "对。这就是天平的作用，不是让你不难受，是让你知道难受的是哪一部分。", showPartner: true, emotion: "happy" },
+            { speaker: "me_monologue", scene: "w5rehearsal", text: "彩排的铃声响过第三遍。走廊里挤满了校服。音乐教室的门开着，钢琴声断断续续地漫出来。" },
+            { speaker: "me_monologue", scene: "w5empty", text: "第三排靠窗的位置，空着。" },
+            { speaker: "user", text: "（小星今天又没来。）" },
+            { speaker: "me_monologue", text: "周四也空着。周五还空着。只有美术室的灯，每天傍晚亮着。" },
+            { speaker: "me_monologue", text: "广播里响起合唱队的名字。最后一次集合。队长林芳数了两遍人数。数到第三遍，她的眉头拧了起来。" },
+            { speaker: "林芳", text: "「不想来就别来了。反正他也没把合唱当回事。」" },
+            { speaker: "me_monologue", text: "声音不大。可走廊里每个人都听见了。" },
+            { speaker: "me_monologue", scene: "w5stairs", text: "楼梯口传来脚步声。小星抱着画具站在那里。画板抵在胸口，指节压在画板边上，压得发白。袖口沾着一片没干透的蓝色。" },
+            { speaker: "小星", text: "「我——」" },
+            { speaker: "me_monologue", text: "就一个字。" },
+            { speaker: "同学甲", text: "「行了行了，比完赛再说吧。」" },
+            { speaker: "me_monologue", text: "有人摆摆手。他没再动。嘴巴张了张，又合上。" },
+            { speaker: "me_monologue", text: "我站在人群里，看着他把那个字咽回去。", week1Node: "A" },
+
+            { speaker: "me_monologue", week1Label: "M1", scene: "w5rehearsal", text: "彩排的钢琴声从音乐教室漫出来，盖过了所有没说出口的东西。" },
+            { speaker: "小星", text: "「……对不起。给你们添麻烦了。」" },
+            { speaker: "me_monologue", text: "声音很低。低到几乎听不清是这三个字。" },
+            { speaker: "me_monologue", scene: "w5stairs", text: "他抱着画具，贴着墙根走。鞋跟蹭着塑胶地板，一下，一下。越来越远。" },
+            { speaker: "me_monologue", text: "手心里全是汗。" },
+            { speaker: "user", text: "（他刚才——好像有话要说。）" },
+
+            { speaker: "me_monologue", scene: "w5art", text: "放学后，我去还彩排的道具。美术室的门虚掩着。" },
+            { speaker: "me_monologue", text: "推开门。颜料的味道涌出来，混着一股酸气。隔夜面包的味道。" },
+            { speaker: "me_monologue", text: "桌角堆着三个面包袋。空的。今天是周五。食堂的糖醋排骨，排了很长的队。他没去。" },
+            { speaker: "me_monologue", text: "垃圾桶里塞满揉皱的草稿。最上面那张画了一半的麦田，纸都起了毛。" },
+            { speaker: "me_monologue", scene: "w5notebook", text: "画具箱开着。箱底压着一本二年级的作业本。空白页上，半只蝴蝶。彩铅停在翅膀尖，断掉似的。" },
+            { speaker: "me_monologue", text: "我伸手碰了碰那半只翅膀。凉的。" },
+            { speaker: "me_monologue", scene: "w5art", text: "楼道里传来脚步声。我来不及把作业本放回去。" },
+            { speaker: "me_monologue", text: "小星站在门口。眼下有两团青黑。他看见我。看见我手里的作业本。脚步顿住了。" },
+            { speaker: "小星", text: "「……你都看见了？」" },
+            { speaker: "me_monologue", text: "我想问彩排的事。想问面包袋。想问那个作业本。喉咙里挤了半天——" },
+            { speaker: "me", text: "「糖醋排骨，今天食堂有糖醋排骨。」" },
+            { speaker: "me_monologue", text: "他愣了一下。" },
+            { speaker: "小星", text: "「没去排。没时间。」" },
+            { speaker: "me_monologue", text: "他低下头，把画具箱从我手里接过去，合上了。" },
+            { speaker: "me_monologue", scene: "w5roof", text: "天台的台阶上，我们离半步远坐下。" },
+            { speaker: "me_monologue", scene: "w5schedule", text: "他摊开一张纸。背面是他自己的字，写得很用力：「周三 彩排√ ／ 周四 彩排√ ／ 周五 彩排✗（连环画，答应小宇的）／ 周六 通宵背景板」。" },
+            { speaker: "me_monologue", text: "我盯着那行字看了很久。他不是没把合唱当回事。他把每一天都排满了。是时间不够用。" },
+            { speaker: "小星", text: "「其实我想跟林芳说的。她那么着急。我一开口，就像在找借口……想着忍一忍，比完赛就好了。结果——」" },
+            { speaker: "me_monologue", text: "他没说完。手里转着那支断了的彩铅，转了半圈，停了。" },
+            { speaker: "小星", text: "「结果越不说，大家越觉得我无所谓。」" },
+            { speaker: "me_monologue", text: "那个连环画我记起来了。第二周他提过——邻居小宇，二年级，摔了腿住院那阵子，唯一盼的就是他每周五画一页。" },
+            { speaker: "me_monologue", text: "我该说什么呢。", week1Node: "B" },
+
+            { speaker: "me_monologue", week1Label: "M2", scene: "w5field", text: "他给麦田补最后一抹晚霞的颜色。画里全班同学站在麦田里，笑着。每个人都在。" },
+            { speaker: "小星", text: "「你知道吗，画他们笑的时候，我一直在想，周一唱完歌，大家会不会就不生气了。」" },
+            { speaker: "me_monologue", text: "我张了张嘴。我想起走廊里那句「不想来就别来了」。我什么都没说出来。" },
+            { speaker: "me_monologue", scene: "w5roof", text: "草稿纸的边角掀起来，又落下去。手边就是栏杆。铁的，被太阳晒了一下午，还有点烫。" },
+            { speaker: "me_monologue", text: "第四周学过的话术浮上来——用「我」开头。说感受。不指责。" },
+            { speaker: "me_monologue", text: "可是这次有点不一样。要开口的，不是自己的委屈。是替别人开口。" },
+            { speaker: "me_monologue", text: "我该怎么办。", week1Node: "C" },
+
+            { speaker: "me_monologue", week1Label: "M3", scene: "w5roof", text: "草稿纸的边角掀起来，又落下去。晚风把天色一点点吹暗了。" },
+            { speaker: "me_monologue", text: "小星站起来，拍了拍裤子上的颜料灰。" },
+            { speaker: "小星", text: "「背景板，周六通宵，一定赶完。」" },
+            { speaker: "小星", text: "「……谢谢你，user。你今天怎么这么安静啊。」" },
+            { speaker: "me", text: "「我平时也这样。」" },
+            { speaker: "me_monologue", text: "远处，我常坐的那路公交车亮着车灯，缓缓朝对面的站台开了过来。我往前跑了两步，又忍不住回头看了一眼。" },
+            { speaker: "me_monologue", text: "他还坐在台阶上，怀里抱着画具箱，像抱着什么很重的东西。" },
+
+            { speaker: "me_monologue", scene: "w5morning", text: "第二天早读，林芳把小星堵在门口。全班都安静下来。" },
+            { speaker: "林芳", text: "「上周的事，是我说话太冲了。」她扬了扬手里那张日程表，「背景板的事，你怎么不说？」" },
+            { speaker: "me_monologue", text: "小星站在门口。呼吸停了一拍。" },
+            { speaker: "小星", text: "「我——」" },
+            { speaker: "me_monologue", text: "又是这个字。和走廊里那次一模一样。" },
+            { speaker: "me_monologue", text: "全班都在看着他。", week1Node: "D" },
+
+            { speaker: "me_monologue", week1Label: "M4", scene: "w5morning", text: "教室里安静得能听见窗外的风。" },
+            { speaker: "小星", text: "「我、我以为说了像在找借口。」" },
+            { speaker: "me_monologue", text: "他的声音在抖。可这次，没有停。" },
+            { speaker: "小星", text: "「我以为忍一忍就好了。结果越忍，大家越觉得我无所谓。」" },
+            { speaker: "小星", text: "「以后不会了。有困难，我会直接说出来的。」" },
+            { speaker: "me_monologue", text: "顿了顿。" },
+            { speaker: "小星", text: "「还有。背景板——赶在比赛之前。一定完成。」" },
+            { speaker: "me_monologue", text: "林芳把那张日程表还给他。" },
+            { speaker: "林芳", text: "「……彩排缺席的事，我替你跟老师说了。周六你专心画。」" },
+            { speaker: "me_monologue", text: "她转身走回讲台。走了两步，又停下来，没回头。" },
+            { speaker: "林芳", text: "「背景板上的麦田——记得把我也画进去。」" },
+            { speaker: "me_monologue", text: "小星愣了一下。然后他笑了。不是平时那种笑眯眯的、谁都看得见的笑。是很轻很轻的、几乎看不见的那种。" },
+            { speaker: "me_monologue", text: "我看着那个笑。", week1Node: "E" },
+
+            { speaker: "me_monologue", week1Label: "M5", scene: "w5clap", text: "教室里有人带头鼓掌。掌声不大，可每个人都拍了。" },
+            { speaker: "me_monologue", text: "我坐在座位上，手也拍了两下。", week1Node: "F" },
+
+            { speaker: "me_monologue", week1Label: "M6", scene: "w5stage", text: "周一。比赛。幕布拉开。灯光打在背景板上——麦田里的全班同学，笑得比谁都亮。林芳站在第二排正中间，画里的她张着嘴，像正在领唱。" },
+            { speaker: "me_monologue", text: "台下的掌声很响。" },
+            { speaker: "me_monologue", scene: "w5wing", text: "侧幕的阴影里，小星抱着画具箱站着，还没有离开。" },
+            { speaker: "me_monologue", text: "我看见他抬起手背，在眼睛上很快地抹了一下。快到像没那么回事。" },
+            { speaker: "me_monologue", text: "可我看见了。" },
+            { speaker: "me_monologue", scene: "w5stage", text: "合唱的声音漫出来，盖过了整个礼堂。那些上周还没说出口的话，现在都变成了歌里的词，一句一句，唱给了所有人听。" },
+
+            { speaker: "me_monologue", scene: "w5desk", text: "回到家，我坐在书桌前很久。台灯的光圈很小，只够照亮那张日程表上的字迹。" },
+            { speaker: "user", text: "（用「我」开头。说感受。不指责。）" },
+            { speaker: "user", text: "（可是我自己呢——我被误会过的事，我说过吗？）" },
+            { speaker: "me_monologue", text: "窗外，星星在一如既往地闪烁……" },
+            { speaker: "me_monologue", text: "……" },
+            { speaker: "？？", text: "「他已经睡下了，但是我知道，『你』还没睡吧？」" },
+            { speaker: "me_monologue", text: "我抬起头，看向那个熟悉的方向。", week1Node: "META" },
+
+            { speaker: "小星", week1Label: "M7", text: "「对了，我想问你一件事。」" },
+            { speaker: "小星", text: "「如果你帮了很多人忙……却被大家说『无所谓』『没走心』——」" },
+            { speaker: "小星", text: "「你会像走廊里的我一样，把话咽回去吗？」" },
+            { speaker: "小星", text: "「那种时候，你会委屈吗？」" },
+            { speaker: "小星", text: "「你会说出来，还是先装作没事糊弄过去？」" },
+            { speaker: "小星", text: "「如果有人替你说出了那句话……你会记住多久？」" },
+            { speaker: "小星", week1Label: "M8", text: "「……嗯。我都听见了。」" },
+            { speaker: "小星", text: "「你愿意说出关于你的事情吗？被误会了、却一直没说出口的那件。」", week1Node: "INPUT" }
           ],
-          choices: ["我想试着回他一句。", "我先把这件事放一放，下课再想。"],
-          goodIntro: "“可以先按你自己的说法写一句，不用像标准答案。”",
-          inputPlaceholder: "用公式写一句话回应他：观察到的事实 + 我内心的感受 + 我的温和需求（例：你说我慢的时候我有点紧张，下次借笔记可以直接告诉我你急着用吗）",
-          aiGuidance: "检查玩家表达是否包含事实、感受、需求三个要素，缺少时温和地只追问缺少的要素。不要把玩家的话改成刻板标准答案，保留玩家口吻；可附一个自然备选供参考。玩家明确不想练习时尊重停止。",
-          targetTurns: 2,
-          cardTitle: "人际解结手账卡",
-          goodEnding: "一句话，没有指责，也没有委屈自己。《人际解结手账卡》已解锁。",
-          normalLines: [
-            "“嗯，放着也行，天平不会跑。”",
-            "“不急，保护好自己的节奏也很酷。下课铃一响，我陪你去吃点热的。”",
+          week1Nodes: {
+            A: {
+              title: "A",
+              choices: [
+                { text: "追出去两步，又停住了。", starlight: 1, feedback: [{ speaker: "user", text: "（追上去了，也不知道说什么。）" }], merge: "M1" },
+                { text: "站在原地没动。", starlight: 0, feedback: [{ speaker: "user", text: "（和你没关系吧。你和别人一样，什么都没做。）" }], merge: "M1" },
+                { text: "「林芳，他可能有原因的——」", starlight: 1, feedback: [{ speaker: "林芳", text: "「有原因也要说一声吧？一句话的事。」" }, { speaker: "user", text: "（她的声音很冲。可我说不出她哪里不对。）" }], merge: "M1" }
+              ]
+            },
+            B: {
+              title: "B",
+              choices: [
+                { text: "「你不是无所谓。你是把所有的事都当回事了。」", starlight: 2, feedback: [{ speaker: "me_monologue", text: "他转彩铅的手停了。停了很久。" }], merge: "M2" },
+                { text: "「答应小宇的事，可以晚一周吗？背景板要紧。」", starlight: 1, feedback: [{ speaker: "小星", text: "「答应好的事……」" }, { speaker: "me_monologue", text: "他摇了摇头，没说完。" }], merge: "M2" },
+                { text: "「下次早点说。哪怕一句话：『我在赶背景板，彩排请假。』」", starlight: 2, feedback: [{ speaker: "小星", text: "「一句话的事吗……好像，真的只要一句话。」" }], merge: "M2" }
+              ]
+            },
+            C: {
+              title: "C",
+              record: "C",
+              recordLabel: "在天台上看着那张日程表的时候",
+              choices: [
+                { id: "C1", summary: "早读前去堵林芳，替小星把原因说出来", text: "早读前去堵林芳：「我知道大家为比赛着急。但小星缺席，是因为他在给咱们班画背景板，画到很晚。听到你昨天说他没当回事——我心里挺不是滋味的。」", starlight: 3, feedback: [{ speaker: "林芳", text: "「……背景板。那是他在画？」" }, { speaker: "me_monologue", text: "她捏着那张日程表，站了很久。" }], merge: "M3" },
+                { id: "C2", summary: "什么都不说，把日程表悄悄放在林芳桌上", text: "什么都不说。把那张日程表，悄悄放在林芳桌上。", starlight: 2, feedback: [{ speaker: "me_monologue", text: "她看了很久很久。抬头的时候眼圈有点红。" }], merge: "M3" },
+                { id: "C3", summary: "先去问小星想不想自己说，我可以陪他", text: "先去问小星：「你想自己说吗？我可以陪你。」", starlight: 2, feedback: [{ speaker: "小星", text: "「我……还是怕。你帮我说，行吗？」" }, { speaker: "me_monologue", text: "我想说什么。但看见他手指上沾的颜料和指节磨破的皮，忽然就说不出来了。只点了点头。" }], merge: "M3" }
+              ]
+            },
+            D: {
+              title: "D",
+              record: "D",
+              recordLabel: "早读课上林芳把小星堵在门口的时候",
+              choices: [
+                { id: "D1", summary: "我从人群里朝他轻轻点了点头", text: "我从人群里，朝他轻轻点了点头。", starlight: 2, feedback: [{ speaker: "me_monologue", text: "他的目光找到了我。停了一拍。" }], merge: "M4" },
+                { id: "D2", summary: "小声接了一句：小星，说吧，我们都听着", text: "我小声接了一句：「小星，说吧。我们都听着。」", starlight: 2, feedback: [{ speaker: "me_monologue", text: "他深吸了一口气，像下水之前那样。" }], merge: "M4" },
+                { id: "D3", summary: "攥紧手心，什么也没做", text: "我攥紧了手心，什么也没做。", starlight: 0, selfDenial: true, feedback: [{ speaker: "user", text: "（……替别人开口，会不会多管闲事？可如果连我都不说——）" }, { speaker: "me_monologue", text: "这个念头在喉咙里绕了一圈，又被我咽回去了。和小星咽回去的，是同一种东西。" }], merge: "M4" }
+              ]
+            },
+            E: {
+              title: "E",
+              choices: [
+                { text: "「你刚才说得挺好的。」", starlight: 2, feedback: [{ speaker: "小星", text: "「……是吗。」" }, { speaker: "me_monologue", text: "他低头把日程表折起来，折得很整齐。" }], merge: "M5" },
+                { text: "伸手轻轻碰了一下他的胳膊，什么也没说。", starlight: 2, feedback: [{ speaker: "me_monologue", text: "他抬头看了我一眼，点了点头。" }], merge: "M5" },
+                { text: "低下头，还是没说话。", starlight: 1, feedback: [{ speaker: "user", text: "（该说的好像都说完了。）" }], merge: "M5" }
+              ]
+            },
+            F: {
+              title: "F",
+              choices: [
+                { text: "「原来替别人说一句话，也可以这么简单。」", starlight: 2, feedback: [{ speaker: "user", text: "（一句话就够了。）" }], merge: "M6" },
+                { text: "「我可能还没那么敢说。」", starlight: 1, feedback: [{ speaker: "user", text: "（但今天看了一次，就记住了一点。）" }], merge: "M6" },
+                { text: "「这件事的主角不是我，我只是看着。」", starlight: 0, feedback: [{ speaker: "user", text: "（看着，也算做了什么吗。）" }], merge: "M6" }
+              ]
+            },
+            META: {
+              title: "META",
+              choices: [
+                { text: "「今天的事，是真的吗？」", starlight: 0, feedback: [{ speaker: "小星", text: "「是真的。误会是真的，解开也是真的。那句说出口的『我』，也是真的。」" }], merge: "M7" },
+                { text: "「你怎么知道我没睡？」", starlight: 0, feedback: [{ speaker: "小星", text: "「因为你一直在想着今天的事呀。我也是。」" }], merge: "M7" },
+                { text: "「你背景板画完了吗？」", starlight: 0, feedback: [{ speaker: "小星", text: "「画完了。麦田，全班同学，还有林芳——她站在第二排正中间哦。」" }], merge: "M7" }
+              ]
+            },
+            INPUT: {
+              title: "INPUT",
+              choices: [
+                { id: "IN1", summary: "愿意试试说出被误会的那件事", text: "「好吧，我可以试试。」", starlight: 0, feedback: [{ speaker: "小星", text: "「那我想听听：那件事里，你最想澄清的是哪一句？」" }], merge: "INPUT_1" },
+                { id: "IN2", summary: "不知道说什么，但记得某一刻", text: "「我不知道该说什么。」", starlight: 0, feedback: [{ speaker: "小星", text: "「没关系，那换一个小问题：今天选过的那些选项里，有没有哪一个，让你觉得『我也有过这样的经历』？」" }], merge: "INPUT_2" },
+                { id: "IN3", summary: "现在还不是时候", text: "「我感觉现在还不是时候。」", starlight: 0, feedback: [{ speaker: "小星", text: "「没关系，你想什么时候说都行。到时候，我们再一起聊聊好吧。」" }], merge: "INPUT_3" }
+              ]
+            }
+          },
+          week1InputPrompts: {
+            INPUT_1: "那件事里，你最想澄清的是哪一句？",
+            INPUT_2: "今天选过的选项里，有没有哪一个让你觉得『我也有过这样的经历』？",
+            INPUT_3: "现在还不是时候，那我们先不说。"
+          },
+          week1RetryPrompt: "那换一个更小的问题：最近有没有一次，你被误会了，但当时只是笑了笑什么都没解释？",
+          skipMetaLine: "「没关系，你想什么时候说都行。到时候，我们再一起聊聊好吧。」",
+          metaGuidance: "复述玩家描述的具体细节，认可其当时没能澄清的为难，用「我」开头的表达给出一句可用的说法；不评判对错，不强迫玩家立刻去对质。",
+          m9Lines: [
+            "「谢谢你说给我听这些。」",
+            "「不管说没说过——今天我们都练了一次。」",
+            "「误会不会自己消失。但一句话，可以。」"
           ],
-          normalEnding: "窗外有晚风，笔尖落下，一行一行，慢慢静下来。",
+          cardTitle: "误会澄清卡",
+          goodEnding: "把那个字说出来了。《误会澄清卡》已解锁。",
+          normalEnding: "夕阳把影子拉得很长，那句话还在路上。",
+          endingRule: { minStarlight: 7, requireValidInput: true },
+          endings: {
+            good: [
+              { speaker: "me_monologue", scene: "w5board", text: "第二天早自习前，我路过公告栏。第四版海报旁边，多了一张新的照片——比赛那天的背景板，麦田里的全班同学，笑得比谁都亮。" },
+              { speaker: "me_monologue", text: "林芳站在第二排正中间，画里的她张着嘴，像正在领唱。" },
+              { speaker: "me_monologue", scene: "w5folder", text: "教室里，小星抱着课本进来，看见我在看公告栏。" },
+              { speaker: "小星", text: "「背景板拿到奖了。美术老师说，构图很有生气。」" },
+              { speaker: "me_monologue", text: "他挠了挠头，从书包里抽出一个文件袋，递给我。" },
+              { speaker: "me_monologue", text: "里面是一沓画。麦田，稻草人，飞过的麻雀——每一页的角落，都停着一只蝴蝶。一只画得歪歪扭扭，翅膀只有一半是蓝的，触角没有，旁边一个拼音混着错别字的名字：xiaoyu。" },
+              { speaker: "me_monologue", text: "我忽然想起美术室里那半只没画完的蝴蝶——彩铅停在翅膀尖，断掉似的。现在，是完整的了。", week1ShowCG: "good" },
+              { speaker: "小星", text: "「而且，user——下次再有这种事，我先说的，是你教我的那句话。」" },
+              { speaker: "me", text: "「哪句？」" },
+              { speaker: "小星", text: "「『我』字开头的那句。」" },
+              { speaker: "me_monologue", text: "他跑进了教室。我忽然想起，走廊里那声没能说出口的「我——」。现在说出来了。" },
+              { speaker: "???", text: "「谢谢你，愿意把你的事情告诉我。」" },
+              { speaker: "???", scene: "black", text: "「那么，下次再见了。」", week1FinalBlack: true }
+            ],
+            normal: [
+              { speaker: "me_monologue", scene: "w5road", text: "比赛顺利结束。背景板被全校表扬了。误会解开了一大半。" },
+              { speaker: "me_monologue", text: "放学路上，我和小星并排走着。夕阳把影子拉得很长，长到几乎要碰到街的另一端。" },
+              { speaker: "小星", text: "「其实……还有点话，我没说。」" },
+              { speaker: "me", text: "「什么话？」" },
+              { speaker: "小星", text: "「下次吧。」" },
+              { speaker: "me_monologue", scene: "w5note", text: "他在校门口停住，从口袋里摸出一张纸条，塞进我手心。上面画着一只蝴蝶。落款空着——" },
+              { speaker: "me_monologue", text: "「如果哪天你想说被误会的事，就来顶楼吧。」下面还有一行小字：「也提醒我自己。别再咽回去了。」" },
+              { speaker: "me_monologue", text: "课间，我回到座位。抽屉里发现了一支蓝色彩铅，崭新的，没有拆封。", week1ShowCG: "normal" },
+              { speaker: "???", text: "「我一直在等你。」" },
+              { speaker: "???", scene: "black", text: "「我一直在这里。」", week1FinalBlack: true }
+            ]
+          }
         },
         6: {
           title: "温暖回音",
-          scene: "woods",
+          scene: "w6media",
           script: [
-            { speaker: "me_monologue", text: "周五，乡镇公交站台的铁皮顶被晚霞烧成了金红色。", showPartner: false },
-            { speaker: "me_monologue", text: "以前这个时间我总是一个人，数着车来了没有。今天，我翻开了那一叠厚厚的手账。", showPartner: false },
-            { speaker: "partner", action: "（并排坐着翻看卡片，在金色晚霞中浮现）", text: "《高光切片卡》，这张是你第一次说自己的事。", showPartner: true, emotion: "happy" },
-            { speaker: "me", text: "那时候我脸都红了。", showPartner: true },
-            { speaker: "partner", text: "现在呢。", showPartner: true, emotion: "default" },
-            { speaker: "me", text: "……现在好像还是红，但是不躲了。", showPartner: true },
-            { speaker: "partner", text: "《星轨静音卡》，《日常微光志》，《社交破冰指南卡》，《人际解结手账卡》。", showPartner: true, emotion: "happy" },
-            { speaker: "me", text: "这么多啊。", showPartner: true },
-            { speaker: "partner", text: "这些不是我给你的，是你一张一张自己攒的。我只是坐在旁边。", showPartner: true, emotion: "happy" },
-            { speaker: "me", text: "你以后还会在吗。", showPartner: true },
-            { speaker: "partner", text: "在。但我更希望你知道，这些事你现实里也做得到。", showPartner: true, emotion: "happy" },
+            { speaker: "me_monologue", scene: "w6media", text: "下午最后一节课。多媒体教室的窗帘只拉了一半。光从缺口里斜进来，落在投影幕的左下角，把那一小块白照得发烫。" },
+            { speaker: "me_monologue", text: "空调从头顶吹下来，风里有一点塑料外壳烤热的味道。" },
+            { speaker: "me_monologue", scene: "w6cards", text: "桌上摊着一叠塑封好的卡片。边裁得很齐，四角圆钝，摸上去有一层薄薄的凉。" },
+            { speaker: "老师", text: "「今天是最后一次。每个人手里都有一张故事卡，是自己这六周写的。愿意的话，可以挑一张，挂到教室后面那根绳子上。」" },
+            { speaker: "同学乙", text: "「都要挂吗？」" },
+            { speaker: "老师", text: "「不用。挂不挂，挂几张，你自己定。」" },
+            { speaker: "me_monologue", text: "老师的指尖在卡片上敲了两下。" },
+            { speaker: "老师", text: "「挂之前先问自己三句话——卡里有没有别人的名字、别人的事？有没有你不想让家里人看见的？有没有写地址和电话？这三句里有一句答不上来，就先留在自己手里。」" },
+            { speaker: "me_monologue", text: "教室里响起一片翻纸声。" },
+            { speaker: "user", text: "（六周了。我写过的那些字，原来都还在。）" },
+            { speaker: "me_monologue", scene: "w6cards", text: "我把卡从文件夹里抽出来。塑封膜在指间发出一声轻响，像谁把一小片纸对折。" },
+            { speaker: "me_monologue", text: "这张卡，我要怎么放。", week1Node: "H" },
+
+            { speaker: "me_monologue", week1Label: "M1", scene: "w6rope", text: "放学的走廊，比平时长。" },
+            { speaker: "me_monologue", text: "走廊尽头的窗户开着，风把墙上那根麻绳吹得微微动。绳子上已经挂了十几张卡，塑封膜互相碰着，发出细碎的响，像有人在很远的地方说话，说了一半，停住。" },
+            { speaker: "me_monologue", scene: "w6poster", text: "小星的海报也在墙上。比上周贴的那张往左挪了半米，边角翘起来一角，被图钉压住。" },
+            { speaker: "me_monologue", text: "画上有窗户，有光，还有一只停在窗台花上的蓝色蝴蝶。" },
+            { speaker: "me_monologue", text: "我站住了。" },
+            { speaker: "user", text: "（他画的是……）" },
+            { speaker: "小星", text: "「看出来啦？」" },
+            { speaker: "me_monologue", text: "他从我身后冒出来，书包带子还挂在一边肩膀上，头发被风吹得乱七八糟。" },
+            { speaker: "小星", text: "「老师问我能不能给这一期配张画。我就画了这个。」" },
+            { speaker: "me", text: "「你怎么知道是蓝的。」" },
+            { speaker: "小星", text: "「你说的。碧凤蝶。」" },
+            { speaker: "me_monologue", text: "他说得很自然，像在说今天食堂的菜有点咸。" },
+            { speaker: "user", text: "（原来有人会记得。）" },
+            { speaker: "me_monologue", text: "我该怎么说。", week1Node: "I" },
+
+            { speaker: "me_monologue", week1Label: "M2", scene: "w6classroom", text: "晚自习前，教室里还没有多少人。我把六周的卡片一张一张摊开，在桌面上排成一排。" },
+            { speaker: "me_monologue", text: "第一张是《初中生综合素质评价表》的复印件。最后一栏写着「擅长制作蝴蝶标本」，字比别的地方用力，纸被压出了凹痕。" },
+            { speaker: "me_monologue", text: "第二张是空屋子。窗台上搁着半碗没吃完的饭。" },
+            { speaker: "me_monologue", text: "第三张画了一瓶水，瓶身上有冷凝的水珠，旁边写着很短的一行字。" },
+            { speaker: "me_monologue", text: "第四张是半句话。后半截被划掉了，划得很轻，还能看见。" },
+            { speaker: "me_monologue", text: "第五张写着一个「对不起」。第六张是空的，只写了日期。" },
+            { speaker: "user", text: "（原来我不是什么都没写。我只是每张都只敢写一点点。）" },
+            { speaker: "me_monologue", text: "小星拖了把椅子过来坐下，没问我在看什么。" },
+            { speaker: "小星", text: "「老师说要挑一张挂出去。」" },
+            { speaker: "me", text: "「……嗯。」" },
+            { speaker: "小星", text: "「你挑哪张。」" },
+            { speaker: "me_monologue", text: "我盯着那排卡片。桌面被夕阳照成了橘色，塑封膜反着光，字被光盖住了一半。" },
+            { speaker: "me_monologue", text: "我挑哪张。", week1Node: "J" },
+
+            { speaker: "me_monologue", week1Label: "M3", scene: "w6classroom", text: "「不过这个得你自己选。」" },
+            { speaker: "me_monologue", text: "小星把那支蓝色彩铅放在我手边。笔杆上有一圈被磨掉的漆。" },
+            { speaker: "小星", text: "「选好了，我陪你去挂。选不好，我也陪你去不挂。」" },
+            { speaker: "me_monologue", text: "我把手伸向那排卡片。", week1Node: "K" },
+
+            { speaker: "me_monologue", week1Label: "M4", scene: "w6cards", text: "我把卡片举起来，对着窗外的光看了看。塑封膜上有一道细细的指纹，是我自己按上去的。" },
+            { speaker: "me_monologue", scene: "w6pin", text: "绳子有点高。小星搬来一把椅子，站上去，用图钉把卡片压住。钉子进墙的时候发出一声闷响。" },
+            { speaker: "me_monologue", text: "卡片挂在绳子上，被风顶起来一点，又落回去。" },
+            { speaker: "me_monologue", scene: "w6rope", text: "有人从走廊那头走过来，在卡片前站住，念了半句，又走了。念的是「擅长制作」四个字。" },
+            { speaker: "user", text: "（被念出来的时候，原来不疼。）" },
+
+            { speaker: "me_monologue", scene: "w6six", text: "回到教室，桌上多了一叠硬卡纸，裁成巴掌大。" },
+            { speaker: "老师", text: "「最后一个环节。每个人抽一张，写一句话，写给这六周里你想写的人。不用署名，写完折起来，放到门口的纸盒里。等下谁都可以去拿一张走。」" },
+            { speaker: "me_monologue", text: "教室里安静下来。只剩翻纸的声音，还有笔帽拔开的「啪」。" },
+            { speaker: "me_monologue", text: "我抽到的卡纸是米白的，边角有一点压痕。" },
+            { speaker: "user", text: "（写给谁。）" },
+            { speaker: "me_monologue", text: "笔尖在纸上停了很久。", week1Node: "L" },
+
+            { speaker: "me_monologue", week1Label: "M5", scene: "w6six", text: "落下去的时候，墨水洇开一个很小的点。" },
+            { speaker: "me_monologue", text: "我把想说的话写完，把卡对折，折痕压得很平，放进纸盒。手指从一叠卡片的边上划过去，凉的。" },
+            { speaker: "me_monologue", scene: "w6box", text: "门口的纸盒敞着口，里面已经积了十几张折好的卡。" },
+            { speaker: "me_monologue", text: "轮到我抽了。", week1Node: "M" },
+
+            { speaker: "me_monologue", week1Label: "M6", scene: "w6box", text: "我把手伸进纸盒，指尖碰到一张卡的边。" },
+            { speaker: "me_monologue", text: "卡片上只有一行字，字很小，写得很挤：「你上次说的那只蝴蝶，我记住了。」" },
+            { speaker: "me_monologue", text: "我念到一半，喉咙里有一点紧。念完，教室里有人轻轻鼓了两下掌，很快就停了。" },
+            { speaker: "me_monologue", text: "小星在最后排，低着头，耳朵是红的。" },
+
+            { speaker: "me_monologue", scene: "w6hall", text: "家门口的楼道坏了第一盏灯，剩下那盏亮得发黄。我开门的时候，闻到厨房里的姜味。" },
+            { speaker: "me_monologue", scene: "w6woodbox", text: "饭桌上放着一个东西，用报纸包着，包得不严，露出一点木头的颜色。" },
+            { speaker: "me_monologue", text: "我把报纸拆开。是一个带玻璃盖的小木盒。盖子底下垫着一层泡沫板，板上已经插好了几根针，一行一行，间距很匀。" },
+            { speaker: "me_monologue", scene: "w6mom", text: "妈妈在厨房里背对着我。锅铲碰着锅底，当当两声。" },
+            { speaker: "妈妈", text: "「那个……放你的东西。」" },
+            { speaker: "妈妈", text: "「别弄太多。招虫子。」" },
+            { speaker: "me_monologue", text: "她说完，把火关小了一点。" },
+            { speaker: "user", text: "（她记得。她一直都记得。）" },
+            { speaker: "me_monologue", text: "我抱着那个盒子。木头是凉的，玻璃盖有一点温。" },
+            { speaker: "me_monologue", week1Label: "M7", scene: "w6woodbox", text: "……" },
+            { speaker: "？？", text: "「六周了。」" },
+            { speaker: "？？", text: "「他已经睡着了。灯还亮着，桌上那个木盒的玻璃盖，反着一小块光。」" },
+            { speaker: "me_monologue", text: "那个熟悉的声音又出现了。", week1Node: "META" },
+
+            { speaker: "小星", week1Label: "M8", text: "「这一路，你听了很多句他说不出口的话。」" },
+            { speaker: "小星", text: "「所以我想问问你——」" },
+            { speaker: "小星", text: "「你身边，有没有一句话，是你一直想听见，但是一直没听见的？」", week1Node: "INPUT" }
           ],
-          choices: ["我想给这六周的自己写一句话。", "我现在有点舍不得，想先安静待一会儿。"],
-          goodIntro: "“（取出一枚小小的徽章）现在，我宣布，你是我们这条星轨的‘星光叙事主理人’。”",
-          inputPlaceholder: "给这六周的自己，或给现实里的某位朋友/同桌，写一句温暖回音吧……",
-          aiGuidance: "不评分、不润色，只温暖回应“这句话我收到了”。若玩家写的是给现实中某人的话，可轻轻问要不要找合适的时候在现实里说给TA听，不强迫。",
-          targetTurns: 1,
-          cardTitle: "温暖回音",
-          goodEnding: "公交车缓缓驶来，车灯亮了。《温暖回音》已解锁，全剧终。你回头看，来路上，有光。",
-          normalLines: [
-            "“好，舍不得也是真的，不用赶着告别。”",
-            "“不急，保护好自己的节奏也很酷。下一班车还有一会儿，我们再坐坐。”",
+          week1Nodes: {
+            H: {
+              title: "H",
+              choices: [
+                { text: "翻过来，字朝下压在桌面上。", starlight: 0, feedback: [{ speaker: "user", text: "（……先别让人看见。）" }], merge: "M1" },
+                { text: "立在桌沿，让它朝我自己。", starlight: 1, feedback: [{ speaker: "user", text: "（至少，我得先看一遍。）" }], merge: "M1" },
+                { text: "推到桌子中间，摊平。", starlight: 2, feedback: [{ speaker: "user", text: "（反正，也没人会特意走过来看。）" }], merge: "M1" }
+              ]
+            },
+            I: {
+              title: "I",
+              choices: [
+                { text: "「……画得挺好看的。」", starlight: 1, feedback: [{ speaker: "me_monologue", text: "小星愣了一下，然后笑了。" }, { speaker: "小星", text: "「这句话，我等着好久了。」" }], merge: "M2" },
+                { text: "「你怎么把我说的都记住了。」", starlight: 2, feedback: [{ speaker: "小星", text: "「因为那天你说的时候，声音很小。你声音小的时候，说的都是真的。」" }], merge: "M2" },
+                { text: "什么都不说，只是看着那张画。", starlight: 1, feedback: [{ speaker: "me_monologue", text: "小星也没催。我们并排站着，看那张画看了一会儿。" }], merge: "M2" }
+              ]
+            },
+            J: {
+              title: "J",
+              record: "J",
+              recordLabel: "在晚自习前的课桌前挑卡片的时候",
+              choices: [
+                { id: "J1", summary: "说一张都不想挂", text: "「我一张都不想挂。」", starlight: 0, feedback: [{ speaker: "小星", text: "「那就都不挂。」" }, { speaker: "me_monologue", text: "他没有再问。" }], merge: "M3" },
+                { id: "J2", summary: "说不知道挂哪张", text: "「我不知道挂哪张。」", starlight: 1, feedback: [{ speaker: "小星", text: "「那挑最不怕被看见的那张。」" }], merge: "M3" },
+                { id: "J3", summary: "说想挂蝴蝶那张", text: "「我想挂蝴蝶那张。」", starlight: 2, feedback: [{ speaker: "小星", text: "「好。那张写得最像你。」" }], merge: "M3" }
+              ]
+            },
+            K: {
+              title: "K",
+              record: "K",
+              recordLabel: "决定把哪张卡挂上绳子的时候",
+              choices: [
+                { id: "K1", summary: "把写着「擅长制作蝴蝶标本」的那张挂上去", text: "把写「擅长制作蝴蝶标本」的那张挂上去。", starlight: 3, feedback: [{ speaker: "user", text: "（就挂这张。）" }], merge: "M4" },
+                { id: "K2", summary: "只挂那张什么都没写的日期卡", text: "只挂那张什么都没写的日期卡。", starlight: 1, feedback: [{ speaker: "user", text: "（先挂一张最轻的。）" }], merge: "M4" },
+                { id: "K3", summary: "全部留在自己手里，一张也不挂", text: "全部留在自己手里，一张也不挂。", starlight: 0, feedback: [{ speaker: "user", text: "（还是先放在自己手里吧。）" }], merge: "M4" }
+              ]
+            },
+            L: {
+              title: "L",
+              record: "L",
+              recordLabel: "抽到米白卡纸，想着写给谁的时候",
+              choices: [
+                { id: "L1", summary: "写给小星", text: "写给小星。", starlight: 1, feedback: [{ speaker: "me_monologue", text: "我写：「你记得的那只蝴蝶，我也记得。」" }], merge: "M5" },
+                { id: "L2", summary: "写给妈妈", text: "写给妈妈。", starlight: 2, feedback: [{ speaker: "me_monologue", text: "我写：「妈，那个盒子，我看见了。」" }], merge: "M5" },
+                { id: "L3", summary: "写给六周前那个把表折成一小块塞进口袋的自己", text: "写给六周前那个把表折成一小块塞进口袋的自己。", starlight: 3, feedback: [{ speaker: "me_monologue", text: "我写：「你没有那么普通。」" }], merge: "M5" }
+              ]
+            },
+            M: {
+              title: "M",
+              record: "M",
+              recordLabel: "把手伸进门口纸盒的时候",
+              choices: [
+                { id: "M1", summary: "抽一张，当场念出来", text: "抽一张，当场念出来。", starlight: 2, feedback: [{ speaker: "user", text: "（念出来吧。）" }], merge: "M6" },
+                { id: "M2", summary: "抽一张，只看，不念", text: "抽一张，只看，不念。", starlight: 1, feedback: [{ speaker: "me_monologue", text: "卡片上写着：「你那天坐在我旁边，没有说话。谢谢。」" }, { speaker: "me_monologue", text: "我看了很久，把它折回去，放回纸盒。" }], merge: "M6" },
+                { id: "M3", summary: "不抽，让纸盒留在门口", text: "不抽，让纸盒留在门口。", starlight: 0, feedback: [{ speaker: "me_monologue", text: "纸盒放在门口。谁走过都能看见。我没有去动它。" }], merge: "M6" }
+              ]
+            },
+            META: {
+              title: "META",
+              choices: [
+                { text: "「你怎么还在？」", starlight: 0, feedback: [{ speaker: "小星", text: "「因为你一直在看呀。」" }], merge: "M8" },
+                { text: "「六周……这么快。」", starlight: 0, feedback: [{ speaker: "小星", text: "「不快。你陪着他，一天一天数过来的。」" }], merge: "M8" },
+                { text: "「他会好起来吗？」", starlight: 0, feedback: [{ speaker: "小星", text: "「他已经在好了。你看见了吗，他今天把卡片挂上去了。」" }], merge: "M8" }
+              ]
+            },
+            INPUT: {
+              title: "INPUT",
+              choices: [
+                { id: "IN1", summary: "有一句一直想听见的话", text: "「有。我说给你听。」", starlight: 0, feedback: [{ speaker: "小星", text: "「我在听。」" }], merge: "INPUT_1" },
+                { id: "IN2", summary: "说不出来，但记得替他说完的那句", text: "「我说不出来。」", starlight: 0, feedback: [{ speaker: "小星", text: "「那换个小的：这六周里，有没有哪一句，是你替他说完的？」" }], merge: "INPUT_2" },
+                { id: "IN3", summary: "先不说了", text: "「先不说了。」", starlight: 0, feedback: [{ speaker: "小星", text: "「好。那我替你留着。等你哪天想说了，它还在。」" }], merge: "INPUT_3" }
+              ]
+            }
+          },
+          week1InputPrompts: {
+            INPUT_1: "那一直想听见、却一直没听见的一句话，是……",
+            INPUT_2: "这六周里，有没有哪一句是你替他说完的？",
+            INPUT_3: "先不说了，那我们留到下次。"
+          },
+          week1RetryPrompt: "那换一个更小的问题：这六周里，有没有哪一句夸奖，你其实一直很想听别人对你说？",
+          skipMetaLine: "「好。那我替你留着。等你哪天想说了，它还在。」",
+          metaGuidance: "复述玩家提到的具体细节，引用一次玩家本周做过的选择；不替玩家下结论，不承诺现实中的改变，最后轻轻回问一句。",
+          m9Lines: [
+            "「谢谢你，把这一句留给我。」",
+            "「我会记住的。像记住一只蝴蝶那样。」"
           ],
-          normalEnding: "晚霞没有散，你也不用急着离开。（下次登录仍可随时补领“星光叙事主理人”徽章）",
+          cardTitle: "温暖回音卡",
+          goodEnding: "回音走得慢，但是会到。《温暖回音卡》已解锁。",
+          normalEnding: "有些话，不用挂出去，也会有人听见。",
+          endingRule: { minStarlight: 20, requireValidInput: true, useCarry: true },
+          endings: {
+            good: [
+              { speaker: "me_monologue", scene: "w6newcard", text: "第二天早自习，教室后面的绳子上多了几张卡。" },
+              { speaker: "me_monologue", text: "风从走廊尽头灌过来，卡片一张一张翻起来，又落回去。塑封膜碰在一起，响声很碎，像有人在很远的地方，把话一句一句说完。" },
+              { speaker: "me_monologue", text: "我的那张还在。图钉压着它的一角，「擅长制作蝴蝶标本」几个字被光晒得有点发白。" },
+              { speaker: "me_monologue", scene: "w6classroom", text: "课间，小星走过来。" },
+              { speaker: "小星", text: "「哎，有人问我，蝴蝶标本怎么做。」" },
+              { speaker: "me", text: "「你怎么说。」" },
+              { speaker: "小星", text: "「我说，你去问她本人。」" },
+              { speaker: "me_monologue", text: "他把手插在兜里，往前走了两步，又回头。" },
+              { speaker: "小星", text: "「他们会来问的。你要准备好。」" },
+              { speaker: "user", text: "（……好。）" },
+              { speaker: "me_monologue", scene: "w6butterfly", text: "窗外，那只蓝色的碧凤蝶又落在窗台的花上。翅膀开合了两次，停住了。", week1ShowCG: "good" },
+              { speaker: "???", text: "「回音这种东西，走得慢，但是会到。」" },
+              { speaker: "???", scene: "black", text: "「那么，下次再见了。」", week1FinalBlack: true }
+            ],
+            normal: [
+              { speaker: "me_monologue", scene: "w6rope", text: "第二天早自习，教室后面的绳子上又多挂了几张卡。我的那张不在。" },
+              { speaker: "me_monologue", scene: "w6drawer", text: "抽屉里有一支蓝色彩铅，下面压着一张卡片，是昨天纸盒里剩下的。" },
+              { speaker: "me_monologue", text: "上面写着：「不挂也可以。我看见了。」" },
+              { speaker: "me_monologue", text: "我把卡片折起来，夹进文件夹的最后一页。塑封膜碰到纸，发出一声轻响。", week1ShowCG: "normal" },
+              { speaker: "???", text: "「有些话，不用挂出去，也会有人听见。」" },
+              { speaker: "???", scene: "black", text: "「我在这儿。你要是想说，随时。」", week1FinalBlack: true }
+            ]
+          }
         },
       }
 
@@ -1240,26 +2533,76 @@
           normal: { title: "点亮星星的是微光", image: "第一周图片/NG图片.webp" },
         },
         2: {
-          good: { title: "被轻轻放下的话", image: "CG/被轻轻放下的话.webp" },
-          normal: { title: "被窝里的电台", image: "CG/被窝里的电台.webp" },
+          good: { title: "被好好放下的那一页备忘录", image: "第二周图片/妈妈的两条短信.png" },
+          normal: { title: "树洞一直开着", image: "第二周图片/通知栏“树洞一直开着”.png" },
         },
         3: {
-          good: { title: "台灯下的微光", image: "CG/台灯下的微光.webp" },
-          normal: { title: "页边的小光点", image: "CG/页边的小光点.webp" },
+          good: { title: "周一早教室的围巾与一颗糖", image: "第三周图片/周一早教室·围巾与一颗糖.png" },
+          normal: { title: "没翻开的那张成绩单", image: "第三周图片/课本里没翻开的成绩单.png" },
         },
         4: {
-          good: { title: "十七步之后", image: "CG/十七步之后.webp" },
-          normal: { title: "树影下的观众席", image: "CG/树影下的观众席.webp" },
+          good: { title: "这一次我没有站在旁边", image: "第四周图片/次日主动加入 CGHappy.png" },
+          normal: { title: "桌角的新纸条", image: "第四周图片/桌角的新纸条 CG·Normal.png" },
         },
         5: {
-          good: { title: "天平回到中间", image: "CG/天平回到中间.webp" },
-          normal: { title: "夜风里的纸条", image: "CG/夜风里的纸条.webp" },
+          good: { title: "公告栏里多出来的那张照片", image: "第五周插图/公告栏里多出来的照片｜CG·Happy.png" },
+          normal: { title: "还没咽回去的那句话", image: "第五周插图/画着蝴蝶的纸条与未拆封的彩铅｜CG·Normal.png" },
         },
         6: {
-          good: { title: "星光叙事主理人", image: "CG/星光叙事主理人.webp" },
-          normal: { title: "再坐一班车的时间", image: "CG/在坐一班车的时间.webp" },
+          good: { title: "窗台上的蓝碧凤蝶", image: "第六周图片/窗台上的蓝碧凤蝶.png" },
+          normal: { title: "抽屉里的彩铅与卡片", image: "第六周图片/抽屉里的彩铅与卡片.png" },
         },
       };
+
+      const EVENT_CGS = {
+        stairMeet: {
+          girl: "第一周图片/事件cg 楼梯间的初次相遇女生.jpg",
+          boy: "第一周图片/事件cg 楼梯间的初次相遇男生.jpg",
+        },
+        bluePencil: {
+          girl: "第一周图片/事件cg 没捡起来的蓝色彩铅女生.jpg",
+          boy: "第一周图片/事件cg 没捡起来的蓝色彩铅男生.jpg",
+        },
+      };
+
+      // 第 2–6 周原剧本没有逐行标注 showPartner，这里按“小星在场的连续段落”自动补上立绘显示，
+      // 让伙伴在每一周都能出现在台上。脚本里显式写过 showPartner 的行以脚本为准，不会被覆盖。
+      const PARTNER_SPEAKERS = new Set(["小星"]);
+      const PLAYER_SPEAKERS = new Set(["me", "user", "me_monologue"]);
+      function applyPartnerPresence() {
+        const applyToSequence = (sequence) => {
+          if (!Array.isArray(sequence)) return;
+          let run = [];
+          const flushRun = () => {
+            if (run.some((index) => PARTNER_SPEAKERS.has(sequence[index].speaker))) {
+              run.forEach((index) => {
+                const line = sequence[index];
+                if (line.showPartner === undefined) {
+                  line.showPartner = true;
+                }
+              });
+            }
+            run = [];
+          };
+          sequence.forEach((line, index) => {
+            const speaker = line && line.speaker;
+            if (PARTNER_SPEAKERS.has(speaker) || PLAYER_SPEAKERS.has(speaker)) {
+              run.push(index);
+            } else {
+              flushRun();
+            }
+          });
+          flushRun();
+        };
+        Object.values(WEEKLY_SCRIPTS).forEach((week) => {
+          if (!week) return;
+          applyToSequence(week.script);
+          Object.values(week.week1Nodes || {}).forEach((node) => {
+            (node && node.choices ? node.choices : []).forEach((choice) => applyToSequence(choice.feedback));
+          });
+        });
+      }
+      applyPartnerPresence();
 
       function validateGameState(value) {
         if (!value || typeof value !== "object") {
@@ -1305,8 +2648,10 @@
             action: typeof value.lastLine.action === "string" ? value.lastLine.action.slice(0, 1000) : "",
             showPartner: value.lastLine.showPartner === true,
             scene: typeof value.lastLine.scene === "string" ? value.lastLine.scene : undefined,
+            week1EventCG: typeof value.lastLine.week1EventCG === "string" ? value.lastLine.week1EventCG : undefined,
           } : null,
           starlight: Math.max(0, Math.floor(Number(value.starlight) || 0)),
+          carryStarlight: Math.max(0, Math.floor(Number(value.carryStarlight) || 0)),
           selfDenial: value.selfDenial === true,
           week1Choices: value.week1Choices && typeof value.week1Choices === "object" && !Array.isArray(value.week1Choices)
             ? Object.fromEntries(Object.entries(value.week1Choices).slice(0, 20).map(([k,v]) => [String(k).slice(0,20), String(v).slice(0,40)]))
@@ -1335,6 +2680,8 @@
           })) : null,
           week1EndIndex: Math.max(0, Math.floor(Number(value.week1EndIndex) || 0)),
           week1EndBranch: typeof value.week1EndBranch === "string" ? value.week1EndBranch : "",
+          eventCg: typeof value.eventCg === "string" ? value.eventCg.slice(0, 40) : "",
+          eventCgCharacter: typeof value.eventCgCharacter === "string" ? value.eventCgCharacter.slice(0, 10) : "",
           currentNode: typeof value.currentNode === "string" ? value.currentNode : "",
         };
       }
@@ -1380,16 +2727,13 @@
         document.getElementById("dialoguePanel").classList.toggle("vn-dialogue-expanded", freeInput);
         document.getElementById("safetyPanel").classList.toggle("hidden", gameState.phase !== "safety");
         const week = WEEKLY_SCRIPTS[gameState.week];
-        if (freeInput && gameState.week === 1) {
-          const promptText = week.week1InputPrompts?.[gameState.week1InputMode] || "写下你想说的话……";
+        if (freeInput) {
+          const promptText = week.week1InputPrompts?.[gameState.week1InputMode] || week.inputPlaceholder || "写下你想说的话……";
           document.getElementById("inputHint").textContent = promptText;
           document.getElementById("childInput").placeholder = promptText;
         } else {
           const placeholder = week.inputPlaceholder || "写下你想说的话……";
-          document.getElementById("inputHint").textContent =
-            freeInput && gameState.freeTurns > 0 && week.targetTurns
-              ? `${placeholder}（还可以继续 ${Math.max(0, week.targetTurns - gameState.freeTurns)} 轮）`
-              : placeholder;
+          document.getElementById("inputHint").textContent = placeholder;
           document.getElementById("childInput").placeholder = placeholder;
         }
         document.getElementById("nextWeekButton").classList.toggle(
@@ -1691,30 +3035,30 @@
             !["script", "normalEnding"].includes(gameState.phase),
           );
         }
+        if (line.week1EventCG) {
+          hideEndingCG();
+          hideEventCG();
+          handleEventCGTrigger(line);
+        } else if (gameState.eventCg) {
+          const currentKey = gameState.eventCg;
+          if (currentKey === "stairMeet" && line.speaker === "小星" && line.text && line.text.includes("你怎么跑到这儿来啦")) {
+            hideEventCG();
+          } else if (currentKey === "bluePencil" && line.speaker === "小星" && line.text && line.text.includes("其实也没什么")) {
+            hideEventCG();
+          }
+        }
         applyPhaseVisibility();
         persistGameState();
       }
 
       function renderCurrentScriptLine() {
         const week = WEEKLY_SCRIPTS[gameState.week];
-        // week 1 ending sequence
-        if (gameState.week === 1 && gameState.week1EndLines) {
+        if (gameState.week1EndLines) {
           renderWeek1EndLine();
           return;
         }
         if (gameState.scriptIndex >= week.script.length) {
-          if (gameState.week === 1) {
-            gameState.phase = "script";
-            persistGameState();
-            return;
-          }
-          gameState.phase = "choice";
-          renderChoices();
-          document.getElementById("speakerName").textContent = "故事分支";
-          document.getElementById("stageAction").classList.add("hidden");
-          document.getElementById("dialogueText").textContent = "";
-          document.getElementById("scriptContinue").classList.add("hidden");
-          applyPhaseVisibility();
+          gameState.phase = "script";
           persistGameState();
           return;
         }
@@ -1744,26 +3088,15 @@
         const panel = document.getElementById("choicePanel");
         panel.replaceChildren();
         const week = WEEKLY_SCRIPTS[gameState.week];
-        if (gameState.week === 1) {
-          const nodeKey = gameState.currentNode;
-          const node = week.week1Nodes?.[nodeKey];
-          if (!node) return;
-          node.choices.forEach((choice) => {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "w-full rounded-2xl border border-amber-100/50 bg-slate-950/85 px-5 py-3 text-left text-sm font-bold leading-relaxed text-amber-50 shadow-xl backdrop-blur-md transition hover:-translate-y-0.5 hover:border-amber-200 hover:bg-slate-900 sm:px-6 sm:py-4 sm:text-base";
-            button.textContent = resolveLineText(choice.text);
-            button.addEventListener("click", () => chooseWeek1Option(nodeKey, choice));
-            panel.append(button);
-          });
-          return;
-        }
-        week.choices.forEach((choice, index) => {
+        const nodeKey = gameState.currentNode;
+        const node = week.week1Nodes?.[nodeKey];
+        if (!node) return;
+        node.choices.forEach((choice) => {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "w-full rounded-2xl border border-amber-100/50 bg-slate-950/85 px-5 py-3 text-left text-sm font-bold leading-relaxed text-amber-50 shadow-xl backdrop-blur-md transition hover:-translate-y-0.5 hover:border-amber-200 hover:bg-slate-900 sm:px-6 sm:py-4 sm:text-base";
-          button.textContent = `${index === 0 ? "A" : "B"} · ${resolveLineText(choice)}`;
-          button.addEventListener("click", () => chooseBranch(index === 0 ? "A" : "B"));
+          button.textContent = resolveLineText(choice.text);
+          button.addEventListener("click", () => chooseWeek1Option(nodeKey, choice));
           panel.append(button);
         });
       }
@@ -1780,7 +3113,7 @@
       }
 
       function findWeek1IndexByLabel(label) {
-        const week = WEEKLY_SCRIPTS[1];
+        const week = WEEKLY_SCRIPTS[gameState.week];
         return week.script.findIndex((line) => line.week1Label === label);
       }
       function queueWeek1Feedback(feedback, mergeTarget) {
@@ -1800,7 +3133,7 @@
           startWeek1Ending();
           return;
         }
-        if (target === "INPUT_1" || target === "INPUT_2") {
+        if (/^INPUT_\d$/.test(target)) {
           gameState.week1InputMode = target;
           gameState.phase = "freeInput";
           applyPhaseVisibility();
@@ -1819,21 +3152,17 @@
         }
       }
       function getWeek1ChoiceSummary() {
-        const c = gameState.week1Choices || {};
-        const labels = {
-          C1: "什么都不问，安静地陪在小星身边",
-          C2: "给小星递了水，默默陪着他",
-          C3: "直接问了小星怎么了，也愿意陪着他",
-          E1: "说自己以前喜欢收集蝴蝶标本",
-          E2: "一开始有点不好意思，说自己曾经做过一些蝴蝶标本",
-          G1: "在评价表上写了「动手能力强」",
-          G2: "在评价表上写了「乐于助人」",
-          G3: "在评价表上写了「擅长制作蝴蝶标本」",
-        };
+        const week = WEEKLY_SCRIPTS[gameState.week];
+        const chosen = gameState.week1Choices || {};
         const parts = [];
-        if (c.C) parts.push(`在楼梯间：${labels[c.C] || c.C}`);
-        if (c.E) parts.push(`谈到喜欢的事：${labels[c.E] || c.E}`);
-        if (c.G) parts.push(`最后写下：${labels[c.G] || c.G}`);
+        Object.entries(week.week1Nodes || {}).forEach(([nodeKey, node]) => {
+          if (!node.record) return;
+          const chosenId = chosen[node.record];
+          if (!chosenId) return;
+          const choice = node.choices.find((item) => item.id === chosenId);
+          if (!choice) return;
+          parts.push(`${node.recordLabel || nodeKey}：${choice.summary || choice.text}`);
+        });
         return parts.join("；");
       }
       function isWeek1InvalidInput(text) {
@@ -1844,16 +3173,18 @@
         return false;
       }
       function buildWeek1Prompt() {
+        const week = WEEKLY_SCRIPTS[gameState.week];
         const summary = getWeek1ChoiceSummary();
-        const inputPrompt = WEEKLY_SCRIPTS[1].week1InputPrompts?.[gameState.week1InputMode] || "关于你的事情";
+        const inputPrompt = week.week1InputPrompts?.[gameState.week1InputMode] || week.inputPlaceholder || "关于你的事情";
         return [
           `你是${gameState.partnerName}，正在和屏幕外的玩家进行温柔的 Meta 对话。`,
-          `玩家刚回答的问题是：「${inputPrompt}」`,
+          `本周主题是「${week.title}」。玩家刚回答的问题是：「${inputPrompt}」`,
           summary ? `玩家在本周故事中做过的选择：${summary}。请在回复中自然引用其中一次选择（不必生硬点名编号）。` : "请温柔回应玩家的分享。",
+          week.metaGuidance || "",
           "请先复述玩家提到的具体细节，再给出温柔回应，最后轻轻问一个小问题或给一句温柔的话。",
           "回复控制在 90 字以内，保留玩家原话里的关键词，不编造玩家没说过的事实，不要空泛夸奖，不要说教，不要使用表情符号。",
           "只输出回复正文，不要 JSON，不要加前缀。"
-        ].join("\n");
+        ].filter(Boolean).join("\n");
       }
       async function requestWeek1MetaReply(userText) {
         const config = getSavedConfig();
@@ -1867,13 +3198,15 @@
         return String(content || "").trim().slice(0, 300);
       }
       function chooseWeek1Option(nodeKey, choice) {
-        appendDialogueHistory("选择", choice.text, `w1:${nodeKey}:${choice.id || choice.text}`);
-        recordEvent("weekly_branch_selected", { week: 1, node: nodeKey, choice: choice.id || choice.text });
+        const week = WEEKLY_SCRIPTS[gameState.week];
+        appendDialogueHistory("选择", resolveLineText(choice.text), `w:${gameState.week}:${nodeKey}:${choice.id || choice.text}`);
+        recordEvent("weekly_branch_selected", { week: gameState.week, node: nodeKey, choice: choice.id || choice.text });
         document.getElementById("choicePanel").replaceChildren();
         document.getElementById("choicePanel").classList.add("hidden");
-        gameState.starlight = Math.max(0, (gameState.starlight || 0) + (Number(choice.starlight) || 0));
+        const gained = Math.max(0, Number(choice.starlight) || 0);
+        gameState.starlight = Math.max(0, (gameState.starlight || 0) + gained);
         if (choice.selfDenial) gameState.selfDenial = true;
-        const node = WEEKLY_SCRIPTS[1].week1Nodes?.[nodeKey];
+        const node = week.week1Nodes?.[nodeKey];
         if (node?.record && choice.id) {
           gameState.week1Choices[node.record] = choice.id;
         }
@@ -1889,28 +3222,36 @@
         persistGameState();
       }
       function startWeek1Ending() {
-        const isHE = (gameState.starlight >= 7) && gameState.validMetaInput === true;
+        const week = WEEKLY_SCRIPTS[gameState.week];
+        const rule = week.endingRule || {};
+        let score = gameState.starlight || 0;
+        if (rule.useCarry) score += gameState.carryStarlight || 0;
+        let isHE = score >= (Number.isFinite(rule.minStarlight) ? rule.minStarlight : 7);
+        if (rule.requireValidInput && gameState.validMetaInput !== true) isHE = false;
+        if (
+          Array.isArray(rule.requireG) &&
+          rule.requireG.length > 0 &&
+          !rule.requireG.includes(gameState.week1Choices?.G)
+        ) {
+          isHE = false;
+        }
         const branch = isHE ? "A" : "B";
-        const g = gameState.week1Choices?.G || "G1";
-        const evalWord = (g === "G2") ? "乐于助人" : "动手能力强";
-        const heLines = [
-          { speaker: "me_monologue", scene: "sunsetClassroom", text: "第二天早自习前，我把评价表交到班主任手里。最后一栏，我写着：「擅长制作蝴蝶标本。」", showPartner: false },
-          { speaker: "me_monologue", text: "走廊里，小星远远地看着我。他怀里抱着一卷新的海报——听说这一次，他画的是他自己喜欢的那一版。", showPartner: true },
-          { speaker: "me_monologue", text: "我忽然想，那些被我放进纸箱里的蝴蝶，也许从来没有真正消失过。", showPartner: false },
-          { speaker: "me_monologue", text: "窗外，有一只蓝色的碧凤蝶，停在了窗台的花上。", showPartner: false, week1ShowCG: "good" },
-          { speaker: "？？", scene: "black", text: "「谢谢你，愿意把你的事情告诉我。——那么，下次再见了」", showPartner: false, week1FinalBlack: true }
-        ];
-        const neLines = [
-          { speaker: "me_monologue", scene: "sunsetClassroom", text: `第二天早自习，我把评价表交了上去。最后一栏，写着「${evalWord}」。`, showPartner: false },
-          { speaker: "me_monologue", text: "小星依旧笑眯眯的，和平时一样。但我隐约觉得，他好像在等我，等一个以后才会说出口的回答。", showPartner: true },
-          { speaker: "me_monologue", text: "课间，我在抽屉里发现了一支彩铅，下面压着一张小纸条：「如果哪天想说了，就来顶楼吧。」", showPartner: false, week1ShowCG: "normal" },
-          { speaker: "？？", scene: "black", text: "「我一直在这里等你。」", showPartner: false, week1FinalBlack: true }
-        ];
-        gameState.week1EndLines = isHE ? heLines : neLines;
+        const endings = week.endings || {};
+        const source = isHE ? endings.good : endings.normal;
+        const lines = (typeof source === "function" ? source() : source) || [];
+        gameState.week1EndLines = lines.map((line) => ({ ...line }));
         gameState.week1EndIndex = 0;
         gameState.week1EndBranch = branch;
         gameState.week1PendingEnd = null;
         gameState.phase = "script";
+        recordEvent("weekly_ending_decided", {
+          week: gameState.week,
+          branch,
+          starlight: gameState.starlight,
+          carryStarlight: gameState.carryStarlight,
+          score,
+          validMetaInput: gameState.validMetaInput,
+        });
         renderWeek1EndLine();
         persistGameState();
       }
@@ -1926,7 +3267,7 @@
           gameState.branch = line.week1ShowCG === "good" ? "A" : "B";
           renderGameLine(line);
           const endingType = line.week1ShowCG;
-          const ending = ENDING_CGS[1]?.[endingType];
+          const ending = ENDING_CGS[gameState.week]?.[endingType];
           const cgLayer = document.getElementById("endingCg");
           const cgImage = document.getElementById("endingCgImage");
           document.getElementById("endingBanner").classList.add("hidden");
@@ -1961,9 +3302,11 @@
         hideEndingCG();
         // restore CG for settlement screen
         gameState.branch = branch;
-        const week = WEEKLY_SCRIPTS[1];
-        if (!gameState.completedWeeks.includes(1)) {
-          gameState.completedWeeks.push(1);
+        const weekNumber = gameState.week;
+        const firstTime = !gameState.completedWeeks.includes(weekNumber);
+        if (firstTime) {
+          gameState.carryStarlight = Math.max(0, (gameState.carryStarlight || 0) + (gameState.starlight || 0));
+          gameState.completedWeeks.push(weekNumber);
           gameState.completedWeeks.sort((a, b) => a - b);
         }
         gameState.phase = "ending";
@@ -1978,7 +3321,7 @@
         applyPhaseVisibility();
         persistGameState();
         recordEvent("weekly_ending_reached", {
-          week: 1,
+          week: weekNumber,
           branch,
           freeTurns: gameState.freeTurns,
           endingType: branch === "A" ? "good" : "normal",
@@ -2064,26 +3407,18 @@
         const banner = document.getElementById("endingBanner");
         const endingType = gameState.branch === "A" ? "good" : "normal";
         const ending = ENDING_CGS[gameState.week]?.[endingType];
-        let title, storyText;
-        if (gameState.week === 1) {
-          title = endingType === "good" ? "Happy Ending · 点亮星星的是微光" : "Normal Ending · 点亮星星的是微光";
-          storyText = endingType === "good"
-            ? "《点亮星星的是微光》已完成：谢谢你，愿意把你的事情告诉我。"
-            : "《点亮星星的是微光》已完成：也许下次，你会愿意说出更多。";
-        } else {
-          title = gameState.week === 6 && endingType === "good"
-            ? `Grand Good Ending · ${ending?.title || ""}`
-            : `${endingType === "good" ? "Good" : "Normal"} Ending · ${ending?.title || ""}`;
-          storyText = endingType === "good"
-            ? WEEKLY_SCRIPTS[gameState.week].goodEnding
-            : WEEKLY_SCRIPTS[gameState.week].normalEnding;
-        }
+        const week = WEEKLY_SCRIPTS[gameState.week];
+        const prefix = endingType === "good"
+          ? (gameState.week === 6 ? "Grand Good Ending" : "Happy Ending")
+          : "Normal Ending";
+        const title = `${prefix} · ${ending?.title || week.title}`;
+        const storyText = (endingType === "good" ? week.goodEnding : week.normalEnding) || "";
         const titleLine = document.createElement("strong");
         titleLine.className = "block text-lg font-black sm:text-2xl";
         titleLine.textContent = title;
         const storyLine = document.createElement("span");
         storyLine.className = "mt-2 block text-sm font-medium leading-relaxed sm:text-base";
-        storyLine.textContent = storyText || "";
+        storyLine.textContent = storyText;
         banner.replaceChildren(titleLine, storyLine);
         banner.classList.remove("hidden");
       }
@@ -2125,6 +3460,69 @@
         cgLayer.classList.add("hidden");
         cgImage.onload = null;
         cgImage.onerror = null;
+      }
+
+      function showEventCG(cgKey) {
+        const cg = EVENT_CGS[cgKey];
+        if (!cg) return;
+        const character = gameState.character === "girl" ? "girl" : "boy";
+        const cgLayer = document.getElementById("eventCg");
+        const cgImage = document.getElementById("eventCgImage");
+        const imageSrc = cg[character];
+        if (!imageSrc) return;
+        gameState.eventCg = cgKey;
+        gameState.eventCgCharacter = character;
+        cgImage.onerror = () => {
+          cgLayer.classList.remove("is-visible");
+          cgLayer.classList.add("hidden");
+          characterSprite.classList.toggle("is-visible", gameState.lastLine?.showPartner === true);
+        };
+        cgImage.onload = () => {
+          window.requestAnimationFrame(() => {
+            cgLayer.classList.remove("hidden");
+            cgLayer.classList.add("is-visible");
+          });
+        };
+        cgImage.src = imageSrc;
+        if (cgImage.complete && cgImage.naturalWidth > 0) {
+          window.requestAnimationFrame(() => {
+            cgLayer.classList.remove("hidden");
+            cgLayer.classList.add("is-visible");
+          });
+        }
+        characterSprite.classList.remove("is-visible");
+      }
+
+      function hideEventCG() {
+        const cgLayer = document.getElementById("eventCg");
+        const cgImage = document.getElementById("eventCgImage");
+        cgLayer.classList.remove("is-visible");
+        cgLayer.classList.add("hidden");
+        cgImage.onload = null;
+        cgImage.onerror = null;
+        gameState.eventCg = "";
+        gameState.eventCgCharacter = "";
+        if (gameState.lastLine) {
+          characterSprite.classList.toggle("is-visible", gameState.lastLine.showPartner === true);
+        }
+      }
+
+      function handleEventCGTrigger(line) {
+        if (!line || !line.week1EventCG) return;
+        const cgKey = line.week1EventCG;
+        if (gameState.eventCg === cgKey) return;
+        if (gameState.eventCg) {
+          hideEventCG();
+        }
+        showEventCG(cgKey);
+      }
+
+      function restoreEventCG() {
+        if (gameState.eventCg) {
+          const cgKey = gameState.eventCg;
+          gameState.eventCg = "";
+          showEventCG(cgKey);
+        }
       }
 
       function preloadEndingCGs() {
@@ -2196,6 +3594,7 @@
         nextWeekTimer = 0;
         closeNextWeekPrompt();
         hideEndingCG();
+        hideEventCG();
         const week = Math.max(1, Math.min(6, Math.floor(Number(weekNumber) || 1)));
         gameState.week = week;
         gameState.phase = "script";
@@ -2212,6 +3611,9 @@
         gameState.safetyResumeDialoguePageIndex = 0;
         gameState.roundStartedAt = 0;
         gameState.starlight = 0;
+        if (!gameState.carryStarlight && week > 1) {
+          gameState.carryStarlight = (week - 1) * 2;
+        }
         gameState.selfDenial = false;
         gameState.week1Choices = {};
         gameState.validMetaInput = false;
@@ -2223,6 +3625,8 @@
         gameState.week1EndLines = null;
         gameState.week1EndIndex = 0;
         gameState.week1EndBranch = "";
+        gameState.eventCg = "";
+        gameState.eventCgCharacter = "";
         gameState.currentNode = "";
         chatHistory = [];
         roundCount = 0;
@@ -2276,8 +3680,8 @@
           return;
         }
 
-        // Week 1 ending sequence (script-driven CG line or final black wait)
-        if (gameState.week === 1 && gameState.week1EndLines) {
+        // Ending sequence (script-driven CG line or final black wait)
+        if (gameState.week1EndLines) {
           const line = gameState.lastLine;
           if (line) {
             appendDialogueHistory(getSpeakerName(line) || "旁白", resolveLineText(line.text || ""), `w1end:${gameState.week1EndIndex}`);
@@ -2297,8 +3701,8 @@
           return;
         }
 
-        // Week 1 feedback queue
-        if (gameState.week === 1 && Array.isArray(gameState.week1FeedbackQueue) && gameState.week1FeedbackQueue.length > 0) {
+        // Feedback queue
+        if (Array.isArray(gameState.week1FeedbackQueue) && gameState.week1FeedbackQueue.length > 0) {
           const line = gameState.lastLine;
           if (line) appendDialogueHistory(getSpeakerName(line) || "旁白", resolveLineText(line.text || ""), `w1fb:${Date.now()}:${Math.random().toString(36).slice(2,6)}`);
           const next = gameState.week1FeedbackQueue.shift();
@@ -2310,8 +3714,8 @@
           persistGameState();
           return;
         }
-        // Week 1 feedback finished -> merge
-        if (gameState.week === 1 && gameState.week1MergeTarget && gameState.phase === "script" && !gameState.week1EndLines) {
+        // Feedback finished -> merge
+        if (gameState.week1MergeTarget && gameState.phase === "script" && !gameState.week1EndLines) {
           const line = gameState.lastLine;
           if (line) appendDialogueHistory(getSpeakerName(line) || "旁白", resolveLineText(line.text || ""), `w1fbm:${Date.now()}:${Math.random().toString(36).slice(2,6)}`);
           const target = gameState.week1MergeTarget;
@@ -2326,8 +3730,8 @@
           if (line) {
             appendDialogueHistory(getSpeakerName(line) || "旁白", resolveLineText(line.text || ""), `script:${gameState.week}:${gameState.scriptIndex}`);
           }
-          // Week 1 node trigger
-          if (gameState.week === 1 && line?.week1Node) {
+          // Node trigger
+          if (line?.week1Node) {
             gameState.currentNode = line.week1Node;
             gameState.phase = "choice";
             renderChoices();
@@ -2340,7 +3744,19 @@
             return;
           }
           gameState.scriptIndex += 1;
-          renderCurrentScriptLine();
+          const nextWeek = WEEKLY_SCRIPTS[gameState.week];
+          if (gameState.scriptIndex < nextWeek.script.length) {
+            const nextLine = nextWeek.script[gameState.scriptIndex];
+if (gameState.eventCg && !nextLine.week1EventCG) {
+          hideEventCG();
+        }
+        renderGameLine(nextLine);
+      } else {
+        if (gameState.eventCg) {
+          hideEventCG();
+        }
+        renderGameLine({ speaker: "me_monologue", text: "", showPartner: false });
+      }
           return;
         }
         if (gameState.phase === "normalEnding") {
@@ -2386,6 +3802,7 @@
         nextWeekTimer = 0;
         closeNextWeekPrompt();
         hideEndingCG();
+        hideEventCG();
         if (gameState.phase !== "safety") {
           gameState.safetyResumePhase = gameState.phase;
           gameState.safetyResumeLine = gameState.lastLine ? { ...gameState.lastLine } : null;
@@ -2453,14 +3870,15 @@
         const turnStartedAt = performance.now();
         gameState.roundStartedAt = Date.now();
 
-        // Week 1 Meta input flow
-        if (gameState.week === 1 && gameState.week1InputMode) {
+        // Meta input flow
+        if (gameState.week1InputMode) {
+          const week = WEEKLY_SCRIPTS[gameState.week];
           renderGameLine({ speaker: "me", text: userText, showPartner: false });
           appendDialogueHistory(gameState.playerName, userText, `w1in:${gameState.invalidInputRetries}:${Date.now()}:user`);
           if (isWeek1InvalidInput(userText)) {
             if ((gameState.invalidInputRetries || 0) === 0) {
               gameState.invalidInputRetries = 1;
-              const retryLine = { speaker: "小星", text: WEEKLY_SCRIPTS[1].week1RetryPrompt, showPartner: false };
+              const retryLine = { speaker: "小星", text: week.week1RetryPrompt || "那换一个更小的问题：最近有没有一件很小的事，让你觉得自己做得还不错？", showPartner: false };
               appendDialogueHistory(gameState.partnerName, resolveLineText(retryLine.text), `w1in:retry1`);
               renderGameLine(retryLine);
               gameState.phase = "freeInput";
@@ -2473,7 +3891,7 @@
               gameState.validMetaInput = false;
               gameState.invalidInputRetries = 2;
               gameState.week1InputMode = "";
-              const skipLine = { speaker: "小星", text: "「没关系，你想什么时候说都行。到时候，我们再一起聊聊天吧。」", showPartner: false };
+              const skipLine = { speaker: "小星", text: week.skipMetaLine || "「没关系，你想什么时候说都行。到时候，我们再一起聊聊天吧。」", showPartner: false };
               appendDialogueHistory(gameState.partnerName, resolveLineText(skipLine.text), `w1in:skip`);
               gameState.phase = "script";
               queueWeek1Feedback([skipLine], "M10");
@@ -2492,13 +3910,20 @@
             gameState.week1InputMode = "";
             gameState.invalidInputRetries = 0;
             const replyLine = { speaker: "小星", text: reply, showPartner: false };
-            const m9Line = { speaker: "小星", text: "「谢谢你告诉我这一些。」", showPartner: false };
+            const m9Texts = (Array.isArray(week.m9Lines) && week.m9Lines.length > 0)
+              ? week.m9Lines
+              : [week.m9Line || "「谢谢你告诉我这一些。」"];
+            const m9Lines = m9Texts.map((text) => ({ speaker: "小星", text, showPartner: false }));
             appendDialogueHistory(gameState.partnerName, resolveLineText(reply), `w1in:ai:${Date.now()}`);
-            appendDialogueHistory(gameState.partnerName, resolveLineText(m9Line.text), `w1in:m9`);
+            m9Lines.forEach((line, index) => appendDialogueHistory(gameState.partnerName, resolveLineText(line.text), `w1in:m9:${index}`));
+            chatHistory.push(
+              { role: "user", content: `（本周主题：${week.title}）玩家写下：${userText}` },
+              { role: "assistant", content: reply },
+            );
             // show reply now, then queue M9 -> M10
             renderGameLine(replyLine);
             gameState.phase = "script";
-            gameState.week1FeedbackQueue = [m9Line];
+            gameState.week1FeedbackQueue = m9Lines;
             gameState.week1MergeTarget = "M10";
             applyPhaseVisibility();
             persistGameState();
@@ -2592,7 +4017,7 @@
           openSetup();
           return;
         }
-        if (gameState.week === 1 && Array.isArray(gameState.week1EndLines) && gameState.week1EndLines.length > 0) {
+        if (Array.isArray(gameState.week1EndLines) && gameState.week1EndLines.length > 0) {
           renderWeek1EndLine();
           setGameStars();
           applyPhaseVisibility();
@@ -2603,6 +4028,9 @@
           const savedDialoguePageIndex = gameState.dialoguePageIndex;
           renderCurrentScriptLine();
           restoreLinePage(savedPage, savedDialoguePageIndex);
+          if (gameState.eventCg) {
+            restoreEventCG();
+          }
         } else if (gameState.phase === "choice") {
           renderChoices();
           document.getElementById("speakerName").textContent = "故事分支";
@@ -2620,6 +4048,9 @@
           typewriterComplete = true;
           document.getElementById("scriptContinue").classList.add("hidden");
           restoreLinePage(savedPage, savedDialoguePageIndex);
+          if (gameState.eventCg) {
+            restoreEventCG();
+          }
         } else if (gameState.phase === "ending") {
           if (gameState.lastLine) {
             const savedPage = gameState.currentLinePage;
@@ -2781,16 +4212,16 @@
               createdAt: "",
             });
           });
-          if (gameState.branch) {
+          if (gameState.branch && week.choices) {
             dialogueHistory.push({
               week: gameState.week,
               speaker: "选择",
-              text: week.choices[gameState.branch === "A" ? 0 : 1],
+              text: week.choices[gameState.branch === "A" ? 0 : 1] || "",
               key: `${historyPrefix}:choice:${gameState.week}`,
               createdAt: "",
             });
           }
-          if (gameState.branch === "A") {
+          if (gameState.branch === "A" && week.goodIntro) {
             dialogueHistory.push({
               week: gameState.week,
               speaker: gameState.partnerName,
@@ -2802,9 +4233,9 @@
           const normalLineCount = phase === "normalEnding"
             ? gameState.normalIndex
             : phase === "ending" && gameState.branch === "B"
-              ? week.normalLines.length
+              ? (week.normalLines || []).length
               : 0;
-          week.normalLines.slice(0, normalLineCount).forEach((text, index) => {
+          (week.normalLines || []).slice(0, normalLineCount).forEach((text, index) => {
             dialogueHistory.push({
               week: gameState.week,
               speaker: gameState.partnerName,
@@ -3805,6 +5236,9 @@
         }
         eventSessionId = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         gameState.historySessionId = eventSessionId;
+        if (gameState.completedWeeks.length === 0) {
+          gameState.carryStarlight = Math.max(0, (selectedWeek - 1) * 2);
+        }
         recordEvent("story_session_started", { week: selectedWeek, character: gameState.character });
         closeSetup();
         startWeek(selectedWeek);
