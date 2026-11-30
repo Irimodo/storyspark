@@ -1051,7 +1051,7 @@
             { speaker: "妈妈", text: "「月考刚掉出前二十，你还有心思琢磨这些。你看看隔壁林悦，练钢琴能加分，能上台表演。你捡这些烂虫子，中考能给你加一分吗？」", showPartner: false },
             { speaker: "me", text: "「……对不起。」", showPartner: false },
             { speaker: "妈妈", text: "「妈妈也不是非要你考第一。只是你平时一向最听话了，安安静静把书读好，别弄这些乱七八糟的，好不好？」", showPartner: false },
-            { speaker: "me_monologue", text: "妈妈说的有道理，我觉得……", showPartner: false, week1Node: "B" },
+            { speaker: "me_monologue", text: "妈妈说得有道理，我觉得……", showPartner: false, week1Node: "B" },
 
             { speaker: "me_monologue", week1Label: "M2", text: "那天晚上，我听见垃圾桶盖子合上的声音。", showPartner: false },
             { speaker: "me_monologue", text: "从那以后，我再也没抓过蝴蝶。", showPartner: false },
@@ -1608,7 +1608,7 @@
 
             { speaker: "me_monologue", week1Label: "M4", scene: "w3sms", text: "回到房间，看见手机上躺着一条消息。是妈妈发来的。" },
             { speaker: "me_monologue", text: "老人机存不了太多字，消息被拆成了两条。" },
-            { speaker: "me_monologue", text: "第一条：「明明期中成绩出来了 老师跟我说了 你进步很打 妈妈很高兴」" },
+            { speaker: "me_monologue", text: "第一条：「user 期中成绩出来了 老师跟我说了 你进步很打 妈妈很高兴」" },
             { speaker: "me_monologue", text: "第二条：「等你放假回来带你去吃牌骨」" },
             { speaker: "me_monologue", text: "我看着那两条消息。字是拼音打出来的，有些字选错了——「打」应该是「大」吧。但「排骨」打成了「牌骨」。" },
             { speaker: "me_monologue", text: "妈妈的手机是老人机，屏幕只有两个拇指宽，按键也小，她平时不太会打字。" },
@@ -2141,7 +2141,7 @@
             { speaker: "me_monologue", text: "他愣了一下。" },
             { speaker: "小星", text: "「没去排。没时间。」" },
             { speaker: "me_monologue", text: "他低下头，把画具箱从我手里接过去，合上了。" },
-            { speaker: "me_monologue", scene: "w5roof", text: "天台的台阶上，我们离半步远坐下。" },
+            { speaker: "me_monologue", scene: "w5roof", text: "天台的台阶上，我们隔着半步远坐下。" },
             { speaker: "me_monologue", scene: "w5schedule", text: "他摊开一张纸。背面是他自己的字，写得很用力：「周三 彩排√ ／ 周四 彩排√ ／ 周五 彩排✗（连环画，答应小宇的）／ 周六 通宵背景板」。" },
             { speaker: "me_monologue", text: "我盯着那行字看了很久。他不是没把合唱当回事。他把每一天都排满了。是时间不够用。" },
             { speaker: "小星", text: "「其实我想跟林芳说的。她那么着急。我一开口，就像在找借口……想着忍一忍，比完赛就好了。结果——」" },
@@ -2280,7 +2280,7 @@
               choices: [
                 { id: "IN1", summary: "愿意试试说出被误会的那件事", text: "「好吧，我可以试试。」", starlight: 0, feedback: [{ speaker: "小星", text: "「那我想听听：那件事里，你最想澄清的是哪一句？」" }], merge: "INPUT_1" },
                 { id: "IN2", summary: "不知道说什么，但记得某一刻", text: "「我不知道该说什么。」", starlight: 0, feedback: [{ speaker: "小星", text: "「没关系，那换一个小问题：今天选过的那些选项里，有没有哪一个，让你觉得『我也有过这样的经历』？」" }], merge: "INPUT_2" },
-                { id: "IN3", summary: "现在还不是时候", text: "「我感觉现在还不是时候。」", starlight: 0, feedback: [{ speaker: "小星", text: "「没关系，你想什么时候说都行。到时候，我们再一起聊聊好吧。」" }], merge: "INPUT_3" }
+                { id: "IN3", summary: "现在还不是时候", text: "「我感觉现在还不是时候。」", starlight: 0, feedback: [{ speaker: "小星", text: "「没关系，你想什么时候说都行。到时候，我们再一起聊聊天吧。」" }], merge: "INPUT_3" }
               ]
             }
           },
@@ -2290,7 +2290,7 @@
             INPUT_3: "现在还不是时候，那我们先不说。"
           },
           week1RetryPrompt: "那换一个更小的问题：最近有没有一次，你被误会了，但当时只是笑了笑什么都没解释？",
-          skipMetaLine: "「没关系，你想什么时候说都行。到时候，我们再一起聊聊好吧。」",
+          skipMetaLine: "「没关系，你想什么时候说都行。到时候，我们再一起聊聊天吧。」",
           metaGuidance: "复述玩家描述的具体细节，认可其当时没能澄清的为难，用「我」开头的表达给出一句可用的说法；不评判对错，不强迫玩家立刻去对质。",
           m9Lines: [
             "「谢谢你说给我听这些。」",
