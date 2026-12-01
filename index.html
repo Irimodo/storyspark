@@ -2579,34 +2579,49 @@
         },
       };
 
-      // 第 2–6 周原剧本没有逐行标注 showPartner，这里按“小星在场的连续段落”自动补上立绘显示，
-      // 让伙伴在每一周都能出现在台上。脚本里显式写过 showPartner 的行以脚本为准，不会被覆盖。
+      // 第 2–6 周原剧本没有逐行标注 showPartner。规则：立绘只在「小星正在说话」
+      // 或「旁白写到小星在场」时出现，其余台词一律收起，避免小星从头站到尾。
+      // 手机消息、电台、黑幕这类场景里小星只是声音/文字，不站人。
+      // 脚本里显式写过 showPartner 的行以脚本为准，不被覆盖。
       const PARTNER_SPEAKERS = new Set(["小星"]);
       const PLAYER_SPEAKERS = new Set(["me", "user", "me_monologue"]);
+      const PARTNER_OFFSTAGE_SCENES = new Set(["w2radio", "w2memo", "w2contacts", "w2notice", "w2sms", "w3sms", "black"]);
       function applyPartnerPresence() {
         const applyToSequence = (sequence) => {
           if (!Array.isArray(sequence)) return;
+          let scene = "";
+          const base = sequence.map((line) => {
+            if (!line) return false;
+            if (line.scene) scene = line.scene;
+            if (line.showPartner !== undefined) return line.showPartner === true;
+            const text = typeof line.text === "string" ? line.text : "";
+            if (PARTNER_OFFSTAGE_SCENES.has(scene)) return false;
+            if (PARTNER_SPEAKERS.has(line.speaker)) return true;
+            return PLAYER_SPEAKERS.has(line.speaker) && text.includes("小星");
+          });
+          // 对话段落内保持立绘：连续的小星/主角台词里只要有小星，整段都保留，
+          // 避免一问一答时立绘反复闪烁；主角独白会切断段落，人自然退场。
+          const keep = base.slice();
           let run = [];
           const flushRun = () => {
-            if (run.some((index) => PARTNER_SPEAKERS.has(sequence[index].speaker))) {
-              run.forEach((index) => {
-                const line = sequence[index];
-                if (line.showPartner === undefined) {
-                  line.showPartner = true;
-                }
-              });
+            if (run.some((index) => base[index] === true)) {
+              run.forEach((index) => { keep[index] = true; });
             }
             run = [];
           };
           sequence.forEach((line, index) => {
             const speaker = line && line.speaker;
-            if (PARTNER_SPEAKERS.has(speaker) || PLAYER_SPEAKERS.has(speaker)) {
+            if (PARTNER_SPEAKERS.has(speaker) || speaker === "me" || speaker === "user") {
               run.push(index);
             } else {
               flushRun();
             }
           });
           flushRun();
+          sequence.forEach((line, index) => {
+            if (!line || line.showPartner !== undefined) return;
+            line.showPartner = keep[index] === true;
+          });
         };
         Object.values(WEEKLY_SCRIPTS).forEach((week) => {
           if (!week) return;
