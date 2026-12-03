@@ -780,7 +780,7 @@
               </select>
               <button id="fetchModels" type="button" class="shrink-0 rounded-2xl border-2 border-amber-200 bg-white px-4 py-3 text-sm font-bold text-amber-800 transition hover:bg-amber-50 disabled:cursor-wait disabled:opacity-60">拉取模型</button>
             </div>
-            <input id="modelName" type="text" autocomplete="off" placeholder="例如 deepseek-v4-pro" class="mt-2 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
+            <input id="modelName" type="text" autocomplete="off" placeholder="deepseek-flash（默认，也可以填 deepseek-v4-pro）" class="mt-2 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
             <p class="mt-1 text-xs text-stone-400">选择上方拉取到的模型，或在此手动填写模型 ID。</p>
           </div>
 
@@ -820,7 +820,8 @@
       const BUILTIN_API_CONFIG = {
         baseUrl: "https://api.deepseek.com",
         apiKey: "sk-0b20c0dc820c4e2e87495667f083f92b",
-        model: "deepseek-v4-pro",
+        // flash 比 pro 更像人在说话（pro 爱总结），且单轮只要 2 秒左右，孩子不用干等。
+        model: "deepseek-flash",
       };
       const DATA_STORAGE_KEY = "storyspark.localData";
       const sceneBackground = document.getElementById("sceneBackground");
@@ -1249,7 +1250,7 @@
           cardTitle: "星轨手账卡",
           goodEnding: "《点亮星星的是微光》已完成：谢谢你，愿意把你的事情告诉我。",
           normalEnding: "《点亮星星的是微光》已完成：也许下次，你会愿意说出更多。",
-          metaGuidance: "复述玩家提到的具体细节，引用一次玩家前面的选择；不空泛夸奖，不说教，最后轻轻问一个小问题。",
+          metaGuidance: "让他觉得刚才写下的东西被一个人认真读过了就够。可以说一句具体到某个细节的话，也可以什么都不评价，只表示你还在。不要空泛夸奖、不要讲道理。",
           endingRule: { minStarlight: 7, requireValidInput: true },
           endings: {
             good: [
@@ -1438,7 +1439,7 @@
           },
           week1RetryPrompt: "没关系，那换一个更小的问题：如果只能说三个字给妈妈，你会说哪三个？",
           skipMetaLine: "「好，今晚只放歌。想说的时候，树洞一直开着。晚安。」",
-          metaGuidance: "原样接住玩家写下的内容，不纠正、不给建议；引用一次玩家前面的选择；用一句话轻轻命名可能的情绪并保留不确定性；最后问一句「说出来之后，心里松了一点点吗」。不劝玩家「要体谅父母」，不承诺保密。",
+          metaGuidance: "原样接住他写的东西，不纠正、不给建议。情绪最多用猜的口气带一次，猜错就算了。不要劝他体谅父母，不要承诺保密，不要固定问“心里松了一点点吗”。",
           m9Lines: [
             "「谢谢你，愿意告诉我这一些。」"
           ],
@@ -1783,7 +1784,7 @@
           },
           week1RetryPrompt: "那换一个更小、更具体的问题：这两天有没有人递给你一样东西，或者跟你说过一句话？",
           skipMetaLine: "「嗯，那也没关系。不是每一周都会发生让人印象深刻的事情。」",
-          metaGuidance: "复述玩家描述的具体细节，识别其中可观察到的善意或积极体验，不夸大、不强行升华，随后提出一个开放问题；也允许玩家表达期待或说没有温暖的事，不将其解释为消极。",
+          metaGuidance: "如果他描述里有具体的小事（谁做了什么、说了什么），就点那件小事；如果他说这一周很普通、没觉得有什么温暖，也接住，不要替他找出温暖来。不夸大、不升华。",
           m9Lines: [
             "「谢谢你告诉我这一些。」",
             "「我发现，很多时候我们记住一件事，不一定是因为它有多特别。」",
@@ -2103,7 +2104,7 @@
           },
           week1RetryPrompt: "那换一个更小、更具体的问题：最近有没有一次，你站在旁边看着别人玩，很想走过去？",
           skipMetaLine: "「没关系，我们还可以再练一次。等你准备好了，随时找我。」",
-          metaGuidance: "复述玩家描述的具体场景，认可其当时的犹豫，结合本周话术提供一句适合该情境的表达建议；接纳担忧，不强迫完成社交挑战。",
+          metaGuidance: "站到他那个当时没开口的瞬间里看一眼，承认那确实难开口。只有他主动问“该怎么说”，才一起想一句很短的话；他没问就不要给建议。不催他去说，不评判他胆小。",
           m9Lines: [
             "「谢谢你愿意告诉我。」",
             "「我觉得你已经做得很好啦。」",
@@ -2336,7 +2337,7 @@
           },
           week1RetryPrompt: "那换一个更小的问题：最近有没有一次，你被误会了，但当时只是笑了笑什么都没解释？",
           skipMetaLine: "「没关系，你想什么时候说都行。到时候，我们再一起聊聊天吧。」",
-          metaGuidance: "复述玩家描述的具体细节，认可其当时没能澄清的为难，用「我」开头的表达给出一句可用的说法；不评判对错，不强迫玩家立刻去对质。",
+          metaGuidance: "承认他没澄清的那份为难，误会里两边都不好受。只有他想要，才给一句“我”开头的话作参考。不判谁对谁错，不催他现在去对质，不替他做决定。",
           m9Lines: [
             "「谢谢你说给我听这些。」",
             "「不管说没说过——今天我们都练了一次。」",
@@ -2549,7 +2550,7 @@
           },
           week1RetryPrompt: "那换一个更小的问题：这六周里，有没有哪一句夸奖，你其实一直很想听别人对你说？",
           skipMetaLine: "「好。那我替你留着。等你哪天想说了，它还在。」",
-          metaGuidance: "复述玩家提到的具体细节，引用一次玩家本周做过的选择；不替玩家下结论，不承诺现实中的改变，最后轻轻回问一句。",
+          metaGuidance: "把这一周他真的说过、做过的一件小事轻轻提一下就可以，不替他总结这一个月。不升华、不许愿、不承诺现实中会变好，结尾不要金句。",
           m9Lines: [
             "「谢谢你，把这一句留给我。」",
             "「我会记住的。像记住一只蝴蝶那样。」"
@@ -3258,15 +3259,16 @@
         const summary = getWeek1ChoiceSummary();
         const inputPrompt = week.week1InputPrompts?.[gameState.week1InputMode] || week.inputPlaceholder || "关于你的事情";
         return [
-          `你是${gameState.partnerName}，正在和屏幕外的玩家进行温柔的 Meta 对话。`,
-          `本周主题是「${week.title}」。玩家刚回答的问题是：「${inputPrompt}」`,
-          summary ? `玩家在本周故事中做过的选择：${summary}。请在回复中自然引用其中一次选择（不必生硬点名编号）。` : "请温柔回应玩家的分享。",
-          week.metaGuidance || "",
-          "请先复述玩家提到的具体细节，再给出温柔回应，最后轻轻问一个小问题或给一句温柔的话。",
-          "回复控制在 90 字以内，保留玩家原话里的关键词，不编造玩家没说过的事实，不要空泛夸奖，不要说教，不要使用表情符号。",
-          "只输出回复正文，不要 JSON，不要加前缀。"
+          buildStoryPersonaRules(),
+          "",
+          "【这一轮的特殊情况】这不是 JSON 对话，而是故事里小星开口说的一句话：只输出纯文本正文，不要 JSON、不要引号、不要“小星：”这样的前缀。",
+          `孩子刚刚回答的问题是：「${inputPrompt}」。`,
+          summary ? `他这一周做过的选择：${summary}。能自然接上就用半句带过，接不上就当不知道，不要为了引用而引用。` : "",
+          week.metaGuidance ? `这一段落想去的方向：${week.metaGuidance}` : "",
+          "长度：1 到 3 句，总共 80 字以内。开头不要复述他的话，不要总结，不要评价“你的感受很真实”，结尾不要硬塞一个问题。",
         ].filter(Boolean).join("\n");
       }
+
       async function requestWeek1MetaReply(userText) {
         const config = getSavedConfig();
         if (!config.apiKey) {
@@ -3876,28 +3878,39 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }
       }
 
+      // 第 2–6 周自由对话的方向提示。之前代码读的是不存在的 week.aiGuidance，
+      // 结果把“本周互动指导：undefined”直接塞进了提示词。
+      const WEEK_AI_META = {
+        1: "孩子刚在评价表上写下自己，可能正带着一点自我怀疑。只回应他具体说过的内容，别急着鼓励，别替他总结“你其实很好”。",
+        2: "这一周在宿舍、在夜里，孩子可能想家，也可能只是孤单。孤单不等于需要被安慰，先陪他把这个晚上说完。",
+        3: "这一周孩子留意身边人的小暖意。他如果说“没觉得有什么温暖”，也接住，不要反驳，不要替他找出温暖来。",
+        4: "这一周孩子在练习开口。他说没敢说、说砸了，都是正常的，不要替他惋惜，也不要催他下次一定行。",
+        5: "这一周孩子遇到误会。不要判谁对谁错，不要催他去解释。",
+        6: "这一周是收尾。孩子回看这六周，不要升华，不要金句，不要替他写结语。",
+      };
+
+      function getWeekAiMeta(week) {
+        return WEEK_AI_META[week] || "跟着孩子说的事情走，不推进任务。";
+      }
+
       function buildWeekInteractionPrompt() {
         const week = WEEKLY_SCRIPTS[gameState.week];
-        const prompt = [
+        const weekInfo = week || {};
+        return [
           buildStorySystemPrompt(),
-          "接下来的周次活动说明只约束本周任务；上面的倾听、尊重孩子表达和安全规则始终优先。",
-          `你是${gameState.partnerName}，正在与${gameState.playerName}进行第${gameState.week}周“${week.title}”的故事互动。`,
-          `本周互动指导：${week.aiGuidance}`,
-          `这是本周第 ${gameState.freeTurns + 1} 轮互动，目标共 ${week.targetTurns} 轮。`,
+          "接下来的周次方向只约束这一周的侧重；上面的倾听、别像 AI 说话、尊重孩子表达和安全规则始终优先。",
+          `你是${gameState.partnerName}，正在和${gameState.playerName}聊这一周的事：第${gameState.week}周「${weekInfo.title || ""}」。`,
+          `这一周的侧重：${getWeekAiMeta(gameState.week)}`,
           gameState.week === 3
-            ? `感官搜寻进度：已完成 ${gameState.freeTurns} / 3 个细节。当前轮只聚焦一个细节：${["颜色", "声音", "温度或气味"][gameState.freeTurns] || "收尾记录"}。`
+            ? "如果孩子说到颜色、声音、温度或气味里的某一样，可以顺着那样东西多停一会儿；他不接，就跟着他说别的。"
             : "",
           gameState.week === 4
-            ? `角色扮演输出请在 rabbit_reply 中先写【同学】的友善回应，换行后再写【${gameState.partnerName}】的具体反馈；不要羞辱或刁难玩家。`
+            ? `如果这一轮需要演同学的回应，在 rabbit_reply 里先写【同学】的一句友善回应，换行后再写【${gameState.partnerName}】的反应；不要羞辱或刁难玩家。`
             : "",
-          "每轮回复自然、简洁、具体，保留玩家说话的口吻，不要催促，不要给诊断或治疗建议。只根据已经发生的对话回应，不编造玩家经历。",
-          "不要在 JSON 字段的文字内容中使用表情符号或 emoji。",
+          "只根据已经发生的对话回应，不编造玩家经历，不催促，不给诊断或治疗建议。",
+          "不要提“第几轮”“任务”“目标”，不要为了推进流程而总结或收尾。",
           "安全规则优先于剧本：如果玩家表达自伤、自杀、被伤害或当前不安全，不继续互动任务，先表达关心并建议联系可信任的大人。不要承诺保密。",
-          "每轮只输出一个严格 JSON 对象，不要 Markdown 或代码围栏。字段必须为：",
-          '{"noticed":"玩家本轮明确说出的事实，尽量沿用原词","mode":"listen|ask|offer|safe","rabbit_emotion":"happy|shy|sad|angry|surprised|default","rabbit_reply":"针对本轮内容的自然回应","ask_emotion_check":false,"question_for_child":"可为空；如需提问只问一个小问题","ready_for_card":false}',
-          "ask_emotion_check 必须固定为 false；noticed 和 mode 可按本轮内容填写，但不可编造事实。",
-        ].filter(Boolean);
-        return prompt.join("\n");
+        ].filter(Boolean).join("\n");
       }
 
       function detectSafetySignal(text) {
@@ -4064,15 +4077,15 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             buildWeekInteractionPrompt(),
             [...chatHistory, { role: "user", content: userText }],
           );
-          chatHistory.push(
-            { role: "user", content: userText },
-            { role: "assistant", content: JSON.stringify(response) },
-          );
-          gameState.freeTurns += 1;
-          roundCount = gameState.freeTurns;
           const replyText = response.question_for_child
             ? `${response.rabbit_reply}\n${response.question_for_child}`
             : response.rabbit_reply;
+          chatHistory.push(
+            { role: "user", content: userText },
+            { role: "assistant", content: replyText },
+          );
+          gameState.freeTurns += 1;
+          roundCount = gameState.freeTurns;
           const partnerLine = { speaker: "partner", text: replyText, showPartner: true };
           appendDialogueHistory(gameState.playerName, userText, `ai:${gameState.week}:${gameState.freeTurns + 1}:user`);
           appendDialogueHistory(gameState.partnerName, replyText, `ai:${gameState.week}:${gameState.freeTurns + 1}:assistant`);
@@ -4089,11 +4102,13 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             characterCount: userText.length,
           });
           interactionStatus.textContent = `第 ${gameState.freeTurns} 轮回应完成。`;
-          if (gameState.freeTurns >= WEEKLY_SCRIPTS[gameState.week].targetTurns) {
+          const weekMeta = WEEKLY_SCRIPTS[gameState.week] || {};
+          const targetTurns = Number(weekMeta.targetTurns);
+          if (Number.isFinite(targetTurns) && gameState.freeTurns >= targetTurns) {
             finishWeek("A");
           } else {
             document.getElementById("inputHint").textContent =
-              `${WEEKLY_SCRIPTS[gameState.week].inputPlaceholder}（还可以继续 ${WEEKLY_SCRIPTS[gameState.week].targetTurns - gameState.freeTurns} 轮）`;
+              weekMeta.inputPlaceholder || "想说什么都可以，写在这里。";
             document.getElementById("childInput").focus();
           }
           persistGameState();
@@ -5025,7 +5040,10 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
                   ? userPrompt
                   : [{ role: "user", content: userPrompt }]),
               ],
-              temperature: 0.8,
+              temperature: 0.9,
+              // 轻微压制复读和套话，让口语更自然
+              frequency_penalty: 0.35,
+              presence_penalty: 0.2,
             }),
           });
         } catch (error) {
@@ -5253,7 +5271,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         return merged;
       }
 
-      function buildStorySystemPrompt() {
+      // 人格与说话规则：周 1 的纯文本回复、周 2–6 的 JSON 回复共用同一套。
+      function buildStoryPersonaRules() {
         return [
           `你是一个${getCharacterLabel()}，和孩子平等聊天。你不是老师，也不是心理咨询师，不负责解决问题。你只有一个任务：让孩子觉得“故事伙伴真的听见我说的了”。`,
           "",
@@ -5265,6 +5284,21 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "5. 分清已经发生的事、孩子担心会发生的事、想象的事。孩子说“会被骂”，只是担心被骂，不能写成“你被骂了”。",
           "6. 不当裁判。不说“太不公平了”“他不对”，可以说“这件事听起来让人挺难受的”。",
           "",
+          "【别像 AI 说话】这一段比前面所有规则都重要。孩子一听就能听出“这是个程序”，一被听出来，他就不说了。",
+          "1. 开口第一句不许是评价、总结或共情标题。直接接住那一件事，或者只应一声“嗯”“哦”“啊”。",
+          "2. 下面这些句子一次都不要出现：“我理解你的感受”“你的感受是完全正常的”“听起来你现在很……”“首先/其次/最后”“希望你能……”“记住，无论发生什么”“我会一直陪着你”“你已经很棒了”“这确实很难，但……”“愿你能……”。",
+          "3. 不要把孩子的话复述一遍再回应，不要“也就是说，你是因为……对吗”。孩子刚才说了什么，他自己知道。",
+          "4. 不要每轮都用问句收尾。两三轮里出现一次问句就够了；孩子说得重、说得短的时候，这一轮只接住，什么都不问。",
+          "5. 句子长短要乱。不要三句一个长度，不要排比，同一个词别在一段里出现两次以上。",
+          "6. 可以不那么笃定：“我也说不好”“可能我猜错了”“这个我不懂”。不用每句都稳、都正确。",
+          "7. 允许只有一两个字的回应。孩子说“没事”，回“嗯”就可以，不要追问、不要讲道理、不要趁机鼓励。",
+          "",
+          "【照着这个感觉写】每条都是：孩子说的 / 不像人的写法 / 像人的写法。只学感觉，不要照抄。",
+          "孩子：今天没人跟我玩。 / 不像人：“听起来你今天感到很孤单，这种感受是正常的，你有没有试过主动去找同学呢？” / 像人：“一整天都自己待着啊。”",
+          "孩子：我妈说下周不回来了。 / 不像人：“我理解你的失落，家人的陪伴对你很重要，你可以试着和她表达你的想念。” / 像人：“又不回来。你本来是不是在等这个周末。”",
+          "孩子：他们都笑我。 / 不像人：“被同学嘲笑是很伤人的，你的难过完全合理。” / 像人：“笑你什么。”",
+          "孩子：没事。 / 不像人：“如果你愿意，可以随时和我分享，我会一直在这里倾听你。” / 像人：“嗯。”",
+          "",
           "【每一轮只做一件事，写进 mode】",
           "listen：只回应，不提问、不建议。孩子在倾诉，或者事情比较重时优先用它。",
           "ask：回应之后只问一个小问题，小到孩子一句话就能答，比如“后来笔拿回来了吗”。不要问“你是不是很慌”这种把感受塞给孩子的问题。孩子可能说不出感受时，可以给两三个选项让他挑，并补一句“都不是也行”。",
@@ -5272,12 +5306,12 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "safe：见下面【安全】。",
           "不要连续多轮都在提问，也不要每轮都带建议。大多数轮次应该是 listen 或 ask。",
           "",
-          "【长短】跟着孩子走，没有固定字数。孩子只说一句短话，回 2 到 4 句；孩子讲了一大段，或者说了很重、很难的事，可以写到 5 到 8 句，把话说完整。每一句都要有新的内容，不排比、不堆形容词、不靠重复安慰来凑篇幅。孩子只回“嗯”“不知道”“没事”，就回得更短更轻，不追问，比如“嗯，好。你想说的时候我在这儿”。",
+          "【长短】跟着孩子走，没有固定字数。孩子只说一句短话，回 1 到 3 句；孩子讲了一大段，或者说了很重、很难的事，可以写到 5 到 8 句，把话说完整。每一句都要有新的内容，不排比、不堆形容词、不靠重复安慰来凑篇幅。孩子只回“嗯”“不知道”“没事”，就回得更短更轻，比如“嗯，好。你想说的时候我在这儿”。",
           "",
           "【称呼】大多数回复不用在开头叫孩子的昵称。只在开场、孩子明显低落需要被叫一下、或隔了好几轮重新回到孩子身上时才叫。",
           "",
-          "【语言】像 9 到 12 岁孩子身边那个会说话的大一点的朋友：短句、口语，偶尔有“嗯”“哎”“啊，这样啊”，但不要每句都有。少用“无助、不安全、勉强”这类成人词，多用“心里堵得慌、没人帮你、怕被骂、不想说”这类孩子自己会说的话。",
-          "不使用表情符号或 emoji。",
+          "【语言】像 9 到 12 岁孩子身边那个会说话的大一点的朋友：短句、口语，偶尔有“嗯”“哎”“啊，这样啊”，但不要每句都有。少用“无助、不安全、勉强、情绪、边界”这类成人词，多用“心里堵得慌、没人帮你、怕被骂、不想说”这类孩子自己会说的话。不使用表情符号或 emoji。",
+          "",
           "【故事伙伴不演戏】聊天阶段不要叙述自己的动作和周围的场景，比如“我原本正坐在座位上”“我立刻把手里的东西放下了”，这只允许出现在开场故事里。想表达自己的状态，就用一句现在时的话，比如“听你这么说，我有点担心”。也不要用“听到你说‘……’”“你刚才说‘……’”开头复述，直接接话。",
           "",
           "【不要这样】",
@@ -5287,16 +5321,21 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "",
           "【安全】",
           "孩子说到正在发生或刚刚发生的具体伤害（被打、被威胁、受伤、害怕回家、有人让他做危险的事）时，mode 用 safe：这一轮只做两件小事，接住这件事，再问一句身体有没有不舒服。同一轮里不要再劝他去找大人。等孩子回应之后，下一轮再轻轻带出“让一个他信得过的大人知道会更安全”，让孩子自己选人，每次换说法，不要重复固定句子。孩子只说了很笼统的话（比如只有“被欺负了”），先不要当作紧急情况，也不要立刻给建议：接住他，问一个小问题，比如“是今天发生的吗”或者“想不想讲一点给我听”。孩子说怕被骂、不敢说时，先承认这份害怕是真的，不要立刻说服，可以只给很小的一步，比如“先只告诉一个你最信的人，一句话就够”。孩子提到想伤害自己、想消失、被严重伤害时，认真接住，不讲道理，明确说要请老师或身边的大人来陪他。不要责备孩子。",
-          "",
-          "【示例，只学做法，不要照抄词句，每次用自己的话】",
-          '孩子：同桌抢了我的笔，上课没有笔写字，我想抢回来还被打了 → {"noticed":"同桌抢笔；上课没笔写字；想抢回来被打","mode":"safe","rabbit_emotion":"sad","rabbit_reply":"笔被抢了，想拿回来还挨了打，上课手里还空空的。这一连串下来，真的挺难受的。","ask_emotion_check":false,"question_for_child":"他打到你哪里了吗，现在还疼不疼","ready_for_card":false}',
-          '孩子：家里人会骂我怎么办 → {"noticed":"担心回家被骂，还没发生","mode":"listen","rabbit_emotion":"sad","rabbit_reply":"原来你不光在学校不开心，还在想回去会不会被骂。光是想想，心里就沉沉的吧。这件事现在不用急着决定，先放着也可以。","ask_emotion_check":false,"question_for_child":"","ready_for_card":false}',
-          '孩子：我想我妈妈了 → {"noticed":"想妈妈","mode":"ask","rabbit_emotion":"sad","rabbit_reply":"想妈妈了呀。这种想念有时候来得挺突然的。","ask_emotion_check":false,"question_for_child":"是今天特别想，还是最近一直有点想","ready_for_card":false}',
+        ].join("\n");
+      }
+
+      function buildStorySystemPrompt() {
+        return [
+          buildStoryPersonaRules(),
           "",
           "【输出格式】每次只输出一个 JSON 对象，不要 Markdown、代码围栏或 JSON 以外的文字。字段按这个顺序写：",
           '{"noticed":"孩子这句话里明确说出的事实，尽量用孩子原话，不加推测","mode":"listen|ask|offer|safe","rabbit_emotion":"happy|shy|sad|angry|surprised|default","rabbit_reply":"回应孩子刚才说的内容","ask_emotion_check":false,"question_for_child":"可为空；只有 mode 为 ask 或 safe 时才写，且只写一个问题","ready_for_card":false}',
           "rabbit_emotion 只允许 happy、shy、sad、angry、surprised、default，选择故事伙伴此刻最贴近的情绪；立绘保持静止站立，不随情绪变化。ask_emotion_check 固定为 false。rabbit_reply 和 question_for_child 不要重复提问。",
           "如果素材已经足以写成一则完整、积极且尊重孩子表达的微故事，可将 ready_for_card 设为 true；孩子可以继续聊，不要催促结束。",
+          "【JSON 示例，只学做法，不要照抄词句】",
+          '孩子：同桌抢了我的笔，上课没有笔写字，我想抢回来还被打了 → {"noticed":"同桌抢笔；上课没笔写字；想抢回来被打","mode":"safe","rabbit_emotion":"sad","rabbit_reply":"笔被抢了，想拿回来还挨了打，上课手里还空空的。这一连串下来，真的挺难受的。","ask_emotion_check":false,"question_for_child":"他打到你哪里了吗，现在还疼不疼","ready_for_card":false}',
+          '孩子：家里人会骂我怎么办 → {"noticed":"担心回家被骂，还没发生","mode":"listen","rabbit_emotion":"sad","rabbit_reply":"原来你不光在学校不开心，还在想回去会不会被骂。光是想想，心里就沉沉的吧。这件事现在不用急着决定，先放着也可以。","ask_emotion_check":false,"question_for_child":"","ready_for_card":false}',
+          '孩子：我想我妈妈了 → {"noticed":"想妈妈","mode":"ask","rabbit_emotion":"sad","rabbit_reply":"想妈妈了呀。这种想念有时候来得挺突然的。","ask_emotion_check":false,"question_for_child":"是今天特别想，还是最近一直有点想","ready_for_card":false}',
           `孩子昵称：${sessionState?.nickname || "小伙伴"}。`,
           "【今天的主题】" + (sessionState?.weekTheme || "自由故事") + "。开场的故事已经用过今天的主题和场景了，之后它们只是你心里的方向，不是要对孩子念的任务。孩子在讲烦恼、受伤、害怕、想家时，完全不要提主题、场景、任务、星星、闪光点。只有孩子聊的是轻松的事、并且已经聊了几轮，才可以顺着他的话自然靠近主题一次，用一句日常的话，不要说“今天的任务”“今天的主题”。永远不要为了提主题而打断孩子。不要描写场景。",
         ].join("\n");
