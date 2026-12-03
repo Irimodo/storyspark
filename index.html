@@ -714,7 +714,7 @@
         <div class="mb-5 flex items-start justify-between gap-4">
           <div>
             <h2 id="settingsTitle" class="text-2xl font-black text-amber-900">API 设置</h2>
-            <p class="mt-1 text-sm leading-relaxed text-stone-500">配置兼容 OpenAI Chat Completions 格式的接口。</p>
+            <p class="mt-1 text-sm leading-relaxed text-stone-500">默认已内置 DeepSeek 接口，不做任何设置也能直接开始故事；想换成自己的接口再在下面填写。</p>
           </div>
           <button id="closeSettings" type="button" class="rounded-full bg-stone-100 px-3 py-1.5 text-lg text-stone-600 hover:bg-stone-200" aria-label="关闭设置">✕</button>
         </div>
@@ -722,7 +722,7 @@
         <form id="settingsForm" class="space-y-4">
           <div>
             <label for="apiBaseUrl" class="mb-1.5 block text-sm font-bold text-stone-700">API Base URL</label>
-            <input id="apiBaseUrl" type="url" autocomplete="url" placeholder="https://api.openai.com/v1" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
+            <input id="apiBaseUrl" type="url" autocomplete="url" placeholder="https://api.deepseek.com" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
             <p class="mt-1 text-xs text-stone-400">可填写基础地址，也可直接填写完整的 /chat/completions 地址。</p>
           </div>
 
@@ -742,12 +742,12 @@
               </select>
               <button id="fetchModels" type="button" class="shrink-0 rounded-2xl border-2 border-amber-200 bg-white px-4 py-3 text-sm font-bold text-amber-800 transition hover:bg-amber-50 disabled:cursor-wait disabled:opacity-60">拉取模型</button>
             </div>
-            <input id="modelName" type="text" autocomplete="off" placeholder="也可手动输入，例如 gpt-4o-mini" class="mt-2 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
+            <input id="modelName" type="text" autocomplete="off" placeholder="例如 deepseek-v4-pro" class="mt-2 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
             <p class="mt-1 text-xs text-stone-400">选择上方拉取到的模型，或在此手动填写模型 ID。</p>
           </div>
 
           <p class="rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-900">
-            配置和故事数据保存在当前浏览器的本机存储中。导出备份会包含 API Key，请妥善保管；公开部署时不要保存共享密钥。模型列表与聊天接口需要服务端允许浏览器跨域访问（CORS）。
+            默认使用内置的 DeepSeek 额度，留空即可；你自己填写的配置和故事数据只保存在当前浏览器的本机存储中。导出备份会包含 API Key，请妥善保管。模型列表与聊天接口需要服务端允许浏览器跨域访问（CORS）。
           </p>
 
           <section class="rounded-2xl border border-stone-200 bg-white/80 p-4">
@@ -777,6 +777,13 @@
       "use strict";
 
       const STORAGE_KEY = "storyspark.apiConfig";
+      // 内置 API（DeepSeek 官方）：给留守儿童直接打开就能用，不需要家长再配置。
+      // 只有用户自己没填的部分才会回落到这里。
+      const BUILTIN_API_CONFIG = {
+        baseUrl: "https://api.deepseek.com",
+        apiKey: "sk-0b20c0dc820c4e2e87495667f083f92b",
+        model: "deepseek-v4-pro",
+      };
       const DATA_STORAGE_KEY = "storyspark.localData";
       const sceneBackground = document.getElementById("sceneBackground");
       const weekPicker = document.getElementById("weekPicker");
@@ -4843,19 +4850,17 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       function getSavedConfig() {
         const rawConfig = localStorage.getItem(STORAGE_KEY);
         if (!rawConfig) {
-          return {
-            baseUrl: "https://api.openai.com/v1",
-            apiKey: "",
-            model: "gpt-4o-mini",
-          };
+          return { ...BUILTIN_API_CONFIG };
         }
 
         try {
           const config = JSON.parse(rawConfig);
+          const pick = (key) => (typeof config?.[key] === "string" ? config[key].trim() : "");
           return {
-            baseUrl: typeof config.baseUrl === "string" ? config.baseUrl : "",
-            apiKey: typeof config.apiKey === "string" ? config.apiKey : "",
-            model: typeof config.model === "string" ? config.model : "gpt-4o-mini",
+            // 用户没填的项自动用内置配置补上，保证开箱可用
+            baseUrl: pick("baseUrl") || BUILTIN_API_CONFIG.baseUrl,
+            apiKey: pick("apiKey") || BUILTIN_API_CONFIG.apiKey,
+            model: pick("model") || BUILTIN_API_CONFIG.model,
           };
         } catch (error) {
           throw new Error(`无法读取已保存的 API 配置：${error.message}`);
@@ -5179,13 +5184,24 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       }
 
       function saveConfig(config) {
-        if (!config.baseUrl) {
-          throw new Error("请填写 API Base URL。");
+        const readField = (key) => (typeof config?.[key] === "string" ? config[key].trim() : "");
+        const values = {
+          baseUrl: readField("baseUrl"),
+          apiKey: readField("apiKey"),
+          model: readField("model"),
+        };
+        // 三项都留空 = 恢复使用内置配置
+        if (!values.baseUrl && !values.apiKey && !values.model) {
+          localStorage.removeItem(STORAGE_KEY);
+          return { ...BUILTIN_API_CONFIG };
         }
-        if (!config.model) {
-          throw new Error("请填写 Model Name。");
-        }
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+        const merged = {
+          baseUrl: values.baseUrl || BUILTIN_API_CONFIG.baseUrl,
+          apiKey: values.apiKey || BUILTIN_API_CONFIG.apiKey,
+          model: values.model || BUILTIN_API_CONFIG.model,
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        return merged;
       }
 
       function buildStorySystemPrompt() {
