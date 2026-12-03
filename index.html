@@ -5016,7 +5016,24 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         return modelIds;
       }
 
-      async function requestChatCompletion(config, systemPrompt, userPrompt) {
+      // 模型在聊到想家、被放鸽子这类重话时，容易只顾说话忘了包 JSON。
+      // 靠末尾一条极短的 user 提醒把它拉回来，比 response_format 稳（后者会让 flash 只吐空白）。
+      const JSON_FORMAT_NUDGE = "（格式提醒：这一轮只回一个 JSON 对象，第一个字符是 {，不要任何别的字。）";
+
+      function buildRequestMessages(systemPrompt, userPrompt, options = {}) {
+        const messages = [
+          { role: "system", content: systemPrompt },
+          ...(Array.isArray(userPrompt)
+            ? userPrompt
+            : [{ role: "user", content: userPrompt }]),
+        ];
+        if (options.jsonMode) {
+          messages.push({ role: "user", content: JSON_FORMAT_NUDGE });
+        }
+        return messages;
+      }
+
+      async function requestChatCompletion(config, systemPrompt, userPrompt, options = {}) {
         if (!config.apiKey) {
           throw new Error("请先填写 API Key。");
         }
@@ -5034,12 +5051,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             },
             body: JSON.stringify({
               model: config.model,
-              messages: [
-                { role: "system", content: systemPrompt },
-                ...(Array.isArray(userPrompt)
-                  ? userPrompt
-                  : [{ role: "user", content: userPrompt }]),
-              ],
+              messages: buildRequestMessages(systemPrompt, userPrompt, options),
               temperature: 0.9,
               // 轻微压制复读和套话，让口语更自然
               frequency_penalty: 0.35,
@@ -5071,8 +5083,31 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       async function callLLM(systemPrompt, userPrompt, responseParser = parseRabbitResponse) {
         const config = getSavedConfig();
-        const content = await requestChatCompletion(config, systemPrompt, userPrompt);
-        return responseParser(content);
+        const content = await requestChatCompletion(config, systemPrompt, userPrompt, { jsonMode: true });
+        try {
+          return responseParser(content);
+        } catch (firstError) {
+          // 格式没对上：先补一句提醒重来一次，孩子只多等一两秒
+          const reminder = `${systemPrompt}\n\n【最后提醒】上一条回复格式不对。这一条只输出一个 JSON 对象，第一个字符必须是 {，不要任何解释文字。`;
+          const retryContent = await requestChatCompletion(config, reminder, userPrompt, { jsonMode: true });
+          try {
+            return responseParser(retryContent);
+          } catch (secondError) {
+            // 两次都没包成 JSON，但话本身说出口了：当成一次普通回应，别报错
+            if (secondError && secondError.plainText) {
+              return {
+                noticed: "",
+                mode: "listen",
+                rabbit_emotion: "default",
+                rabbit_reply: secondError.plainText,
+                ask_emotion_check: false,
+                question_for_child: "",
+                ready_for_card: false,
+              };
+            }
+            throw secondError || firstError;
+          }
+        }
       }
 
       function extractJsonObject(content) {
@@ -5120,6 +5155,18 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         try {
           data = JSON.parse(extractJsonObject(content));
         } catch (error) {
+          // 模型偶尔忘了要求，直接开口说话，把话说成了纯文本。
+          // 这句话本身通常是对的，别让孩子看到格式报错，直接当成一次普通回应。
+          const plain = String(content || "")
+            .replace(/```[a-zA-Z]*/g, "")
+            .replace(/```/g, "")
+            .trim();
+          if (plain && !plain.startsWith("{") && !plain.startsWith("[")) {
+            // 这句其实说出口了，只是没包成 JSON：先让调用方重试一次，实在不行再兜住。
+            const plainError = new Error("模型没有按格式输出 JSON。");
+            plainError.plainText = plain.slice(0, 300);
+            throw plainError;
+          }
           if (error instanceof SyntaxError) {
             throw new Error(`故事伙伴的 JSON 格式无法解析：${error.message}`);
           }
@@ -5341,12 +5388,15 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "【输出格式】每次只输出一个 JSON 对象，不要 Markdown、代码围栏或 JSON 以外的文字。字段按这个顺序写：",
           '{"noticed":"孩子这句话里明确说出的事实，尽量用孩子原话，不加推测","mode":"listen|ask|offer|safe","rabbit_emotion":"happy|shy|sad|angry|surprised|default","rabbit_reply":"回应孩子刚才说的内容","ask_emotion_check":false,"question_for_child":"可为空；只有 mode 为 ask 或 safe 时才写，且只写一个问题","ready_for_card":false}',
           "rabbit_emotion 只允许 happy、shy、sad、angry、surprised、default，选择故事伙伴此刻最贴近的情绪；立绘保持静止站立，不随情绪变化。ask_emotion_check 固定为 false。rabbit_reply 和 question_for_child 不要重复提问。",
+          "注意：聊天记录里小星说过的话是纯文本，那是显示给孩子看的样子，不是你要照抄的格式。你这一轮照样只输出一个 JSON 对象，第一个字符是 {，最后一个字符是 }。",
+          "就算孩子只说了一个字、就算你不知道该说什么，也要输出 JSON，字段可以写得很简单，但不要直接开口说话。",
           "如果素材已经足以写成一则完整、积极且尊重孩子表达的微故事，可将 ready_for_card 设为 true；孩子可以继续聊，不要催促结束。",
           "【JSON 示例，只学做法，不要照抄词句】",
-          '孩子：同桌抢了我的笔，上课没有笔写字，我想抢回来还被打了 → {"noticed":"同桌抢笔；上课没笔写字；想抢回来被打","mode":"safe","rabbit_emotion":"sad","rabbit_reply":"笔被抢了，想拿回来还挨了打，上课手里还空空的。这一连串下来，真的挺难受的。","ask_emotion_check":false,"question_for_child":"他打到你哪里了吗，现在还疼不疼","ready_for_card":false}',
-          '孩子：家里人会骂我怎么办 → {"noticed":"担心回家被骂，还没发生","mode":"listen","rabbit_emotion":"sad","rabbit_reply":"原来你不光在学校不开心，还在想回去会不会被骂。光是想想，心里就沉沉的吧。这件事现在不用急着决定，先放着也可以。","ask_emotion_check":false,"question_for_child":"","ready_for_card":false}',
-          '孩子：我想我妈妈了 → {"noticed":"想妈妈","mode":"ask","rabbit_emotion":"sad","rabbit_reply":"想妈妈了呀。这种想念有时候来得挺突然的。","ask_emotion_check":false,"question_for_child":"是今天特别想，还是最近一直有点想","ready_for_card":false}',
+          '孩子：同桌抢了我的笔，上课没有笔写字，我想抢回来还被打了 → {"noticed":"同桌抢笔；上课没笔写字；想抢回来被打","mode":"safe","rabbit_emotion":"sad","rabbit_reply":"笔被抢了，想拿回来还挨了一下，上课手里空着。","ask_emotion_check":false,"question_for_child":"他打到你哪里了，现在还疼不疼","ready_for_card":false}',
+          '孩子：家里人会骂我怎么办 → {"noticed":"担心回家被骂，还没发生","mode":"listen","rabbit_emotion":"sad","rabbit_reply":"人还没回去，先在算回去会不会被骂。","ask_emotion_check":false,"question_for_child":"","ready_for_card":false}',
+          '孩子：我想我妈妈了 → {"noticed":"想妈妈","mode":"ask","rabbit_emotion":"sad","rabbit_reply":"想妈妈了呀。","ask_emotion_check":false,"question_for_child":"是今天特别想，还是最近一直有点想","ready_for_card":false}',
           `孩子昵称：${sessionState?.nickname || "小伙伴"}。`,
+          "最后再确认一次：这一轮你只写一个 JSON 对象，第一个字符是 {，最后一个字符是 }，前后不要加任何字。",
           "【今天的主题】" + (sessionState?.weekTheme || "自由故事") + "。开场的故事已经用过今天的主题和场景了，之后它们只是你心里的方向，不是要对孩子念的任务。孩子在讲烦恼、受伤、害怕、想家时，完全不要提主题、场景、任务、星星、闪光点。只有孩子聊的是轻松的事、并且已经聊了几轮，才可以顺着他的话自然靠近主题一次，用一句日常的话，不要说“今天的任务”“今天的主题”。永远不要为了提主题而打断孩子。不要描写场景。",
         ].join("\n");
       }
