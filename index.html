@@ -5093,8 +5093,9 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           try {
             return responseParser(retryContent);
           } catch (secondError) {
-            // 两次都没包成 JSON，但话本身说出口了：当成一次普通回应，别报错
-            if (secondError && secondError.plainText) {
+            // 两次都没包成 JSON，但话本身说出口了：只有聊天轮次可以这样兜住，
+            // 故事卡这类结构化结果必须报错，否则界面会显示出一堆 undefined。
+            if (secondError && secondError.plainText && responseParser === parseRabbitResponse) {
               return {
                 noticed: "",
                 mode: "listen",
