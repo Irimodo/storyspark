@@ -828,9 +828,9 @@
       // 中转站里叫什么模型由它那边定，这里留空 = 首次请求时自动去 /v1/models 挑一个。
       // 下面这个顺序是按实测挑的：既守 JSON 格式，又不会把孩子的话原样说回去。
       const PROXY_MODEL_PREF = [
-        "抗截断-pg-gemini-3.6-flash",
-        "pg-gemini-3.6-flash",
+        "抗截断-pg-gemini-3.1-pro-preview",
         "pg-gemini-3.1-pro-preview",
+        "抗截断-pg-gemini-3.6-flash",
       ];
       const PROXY_MODEL = "";
 
@@ -5062,7 +5062,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       function readCachedProxyModel() {
         try {
-          return localStorage.getItem("storyspark.proxyModel") || "";
+          return localStorage.getItem("storyspark.proxyModel.v2") || "";
         } catch (error) {
           return "";
         }
@@ -5107,7 +5107,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           chosen = found.find((id) => !id.startsWith("假流式-")) || found[0];
         }
         try {
-          localStorage.setItem("storyspark.proxyModel", chosen);
+          localStorage.setItem("storyspark.proxyModel.v2", chosen);
         } catch (error) {
           /* 存不进去就算了，下次再问一次 */
         }
@@ -5167,7 +5167,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         // 中转站把模型下架了会回 404，清掉缓存，孩子再点一次就会重新挑一个能用的。
         if (response.status === 404) {
           try {
-            localStorage.removeItem("storyspark.proxyModel");
+            localStorage.removeItem("storyspark.proxyModel.v2");
           } catch (error) {
             /* 清不掉也不影响 */
           }
