@@ -815,11 +815,16 @@
       "use strict";
 
       const STORAGE_KEY = "storyspark.apiConfig";
-      // 内置 API（DeepSeek 官方）：给留守儿童直接打开就能用，不需要家长再配置。
-      // 只有用户自己没填的部分才会回落到这里。
+      // 中转服务地址（Cloudflare Worker）。它不是密钥，公开也无所谓；
+      // 真正的 key 存在 Worker 的环境变量里，浏览器永远拿不到。
+      // 部署完把这里换成自己的地址，形如 https://storyspark-api.xxx.workers.dev
+      const PROXY_BASE_URL = "";
+
+      // 内置 API：给留守儿童直接打开就能用，不需要家长再配置。
+      // 走中转时不需要 key，这里留空是故意的——页面源码里不放任何密钥。
       const BUILTIN_API_CONFIG = {
-        baseUrl: "https://api.deepseek.com",
-        apiKey: "sk-0b20c0dc820c4e2e87495667f083f92b",
+        baseUrl: PROXY_BASE_URL || "https://api.deepseek.com",
+        apiKey: PROXY_BASE_URL ? "proxy" : "",
         // flash 比 pro 更像人在说话（pro 爱总结），且单轮只要 2 秒左右，孩子不用干等。
         model: "deepseek-flash",
       };
@@ -3272,10 +3277,10 @@
       async function requestWeek1MetaReply(userText) {
         const config = getSavedConfig();
         if (!config.apiKey) {
-          throw new Error("请先填写 API Key。");
+          throw new Error("故事伙伴现在还没连上，等一下再看看。");
         }
         if (!config.model) {
-          throw new Error("请填写 Model Name。");
+          throw new Error("故事伙伴现在还没连上，等一下再看看。");
         }
         const content = await requestChatCompletion(config, buildWeek1Prompt(), [{ role: "user", content: userText }]);
         return String(content || "").trim().slice(0, 300);
@@ -4920,12 +4925,19 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         try {
           const config = JSON.parse(rawConfig);
           const pick = (key) => (typeof config?.[key] === "string" ? config[key].trim() : "");
-          return {
+          const merged = {
             // 用户没填的项自动用内置配置补上，保证开箱可用
             baseUrl: pick("baseUrl") || BUILTIN_API_CONFIG.baseUrl,
             apiKey: pick("apiKey") || BUILTIN_API_CONFIG.apiKey,
             model: pick("model") || BUILTIN_API_CONFIG.model,
           };
+          // 配了中转服务就强制走中转：旧机器 localStorage 里存的直连配置一律忽略，
+          // 免得某些孩子电脑上还留着已经作废的 key。
+          if (PROXY_BASE_URL) {
+            merged.baseUrl = PROXY_BASE_URL;
+            merged.apiKey = "proxy";
+          }
+          return merged;
         } catch (error) {
           throw new Error(`无法读取已保存的 API 配置：${error.message}`);
         }
@@ -5035,10 +5047,10 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       async function requestChatCompletion(config, systemPrompt, userPrompt, options = {}) {
         if (!config.apiKey) {
-          throw new Error("请先填写 API Key。");
+          throw new Error("故事伙伴现在还没连上，等一下再看看。");
         }
         if (!config.model) {
-          throw new Error("请填写 Model Name。");
+          throw new Error("故事伙伴现在还没连上，等一下再看看。");
         }
 
         let response;
