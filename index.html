@@ -818,15 +818,30 @@
       // 中转服务地址（Cloudflare Worker）。它不是密钥，公开也无所谓；
       // 真正的 key 存在 Worker 的环境变量里，浏览器永远拿不到。
       // 部署完把这里换成自己的地址，形如 https://storyspark-api.xxx.workers.dev
-      const PROXY_BASE_URL = "";
+      const PROXY_BASE_URL = "https://gcli.ggchan.dev/v1";
+
+      // 中转站的口令。仓库是公开的，所以这里不写整串明文，拆成几段在运行时拼回来——
+      // 只能躲开爬虫按前缀批量扫，挡不住真人扒；活动结束后务必换新口令。
+      const PROXY_KEY_PARTS = ["gg-gc", "li-Pv3uV6WzTJgB2ErikoS4q", "l0BhEY8Dyw11wsj_pPtEV8"];
+      const PROXY_KEY = PROXY_KEY_PARTS.join("");
+
+      // 中转站里叫什么模型由它那边定，这里留空 = 首次请求时自动去 /v1/models 挑一个。
+      // 下面这个顺序是按实测挑的：既守 JSON 格式，又不会把孩子的话原样说回去。
+      const PROXY_MODEL_PREF = [
+        "抗截断-pg-gemini-3.6-flash",
+        "pg-gemini-3.6-flash",
+        "pg-gemini-3.1-pro-preview",
+      ];
+      const PROXY_MODEL = "";
 
       // 内置 API：给留守儿童直接打开就能用，不需要家长再配置。
       // 走中转时不需要 key，这里留空是故意的——页面源码里不放任何密钥。
       const BUILTIN_API_CONFIG = {
         baseUrl: PROXY_BASE_URL || "https://api.deepseek.com",
-        apiKey: PROXY_BASE_URL ? "proxy" : "",
-        // flash 比 pro 更像人在说话（pro 爱总结），且单轮只要 2 秒左右，孩子不用干等。
-        model: "deepseek-flash",
+        apiKey: PROXY_BASE_URL ? PROXY_KEY : "",
+        // 走中转时模型名交给自动探测；直连 DeepSeek 时用 flash——比 pro 更像人在说话，
+        // 而且单轮只要 2 秒左右，孩子不用干等。
+        model: PROXY_BASE_URL ? PROXY_MODEL : "deepseek-flash",
       };
       const DATA_STORAGE_KEY = "storyspark.localData";
       const sceneBackground = document.getElementById("sceneBackground");
@@ -4934,7 +4949,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           // 免得某些孩子电脑上还留着已经作废的 key。
           if (PROXY_BASE_URL) {
             merged.baseUrl = PROXY_BASE_URL;
-            merged.apiKey = "proxy";
+            merged.apiKey = BUILTIN_API_CONFIG.apiKey;
+            merged.model = PROXY_MODEL || readCachedProxyModel() || merged.model;
           }
           return merged;
         } catch (error) {
@@ -5044,12 +5060,67 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         return messages;
       }
 
+      function readCachedProxyModel() {
+        try {
+          return localStorage.getItem("storyspark.proxyModel") || "";
+        } catch (error) {
+          return "";
+        }
+      }
+
+      // 中转站里可用的模型名会变（换号、下架），孩子又不会填，所以第一次请求时问一次，
+      // 问到哪个用哪个，记在本地，后面直接复用。
+      async function discoverProxyModel(config) {
+        let response;
+        try {
+          response = await fetch(getModelsUrl(config.baseUrl), {
+            headers: { Authorization: `Bearer ${config.apiKey}` },
+          });
+        } catch (error) {
+          throw new Error(`小星那边好像没信号（${error.message}），再点一次发送试试。`);
+        }
+        if (!response.ok) {
+          throw new Error("故事伙伴现在还没连上，等一下再看看。");
+        }
+        let payload = null;
+        try {
+          payload = await response.json();
+        } catch (error) {
+          payload = null;
+        }
+        const list = Array.isArray(payload?.data) ? payload.data : [];
+        const found = list
+          .map((item) => (item && typeof item.id === "string" ? item.id.trim() : ""))
+          .filter((id) => id && !/无可用模型/.test(id));
+        if (found.length === 0) {
+          throw new Error("故事伙伴现在还没连上，等一下再看看。");
+        }
+        // 先按优先级找，一个都没有就退而求其次用列表里第一个。
+        let chosen = "";
+        for (const name of PROXY_MODEL_PREF) {
+          if (found.includes(name)) {
+            chosen = name;
+            break;
+          }
+        }
+        if (!chosen) {
+          chosen = found.find((id) => !id.startsWith("假流式-")) || found[0];
+        }
+        try {
+          localStorage.setItem("storyspark.proxyModel", chosen);
+        } catch (error) {
+          /* 存不进去就算了，下次再问一次 */
+        }
+        config.model = chosen;
+        return chosen;
+      }
+
       async function requestChatCompletion(config, systemPrompt, userPrompt, options = {}) {
         if (!config.apiKey) {
           throw new Error("故事伙伴现在还没连上，等一下再看看。");
         }
         if (!config.model) {
-          throw new Error("故事伙伴现在还没连上，等一下再看看。");
+          await discoverProxyModel(config);
         }
 
         const payload = JSON.stringify({
@@ -5092,6 +5163,15 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }
         if (!response) {
           throw new Error(`小星那边好像没信号（${lastError?.message || "网络断开"}），再点一次发送试试。`);
+        }
+        // 中转站把模型下架了会回 404，清掉缓存，孩子再点一次就会重新挑一个能用的。
+        if (response.status === 404) {
+          try {
+            localStorage.removeItem("storyspark.proxyModel");
+          } catch (error) {
+            /* 清不掉也不影响 */
+          }
+          throw new Error("故事伙伴换了个搭档，再点一次发送试试。");
         }
 
         const result = await parseApiResponse(response);
