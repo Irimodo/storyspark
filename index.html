@@ -4120,8 +4120,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         } catch (error) {
           input.value = userText;
           input.focus();
-          interactionStatus.textContent = `暂时没有收到回应：${error.message}`;
-          if (String(error.message).includes("请先填写 API Key")) openSettings();
+          interactionStatus.textContent = error.message;
         } finally {
           sendButton.disabled = false;
           sendButton.textContent = "发送";
@@ -5053,25 +5052,46 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           throw new Error("故事伙伴现在还没连上，等一下再看看。");
         }
 
+        const payload = JSON.stringify({
+          model: config.model,
+          messages: buildRequestMessages(systemPrompt, userPrompt, options),
+          temperature: 0.9,
+          // 轻微压制复读和套话，让口语更自然
+          frequency_penalty: 0.35,
+          presence_penalty: 0.2,
+        });
+        const endpoint = getCompletionUrl(config.baseUrl);
+
+        // 手机热点、校园网这类链路经常突然抖一下，网络层失败先原地重试一次，
+        // 孩子感觉不到，比直接弹“请求失败”好得多。
         let response;
-        try {
-          response = await fetch(getCompletionUrl(config.baseUrl), {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${config.apiKey}`,
-            },
-            body: JSON.stringify({
-              model: config.model,
-              messages: buildRequestMessages(systemPrompt, userPrompt, options),
-              temperature: 0.9,
-              // 轻微压制复读和套话，让口语更自然
-              frequency_penalty: 0.35,
-              presence_penalty: 0.2,
-            }),
-          });
-        } catch (error) {
-          throw new Error(`无法连接 API：${error.message}。请检查地址、网络和接口的 CORS 设置。`);
+        let lastError;
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          try {
+            response = await fetch(endpoint, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${config.apiKey}`,
+              },
+              body: payload,
+            });
+            lastError = null;
+            // 中转服务挂了会返回 502/504，限流是 429，这些也值得重试一次
+            if (!response.ok && (response.status >= 500 || response.status === 429) && attempt === 0) {
+              await new Promise((resolve) => setTimeout(resolve, 900));
+              continue;
+            }
+            break;
+          } catch (error) {
+            lastError = error;
+            if (attempt === 0) {
+              await new Promise((resolve) => setTimeout(resolve, 700));
+            }
+          }
+        }
+        if (!response) {
+          throw new Error(`小星那边好像没信号（${lastError?.message || "网络断开"}），再点一次发送试试。`);
         }
 
         const result = await parseApiResponse(response);
