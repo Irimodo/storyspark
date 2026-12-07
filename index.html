@@ -727,7 +727,7 @@
           <p id="storyCardEncouragement" class="mt-4 text-sm font-bold leading-6 text-violet-800 sm:text-base"></p>
         </article>
         <p class="mt-3 border-2 border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs leading-relaxed text-emerald-900">
-          隐私提示：这张卡片只保存在你自己的设备里，老师和同学都看不到，想不想分享给朋友或家人，完全由你决定。
+          这张卡片只存在这台电脑里，别人看不到。要不要给家里人看，你自己决定。
         </p>
         <p id="storyCardStatus" class="mt-3 hidden rounded-xl px-3 py-2 text-sm" role="status"></p>
         <div class="mt-4 flex flex-wrap justify-end gap-2">
@@ -765,11 +765,11 @@
           </fieldset>
           <div>
             <label for="partnerNameInput" class="mb-1.5 block text-sm font-bold text-stone-700">请给你的平行时空新搭子取个名字吧</label>
-            <input id="partnerNameInput" type="text" maxlength="24" required placeholder="小星" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
+            <input id="partnerNameInput" type="text" maxlength="24" placeholder="小星" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
           </div>
           <div>
             <label for="childNickname" class="mb-1.5 block text-sm font-bold text-stone-700">请告诉我们你想被叫什么</label>
-            <input id="childNickname" type="text" maxlength="24" required placeholder="小明" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
+            <input id="childNickname" type="text" maxlength="24" placeholder="小明" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
           </div>
           <fieldset>
             <legend class="mb-1.5 block text-sm font-bold text-stone-700">平时喜欢的事（可选，方便搭子懂你的梗）</legend>
@@ -870,6 +870,12 @@
               <button id="importData" type="button" class="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-bold text-sky-800 hover:bg-sky-100">导入备份文件</button>
               <input id="importFile" type="file" accept="application/json,.json" class="hidden" />
             </div>
+          </section>
+
+          <section class="rounded-2xl border border-stone-200 bg-white/80 p-4">
+            <h3 class="font-bold text-stone-700">只在这台电脑上</h3>
+            <p class="mt-1 text-xs leading-relaxed text-stone-500">聊天记录、故事卡和进度都只存在这台电脑的浏览器里，不会传到别处。如果这台电脑不是你一个人在用，走之前点一下这里。</p>
+            <button id="wipeLocalRecord" type="button" class="mt-3 rounded-xl border border-stone-300 bg-white px-4 py-2 text-sm font-bold text-stone-600 hover:bg-stone-50">擦掉这次的记录</button>
           </section>
 
           <div id="apiStatus" class="hidden rounded-2xl px-4 py-3 text-sm leading-relaxed" role="status" aria-live="polite"></div>
@@ -2893,13 +2899,51 @@
         });
       }
 
+      // 每句都是能直接发出去的整句：孩子不用会打字，点一下就能说话。
+      // 句子都是第一人称、只说自己、不涉及别人的隐私，点了不会有社交风险。
       const WEEKLY_QUICK_CHIPS = {
-        1: ["画画", "打球", "看漫画", "听歌", "幻想冒险", "照顾人", "发呆"],
-        2: ["有点想家", "睡不着", "怕打扰爸妈", "不知道怎么开口", "只想听听歌"],
-        3: ["有人帮了我", "递东西给我", "一句关心的话", "其实这周很普通"],
-        4: ["我也想试试", "怕被拒绝", "怕添麻烦", "不好意思开口"],
-        5: ["被误会很委屈", "当时咽回去了", "怕像找借口", "想解释但不敢"],
-        6: ["你做得不错", "不用那么懂事", "我在听", "辛苦了"],
+        1: [
+          "最近有一件事，我一直没跟别人说。",
+          "我这周过得挺普通的，没什么特别的。",
+          "有件小事，让我有点开心。",
+          "我想说点什么，又不知道从哪儿开始。",
+          "我想先随便聊聊，行吗。",
+        ],
+        2: [
+          "晚上熄灯以后，我有时候睡不着。",
+          "我不太敢给爸妈打电话，怕打扰他们。",
+          "宿舍里其实还好，就是有点吵。",
+          "周末回家，家里只有爷爷奶奶。",
+          "我想家，但不想让谁知道。",
+        ],
+        3: [
+          "这周有个人帮了我一下。",
+          "这周挺普通的，什么事也没有。",
+          "有句话我听着挺暖的。",
+          "有人递了个东西给我，我记到现在。",
+          "其实我有点羡慕别人。",
+        ],
+        4: [
+          "有个活动我想参加，但没敢报名。",
+          "我怕我一开口，就被拒绝。",
+          "我不想麻烦别人。",
+          "我其实挺想试试的。",
+          "我怕去了，自己什么都不会。",
+        ],
+        5: [
+          "我被误会了，当时没解释。",
+          "有句话我咽回去了。",
+          "我怕一解释，像在找借口。",
+          "我其实想说明白，但不敢。",
+          "后来我也没再提这件事。",
+        ],
+        6: [
+          "这六周，我好像变了点。",
+          "有句话我一直想说。",
+          "谢谢你一直听我说。",
+          "我不太会道别。",
+          "以后我可能还会来看看。",
+        ],
       };
       let sparkIdleTimer = 0;
 
@@ -2918,7 +2962,7 @@
           const btn = document.getElementById("sparkButton");
           if (btn && gameState.phase === "freeInput" && !input.value.trim()) {
             btn.classList.add("spark-idle-pulse");
-            interactionStatus.textContent = "不知道怎么打字的话，可以点上面的小词或「扩写」按钮哦。";
+            interactionStatus.textContent = "不想打字的话，点上面任意一句话，就直接发出去了。";
           }
         }, 12000);
       }
@@ -2940,12 +2984,12 @@
           chip.textContent = word;
           chip.addEventListener("click", () => {
             const input = document.getElementById("childInput");
-            if (!input) return;
-            const current = input.value.trim();
-            input.value = current ? `${current}，${word}` : word;
+            if (!input || input.disabled) return;
             clearSparkIdleHint();
-            input.focus();
-            interactionStatus.textContent = "可以直接发送，或者点「扩写」帮你想成完整句子。";
+            // 点一下就等于说完这句话并发送，不再要求孩子去按“发送”
+            input.value = word;
+            const form = document.getElementById("messageForm");
+            if (form) form.requestSubmit();
           });
           container.append(chip);
         });
@@ -4098,11 +4142,28 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         ].filter(Boolean).join("\n");
       }
 
-      function detectSafetySignal(text) {
-        return /(自杀|自残|不想活|想死|死了算了|跳楼|割腕|喝药|吞药|吃药过量|服药自杀|伤害自己|想消失|被.{0,4}(打|推|踢|伤害|威胁)|打我|霸凌|欺负|威胁|受伤|害怕回家|不敢回家|有人.{0,8}(危险|强迫|逼))/i.test(text);
+      // 安全阀分三层，不做“一句话就全屏警报”：
+      // 0 = 只是难受，正常聊；2 = 有念头/处在被伤害的处境，软着陆；3 = 已经在做或计划很具体，立刻停剧情。
+      const SAFETY_ACTING = /(已经(割|划|吃|喝)|正在(割|划|吃|喝)|吞了|喝(了|下).{0,3}(药|农药|洗洁精)|割了|划了|站在.{0,8}(楼顶|天台|桥|窗台|边上)|现在就在|马上就(跳|死)|(今晚|今天|明天|等下|一会儿).{0,10}(跳|死|割|吃药)|遗书|不想再醒|手腕.{0,4}(血|口子|刀))/;
+      const SAFETY_IDEATION = /(想死|不想活|活不下去|自杀|自残|跳楼|割腕|割手|划手|喝药|吞药|安眠药|烧炭|死了算了|伤害自己|一了百了)/;
+      // 楼顶/天台只在“想上去、站上去”这种语境里才算，光提一句不算。
+      const SAFETY_HEIGHT = /((想|要|去|上|站|坐|爬).{0,4}(楼顶|天台)|(楼顶|天台).{0,6}(跳|下去|结束|一了))/;
+      const SAFETY_HURT = /(被.{0,4}(打|推|踢|伤害|威胁)|打我|霸凌|欺负|威胁|受伤|害怕回家|不敢回家|有人.{0,8}(危险|强迫|逼))/;
+
+      function detectSafetyLevel(text) {
+        const value = String(text || "");
+        if (SAFETY_ACTING.test(value)) return 3;
+        if (SAFETY_IDEATION.test(value)) return 2;
+        if (SAFETY_HEIGHT.test(value)) return 2;
+        if (SAFETY_HURT.test(value)) return 2;
+        return 0;
       }
 
-      function triggerSafetyAlert(logEvent = true) {
+      function detectSafetySignal(text) {
+        return detectSafetyLevel(text) > 0;
+      }
+
+      function triggerSafetyAlert(level = 2, logEvent = true) {
         window.clearTimeout(nextWeekTimer);
         nextWeekTimer = 0;
         closeNextWeekPrompt();
@@ -4115,12 +4176,17 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           gameState.safetyResumeDialoguePageIndex = gameState.dialoguePageIndex;
         }
         gameState.phase = "safety";
-        const safetyLine = "我先陪你停在这里。你现在的安全最重要，可以马上告诉一位你信任的大人或老师，让TA陪着你一起处理。";
+        gameState.safetyLevel = level;
+        const safetyLine = level >= 3
+          ? "停一下。这句话我不能装作没听见。"
+          : "嗯。这个我先不往下走了。";
         gameState.lastLine = { speaker: "partner", text: safetyLine, showPartner: true };
         document.getElementById("speakerName").textContent = gameState.partnerName;
         document.getElementById("stageAction").classList.add("hidden");
         typeDialogue(safetyLine);
-        document.getElementById("safetyMessage").textContent = "谢谢你愿意告诉我。先离开让你不安全的地方，找身边可信任的大人陪着你；如果有立即危险，请联系当地急救或报警服务。";
+        document.getElementById("safetyMessage").textContent = level >= 3
+          ? "你现在最要紧的是让自己安全：先从危险的地方离开，手里的东西先放下。然后马上去找身边任何一个大人——学校里的老师、校医，或者家里的爷爷奶奶。要是已经受了伤，先打 120。"
+          : "你说到这个，我有点担心。不用现在解释什么，先看看身边有没有一个现在就能找到的人：家里人、老师、同学都行。找不到也没关系，在这儿坐一会儿也可以。";
         document.getElementById("safetyPanel").classList.remove("hidden");
         document.getElementById("characterSprite").classList.add("is-visible");
         document.getElementById("storyStage").classList.remove("scene-dim");
@@ -4165,9 +4231,10 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           return;
         }
         input.value = "";
-        if (detectSafetySignal(userText)) {
+        const safetyLevel = detectSafetyLevel(userText);
+        if (safetyLevel > 0) {
           input.value = userText;
-          triggerSafetyAlert();
+          triggerSafetyAlert(safetyLevel);
           return;
         }
 
@@ -4243,7 +4310,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           } catch (error) {
             input.value = userText;
             input.focus();
-            interactionStatus.textContent = `暂时没有收到回应：${error.message}`;
+            interactionStatus.textContent = friendlyNetworkMessage(error);
             if (String(error.message).includes("请先填写 API Key")) openSettings();
           } finally {
             sendButton.disabled = false;
@@ -4307,7 +4374,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         } catch (error) {
           input.value = userText;
           input.focus();
-          interactionStatus.textContent = error.message;
+          interactionStatus.textContent = friendlyNetworkMessage(error);
         } finally {
           sendButton.disabled = false;
           sendButton.textContent = "发送";
@@ -4376,7 +4443,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           applyPhaseVisibility();
           scheduleNextWeek();
         } else if (gameState.phase === "safety") {
-          triggerSafetyAlert(false);
+          triggerSafetyAlert(gameState.safetyLevel || 2, false);
         }
         setGameStars();
         applyPhaseVisibility();
@@ -5733,13 +5800,9 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       async function startStory(event) {
         event.preventDefault();
-        const playerName = document.getElementById("childNickname").value.trim();
-        const partnerName = document.getElementById("partnerNameInput").value.trim();
-        if (!playerName || !partnerName) {
-          document.getElementById("setupStatus").textContent = "请给自己和搭子都取一个称呼。";
-          document.getElementById("setupStatus").classList.remove("hidden");
-          return;
-        }
+        // 名字全都可以不填：空着就用默认的，别在这儿把人拦下来。
+        const playerName = document.getElementById("childNickname").value.trim() || "我";
+        const partnerName = document.getElementById("partnerNameInput").value.trim() || "小星";
         const startButton = document.getElementById("startStoryButton");
         startButton.disabled = true;
         gameState.playerName = playerName.slice(0, 24);
@@ -5855,6 +5918,27 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           : "mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800";
         status.textContent = saved ? "故事卡已保存在这台设备的浏览器中。" : "保存失败，请检查浏览器本机存储空间。";
         recordEvent("story_card_saved", { scene: activeStoryCard.scene, theme: activeStoryCard.theme });
+      }
+
+      function friendlyNetworkMessage(error) {
+        const raw = String((error && error.message) || "");
+        if (raw.includes("请先填写 API Key")) return raw;
+        console.warn("[storyspark] 请求失败：", raw);
+        return "这次没接上故事伙伴。不是你写错了，等一下再点一次发送就行。";
+      }
+
+      function wipeLocalRecord() {
+        const ok = window.confirm("会清掉这台电脑上留下的聊天记录、故事卡和阅读进度（接口配置保留）。要继续吗？");
+        if (!ok) return;
+        try {
+          [DATA_STORAGE_KEY, MANUAL_SAVES_KEY, MANUAL_SAVE_KEY].forEach((key) => localStorage.removeItem(key));
+          Object.keys(localStorage)
+            .filter((key) => key.startsWith("storyspark.history") || key.startsWith("storyspark.storyCards"))
+            .forEach((key) => localStorage.removeItem(key));
+        } catch (error) {
+          /* 清不掉也不该把人卡住 */
+        }
+        window.location.reload();
       }
 
       function closeStoryCard() {
@@ -6205,6 +6289,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           openSetup();
         });
         document.getElementById("closeSettings").addEventListener("click", closeSettings);
+        const wipeButton = document.getElementById("wipeLocalRecord");
+        if (wipeButton) wipeButton.addEventListener("click", wipeLocalRecord);
         document.getElementById("setupForm").addEventListener("submit", startStory);
         document.getElementById("dialoguePanel").addEventListener("click", advanceDialogue);
         document.getElementById("messageForm").addEventListener("submit", handleGameMessageSubmit);
