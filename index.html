@@ -408,6 +408,114 @@
         transform: translateY(-1px);
       }
 
+      /* —— 双模式交互（现实聊聊 / 一起编剧情）—— */
+      .mode-row {
+        gap: 6px;
+      }
+
+      .mode-switch-btn,
+      .genre-btn {
+        padding: 4px 10px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #3f3a2f;
+        background: #fffdf8;
+        border: 2px solid #75b7a5;
+        box-shadow: 2px 2px 0 #263b43;
+        cursor: pointer;
+        transition: transform 120ms ease, background-color 120ms ease, color 120ms ease;
+      }
+
+      .mode-switch-btn:hover,
+      .genre-btn:hover {
+        transform: translateY(-1px);
+        background: #f1faf5;
+      }
+
+      .mode-switch-btn.is-active,
+      .genre-btn.is-active {
+        color: #123f38;
+        background: #cdeee0;
+      }
+
+      .mode-label {
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.5;
+        color: #5f5a4e;
+      }
+
+      .genre-btn {
+        font-size: 11px;
+        padding: 3px 9px;
+      }
+
+      /* —— 故事卡双版本切换 —— */
+      .version-tab {
+        padding: 5px 12px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #6b4a1f;
+        background: #fff6e2;
+        border: 2px solid #75b7a5;
+        box-shadow: 2px 2px 0 #263b43;
+        cursor: pointer;
+        transition: transform 120ms ease, background-color 120ms ease;
+      }
+
+      .version-tab:hover {
+        transform: translateY(-1px);
+        background: #ffefcd;
+      }
+
+      .version-tab.is-active {
+        color: #3a2708;
+        background: #ffd98a;
+      }
+
+      /* —— 心情晴雨表 —— */
+      .mood-panel {
+        margin-bottom: 14px;
+        padding: 14px;
+        color: #14443a;
+        background: #eafaf2;
+        border: 3px solid #75b7a5;
+        box-shadow: 4px 4px 0 #263b43;
+      }
+
+      .mood-grid {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+        margin-top: 12px;
+      }
+
+      .mood-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        padding: 8px 4px;
+        font-size: 11px;
+        line-height: 1.3;
+        color: #3e3320;
+        background: #fffaf0;
+        border: 2px solid #75b7a5;
+        box-shadow: 2px 2px 0 #263b43;
+        cursor: pointer;
+        transition: transform 120ms ease, background-color 120ms ease;
+      }
+
+      .mood-btn:hover {
+        transform: translateY(-1px);
+        background: #fff2d8;
+      }
+
+      .mood-btn .mood-score {
+        font-size: 16px;
+        font-weight: 900;
+      }
+
       @keyframes continue-blink {
         0%, 100% { opacity: 0.35; }
         50% { opacity: 1; }
@@ -536,7 +644,10 @@
         #closeStoryCard,
         #storyCardStatus,
         #saveStoryCard,
-        #printStoryCard {
+        #printStoryCard,
+        #storyCardVersionTabs,
+        #moodCheckinPanel,
+        #storyCardPrivacyNote {
           display: none !important;
         }
       }
@@ -660,6 +771,17 @@
           <p id="stageAction" class="mt-2 hidden text-sm italic leading-relaxed text-amber-100/70"></p>
           <div id="dialogueText" class="mt-3 min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap text-base leading-relaxed text-white sm:mt-4 sm:text-xl sm:leading-8" aria-atomic="true"></div>
           <div id="gameControls" class="mt-2 hidden shrink-0" onclick="event.stopPropagation()">
+            <div id="modeSwitcher" class="mode-row mb-2 hidden flex-wrap items-center gap-2" aria-label="聊天模式">
+              <span class="mode-label">想怎么聊</span>
+              <button id="modeRealityButton" type="button" class="mode-switch-btn is-active" data-mode="reality" aria-pressed="true">💬 现实聊聊</button>
+              <button id="modeStoryButton" type="button" class="mode-switch-btn" data-mode="story" aria-pressed="false">🎭 一起编剧情</button>
+            </div>
+            <div id="genrePicker" class="mode-row mb-2 hidden flex-wrap items-center gap-2" aria-label="剧情题材">
+              <span class="mode-label">挑个世界</span>
+              <button type="button" class="genre-btn" data-genre="fantasy">奇幻冒险</button>
+              <button type="button" class="genre-btn" data-genre="wuxia">古风江湖</button>
+              <button type="button" class="genre-btn" data-genre="apocalypse">末日小队</button>
+            </div>
             <p id="inputHint" class="mb-1.5 text-xs leading-relaxed text-amber-100/80 sm:text-sm"></p>
             <div id="quickChips" class="mb-2 hidden flex-wrap gap-1.5" aria-label="快捷灵感词"></div>
             <form id="messageForm" class="flex items-end gap-2">
@@ -717,7 +839,22 @@
           </div>
           <button id="closeStoryCard" type="button" class="rounded-full bg-stone-100 px-3 py-1.5 text-lg text-stone-600 hover:bg-stone-200" aria-label="关闭故事卡">✕</button>
         </div>
-        <article class="rounded-[1.8rem] border border-amber-100 bg-gradient-to-br from-amber-50 via-rose-50 to-violet-50 p-5 sm:p-7">
+        <div id="moodCheckinPanel" class="mood-panel hidden">
+          <p class="text-sm font-bold text-emerald-900">点一下你现在的心情，马上生成今日故事卡</p>
+          <p class="mt-1 text-xs leading-relaxed text-emerald-800">这个只记一个数字，不会记下你写的任何一句话。</p>
+          <div class="mood-grid">
+            <button type="button" class="mood-btn" data-mood-score="1"><span class="mood-score">1</span><span>很闷/难受</span></button>
+            <button type="button" class="mood-btn" data-mood-score="2"><span class="mood-score">2</span><span>有点低落</span></button>
+            <button type="button" class="mood-btn" data-mood-score="3"><span class="mood-score">3</span><span>一般般</span></button>
+            <button type="button" class="mood-btn" data-mood-score="4"><span class="mood-score">4</span><span>还不错</span></button>
+            <button type="button" class="mood-btn" data-mood-score="5"><span class="mood-score">5</span><span>轻松/开心</span></button>
+          </div>
+        </div>
+        <div id="storyCardVersionTabs" class="mb-3 hidden flex-wrap items-center gap-2" role="tablist" aria-label="故事卡版本">
+          <button id="versionTabPrivate" type="button" class="version-tab is-active" data-version="private" role="tab" aria-selected="true">🔒 仅自己私藏版</button>
+          <button id="versionTabFamily" type="button" class="version-tab" data-version="family" role="tab" aria-selected="false">💌 带给家人看的版本</button>
+        </div>
+        <article id="storyCardArticle" class="rounded-[1.8rem] border border-amber-100 bg-gradient-to-br from-amber-50 via-rose-50 to-violet-50 p-5 sm:p-7">
           <p id="storyCardScene" class="mb-3 inline-flex rounded-full bg-white/80 px-3 py-1 text-xs font-bold text-amber-800"></p>
           <p id="storyCardBody" class="whitespace-pre-wrap text-base leading-8 text-stone-700 sm:text-lg"></p>
           <div class="mt-5 border-t border-rose-200/70 pt-4">
@@ -726,11 +863,11 @@
           </div>
           <p id="storyCardEncouragement" class="mt-4 text-sm font-bold leading-6 text-violet-800 sm:text-base"></p>
         </article>
-        <p class="mt-3 border-2 border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs leading-relaxed text-emerald-900">
+        <p id="storyCardPrivacyNote" class="mt-3 border-2 border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs leading-relaxed text-emerald-900">
           这张卡片只存在这台电脑里，别人看不到。要不要给家里人看，你自己决定。
         </p>
         <p id="storyCardStatus" class="mt-3 hidden rounded-xl px-3 py-2 text-sm" role="status"></p>
-        <div class="mt-4 flex flex-wrap justify-end gap-2">
+        <div id="storyCardActions" class="mt-4 flex flex-wrap justify-end gap-2">
           <button id="saveStoryCard" type="button" class="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-amber-600">保存故事卡</button>
           <button id="printStoryCard" type="button" class="rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-sm font-bold text-stone-700 transition hover:bg-stone-50">打印 / 保存为 PDF</button>
         </div>
@@ -1029,6 +1166,22 @@
           currentNode: "",
           metaChatTurns: 0,
           playerInterests: [],
+          // —— 第 4 项：RCT 过程性测评用的结构化状态 ——
+          // 心情晴雨表：{ 1: 3, 2: 4, ... }，只存 1–5 的整数分，不存任何文字。
+          weeklyMoodScores: {},
+          // 本周结尾交互模式：reality（现实聊聊） / story（一起编剧情）
+          interactionMode: "",
+          storyGenre: "",
+          // 每周最终用过的模式与题材（周次 -> { mode, genre }），供过程指标汇总
+          weeklyInteractionModes: {},
+          // 脚手架使用计数（只记次数，不记内容）
+          scaffoldStats: { quickChipClicks: 0, sparkExpansions: 0 },
+          // 各周自由对话总轮次
+          metaChatTurnsByWeek: {},
+          // 第 6 周节点 K 的隐私边界选择（K1 / K2 / K3）
+          week6BoundaryChoice: "",
+          // 故事卡当前选中的版本：private（私藏） / family（家人版）
+          storyCardVersion: "private",
         };
       }
 
@@ -2604,8 +2757,9 @@
               recordLabel: "决定把哪张卡挂上绳子的时候",
               choices: [
                 { id: "K1", summary: "把写着「擅长制作蝴蝶标本」的那张挂上去", text: "把写「擅长制作蝴蝶标本」的那张挂上去。", starlight: 3, feedback: [{ speaker: "user", text: "（就挂这张。）" }], merge: "M4" },
-                { id: "K2", summary: "只挂那张什么都没写的日期卡", text: "只挂那张什么都没写的日期卡。", starlight: 1, feedback: [{ speaker: "user", text: "（先挂一张最轻的。）" }], merge: "M4" },
-                { id: "K3", summary: "全部留在自己手里，一张也不挂", text: "全部留在自己手里，一张也不挂。", starlight: 0, feedback: [{ speaker: "user", text: "（还是先放在自己手里吧。）" }], merge: "M4" }
+                { id: "K2", summary: "只挂那张什么都没写的日期卡", text: "只挂那张什么都没写的日期卡。", starlight: 2, feedback: [{ speaker: "user", text: "（先挂一张最轻的。）" }], merge: "M4" },
+                // 一张都不挂也是完整的选择：愿意留给自己，本身就是一种边界感
+                { id: "K3", summary: "全部留在自己手里，一张也不挂", text: "全部留在自己手里，一张也不挂。", starlight: 3, feedback: [{ speaker: "小星", text: "「不挂也很正常，这些话本来就是写给你自己的。」" }, { speaker: "me_monologue", text: "他把绳子往旁边让了让，没有再劝。" }], merge: "M4" }
               ]
             },
             L: {
@@ -2624,7 +2778,7 @@
               recordLabel: "把手伸进门口纸盒的时候",
               choices: [
                 { id: "M1", summary: "抽一张，当场念出来", text: "抽一张，当场念出来。", starlight: 2, feedback: [{ speaker: "user", text: "（念出来吧。）" }], merge: "M6" },
-                { id: "M2", summary: "抽一张，只看，不念", text: "抽一张，只看，不念。", starlight: 1, feedback: [{ speaker: "me_monologue", text: "卡片上写着：「你那天坐在我旁边，没有说话。谢谢。」" }, { speaker: "me_monologue", text: "我看了很久，把它折回去，放回纸盒。" }], merge: "M6" },
+                { id: "M2", summary: "抽一张，只看，不念", text: "抽一张，只看，不念。", starlight: 2, feedback: [{ speaker: "me_monologue", text: "卡片上写着：「你那天坐在我旁边，没有说话。谢谢。」" }, { speaker: "me_monologue", text: "我看了很久，把它折回去，放回纸盒。" }], merge: "M6" },
                 { id: "M3", summary: "不抽，让纸盒留在门口", text: "不抽，让纸盒留在门口。", starlight: 0, feedback: [{ speaker: "me_monologue", text: "纸盒放在门口。谁走过都能看见。我没有去动它。" }], merge: "M6" }
               ]
             },
@@ -2788,6 +2942,63 @@
       }
       applyPartnerPresence();
 
+      // —— 过程性测评状态的白名单校验：只收数字、只收合法键，任何文字都不进存档 ——
+      const INTERACTION_MODES = new Set(["reality", "story"]);
+      const STORY_GENRE_KEYS = new Set(["fantasy", "wuxia", "apocalypse"]);
+
+      function sanitizeWeeklyMoodScores(value) {
+        const result = {};
+        if (!value || typeof value !== "object" || Array.isArray(value)) return result;
+        Object.entries(value).forEach(([week, score]) => {
+          const weekNumber = Number(week);
+          const scoreNumber = Number(score);
+          if (!Number.isInteger(weekNumber) || weekNumber < 1 || weekNumber > 6) return;
+          if (!Number.isInteger(scoreNumber) || scoreNumber < 1 || scoreNumber > 5) return;
+          result[String(weekNumber)] = scoreNumber;
+        });
+        return result;
+      }
+
+      function sanitizeWeeklyInteractionModes(value) {
+        const result = {};
+        if (!value || typeof value !== "object" || Array.isArray(value)) return result;
+        Object.entries(value).forEach(([week, entry]) => {
+          const weekNumber = Number(week);
+          if (!Number.isInteger(weekNumber) || weekNumber < 1 || weekNumber > 6) return;
+          if (!entry || typeof entry !== "object") return;
+          const mode = INTERACTION_MODES.has(entry.mode) ? entry.mode : "";
+          if (!mode) return;
+          const genre = mode === "story" && STORY_GENRE_KEYS.has(entry.genre) ? entry.genre : "";
+          result[String(weekNumber)] = { mode, genre };
+        });
+        return result;
+      }
+
+      function sanitizeCountMap(value, maxValue = 9999) {
+        const result = {};
+        if (!value || typeof value !== "object" || Array.isArray(value)) return result;
+        Object.entries(value).forEach(([week, count]) => {
+          const weekNumber = Number(week);
+          const countNumber = Math.floor(Number(count));
+          if (!Number.isInteger(weekNumber) || weekNumber < 1 || weekNumber > 6) return;
+          if (!Number.isFinite(countNumber) || countNumber < 0) return;
+          result[String(weekNumber)] = Math.min(countNumber, maxValue);
+        });
+        return result;
+      }
+
+      function sanitizeScaffoldStats(value) {
+        const source = value && typeof value === "object" ? value : {};
+        const readCount = (key) => {
+          const number = Math.floor(Number(source[key]));
+          return Number.isFinite(number) && number > 0 ? Math.min(number, 99999) : 0;
+        };
+        return {
+          quickChipClicks: readCount("quickChipClicks"),
+          sparkExpansions: readCount("sparkExpansions"),
+        };
+      }
+
       function validateGameState(value) {
         if (!value || typeof value !== "object") {
           return null;
@@ -2871,6 +3082,15 @@
           playerInterests: Array.isArray(value.playerInterests)
             ? value.playerInterests.filter((item) => typeof item === "string" && item.trim()).slice(0, 10).map((item) => item.trim().slice(0, 24))
             : [],
+          // —— 过程性测评字段：全部按白名单清洗，读不到就回落到初始值 ——
+          weeklyMoodScores: sanitizeWeeklyMoodScores(value.weeklyMoodScores),
+          interactionMode: INTERACTION_MODES.has(value.interactionMode) ? value.interactionMode : "",
+          storyGenre: STORY_GENRE_KEYS.has(value.storyGenre) ? value.storyGenre : "",
+          weeklyInteractionModes: sanitizeWeeklyInteractionModes(value.weeklyInteractionModes),
+          scaffoldStats: sanitizeScaffoldStats(value.scaffoldStats),
+          metaChatTurnsByWeek: sanitizeCountMap(value.metaChatTurnsByWeek),
+          week6BoundaryChoice: ["K1", "K2", "K3"].includes(value.week6BoundaryChoice) ? value.week6BoundaryChoice : "",
+          storyCardVersion: value.storyCardVersion === "family" ? "family" : "private",
         };
       }
 
@@ -2947,6 +3167,141 @@
       };
       let sparkIdleTimer = 0;
 
+      // —— 修改二：平行时空剧情共创 ——
+      // 三个题材共用同一套「世界设定」，每个题材给每周一句两句话的微情境开头。
+      const STORY_GENRES = {
+        fantasy: { label: "奇幻冒险", emoji: "🐉" },
+        wuxia: { label: "古风江湖", emoji: "⚔️" },
+        apocalypse: { label: "末日小队", emoji: "🛡️" },
+      };
+
+      const STORY_CO_CREATE_STARTERS = {
+        1: {
+          // 发现闪光点：队伍遇到旧机关/暗门，大家都看武力高的人，主角平时爱琢磨冷门小技巧
+          fantasy: "我们在一座塌了半边的古塔里，石门自己落了下来，锁舌卡得死死的。所有人都回头看向队里力气最大的阿岩，我蹲在门边，忽然想起旧书摊上见过的一张机关图。",
+          wuxia: "客栈后院的地窖口从上面被人锁住了，铁锁锈得发黑。同行几个都盯着使刀的那位师兄，我摸着门框上的木楔，觉得以前这地方是个货栈。",
+          apocalypse: "补给站的安全门卡在最后半格，风沙已经从缝里灌进来了。队里最能打的那个人举着撬棍，我盯着门边那排小铆钉，越看越眼熟。",
+        },
+        2: {
+          // 心底小孤单：夜里守夜，想起远方亲人，在随身本子上写一句没寄出的话
+          fantasy: "夜里营地只剩一堆将熄的火，其他人都睡熟了。轮到我守夜，我把随身的小本子摊在膝盖上，想起很远很远的家里那盏灯。",
+          wuxia: "客栈的灯都灭了，我守着窗，听着楼下马厩的响动。摸出怀里那支没水的笔，在账本背面蹭了蹭，忽然很想给家里留一句话。",
+          apocalypse: "安全屋的铁门只拉了一半，外面的风一直在响。守夜的时候我翻开随身的本子，那页干净的纸，好像一直在等一句话。",
+        },
+        3: {
+          // 身边小温暖：赶路又冷又饿，平时话不多的队友悄悄塞了半块干粮/暖手炉
+          fantasy: "雪岭走到第三天，我的干粮早就吃完了，手指冻得扣不上扣子。一直没怎么说话的老周从我旁边走过去，顺手往我包里塞了半块硬饼。",
+          wuxia: "连夜赶路，脚底板磨得发烫。走在我后面那位不爱说话的师姐，忽然把一个还温着的暖手炉塞进我袖子里，什么都没说就往前走了。",
+          apocalypse: "车队在废城外面停了半宿，我冷得牙齿发抖。队里那个平时不吭声的修理工往我手里塞了半块压缩饼干，转身就去检查车胎了。",
+        },
+        4: {
+          // 勇敢开口：发现补给箱/秘境入口但人手不够，队友还在犹豫
+          fantasy: "崖壁后面露出一个被藤蔓遮住的洞口，里面隐约有光。可队里只剩三个人，谁都没动，我们缺一个人手。",
+          wuxia: "塌了一半的楼里压着一只上锁的旧箱子，撬棍还差一个人按住。大家都在门口站着，谁也没先说要不要试试。",
+          apocalypse: "废弃仓库最里面堆着一整箱罐头，只是入口被货架卡住了。人手明显不够，队友互相看了看，还在犹豫。",
+        },
+        5: {
+          // 澄清误会：为了修装备/探路错过集合，队长以为你在偷懒
+          fantasy: "为了修好那张断了的弓，我在树后多待了一刻钟，回去时队伍已经集合完了。队长的脸沉下来，第一句话就是「你去哪儿躲清闲了」。",
+          wuxia: "探路的时候我绕到山脊后面看清了岔道，回来时已经过了约定的时辰。师兄抱着刀站在路口，眼神像在打量一个偷懒的人。",
+          apocalypse: "车队出发前我发现刹车线磨得只剩一丝，钻到车底弄了半天。等我爬出来，所有人都已经上车，队长的对讲机里第一句就是「你又跑哪去了」。",
+        },
+        6: {
+          // 温暖回音：旅程快结束，要把最想留给自己的一句话刻在信物上
+          fantasy: "古塔的最顶层，队伍要各自在石壁上留一句话再走。轮到我的时候，凿子有点凉，我想了很久。",
+          wuxia: "出关前一夜，师兄把一枚旧铜牌递给我，说背面可以刻一行字。火光照着刀面，我捏着那把小刻刀，忽然不知道刻什么好。",
+          apocalypse: "撤离的车已经在楼下等，队长说每人在车门内侧刻一句，留给下一个用这辆车的人。我把刻刀抵在铁皮上，停住了。",
+        },
+      };
+
+      // 剧情模式下输入框下方的接龙短语：一句话就是一个动作，点一下就能继续
+      const STORY_CO_CREATE_CHIPS = {
+        1: ["先看看那扇门", "我来试试看", "我记得见过这个", "谁身上带了工具"],
+        2: ["就写：我还好", "想跟家里说一声", "写了半句就停了", "写完又划掉了"],
+        3: ["我先愣了一下", "把水递回去", "小声说了句谢", "下次我也带点吃的"],
+        4: ["算我一个", "我先去看看", "有个办法，要听吗", "缺人我来补"],
+        5: ["其实我刚才……", "我不是在偷懒", "你听我说完这句", "我怕越说越像借口"],
+        6: ["就刻这一句", "想好了，不改了", "这句留给我自己", "刻完就赶路"],
+      };
+
+      function getStoryOpening(week, genre) {
+        return STORY_CO_CREATE_STARTERS[week]?.[genre] || "";
+      }
+
+      function rememberInteractionChoice() {
+        const week = String(gameState.week || 1);
+        const mode = gameState.interactionMode === "story" ? "story" : "reality";
+        if (!gameState.weeklyInteractionModes || typeof gameState.weeklyInteractionModes !== "object") {
+          gameState.weeklyInteractionModes = {};
+        }
+        gameState.weeklyInteractionModes[week] = {
+          mode,
+          genre: mode === "story" ? gameState.storyGenre || "" : "",
+        };
+      }
+
+      function updateInteractionModeUi() {
+        const storyMode = gameState.interactionMode === "story";
+        const realityButton = document.getElementById("modeRealityButton");
+        const storyButton = document.getElementById("modeStoryButton");
+        if (realityButton) {
+          realityButton.classList.toggle("is-active", !storyMode);
+          realityButton.setAttribute("aria-pressed", String(!storyMode));
+        }
+        if (storyButton) {
+          storyButton.classList.toggle("is-active", storyMode);
+          storyButton.setAttribute("aria-pressed", String(storyMode));
+        }
+        const picker = document.getElementById("genrePicker");
+        if (picker) {
+          const show = storyMode && gameState.phase === "freeInput";
+          picker.classList.toggle("hidden", !show);
+          if (show) picker.classList.add("flex");
+        }
+        if (picker) {
+          picker.querySelectorAll("[data-genre]").forEach((button) => {
+            button.classList.toggle("is-active", button.dataset.genre === gameState.storyGenre);
+          });
+        }
+      }
+
+      function setInteractionMode(mode) {
+        const next = mode === "story" ? "story" : "reality";
+        gameState.interactionMode = next;
+        if (next === "reality") {
+          gameState.storyGenre = "";
+        }
+        rememberInteractionChoice();
+        recordEvent("interaction_mode_switched", { week: gameState.week, mode: next });
+        updateInteractionModeUi();
+        renderQuickChips(gameState.week);
+        interactionStatus.textContent = next === "story"
+          ? "先挑一个世界，小星会给你一个开头，你用主角的口吻往下接就行。"
+          : "";
+        persistGameState();
+      }
+
+      function chooseStoryGenre(genre) {
+        if (!STORY_GENRES[genre]) return;
+        gameState.interactionMode = "story";
+        gameState.storyGenre = genre;
+        rememberInteractionChoice();
+        const opening = getStoryOpening(gameState.week, genre);
+        const partnerName = gameState.partnerName || "小星";
+        recordEvent("story_cocreate_genre_selected", { week: gameState.week, genre });
+        if (opening) {
+          appendDialogueHistory(partnerName, resolveLineText(opening), `w:${gameState.week}:cocreate:${genre}`);
+          // 把开头放进聊天上下文，小星下一轮才知道要顺着哪个世界往下接
+          chatHistory.push({ role: "assistant", content: opening });
+          renderGameLine({ speaker: "小星", text: opening, showPartner: true });
+        }
+        interactionStatus.textContent = "用主角的口吻接一两句就好，不用写长。";
+        updateInteractionModeUi();
+        renderQuickChips(gameState.week);
+        document.getElementById("childInput")?.focus();
+        persistGameState();
+      }
+
       function clearSparkIdleHint() {
         window.clearTimeout(sparkIdleTimer);
         sparkIdleTimer = 0;
@@ -2970,7 +3325,11 @@
       function renderQuickChips(weekNumber) {
         const container = document.getElementById("quickChips");
         if (!container) return;
-        const chips = WEEKLY_QUICK_CHIPS[weekNumber] || [];
+        const storyMode = gameState.interactionMode === "story" && gameState.phase === "freeInput";
+        // 剧情模式还没选题材时先不给胶囊，免得给的是上一套现实提问
+        const chips = storyMode
+          ? (gameState.storyGenre ? (STORY_CO_CREATE_CHIPS[weekNumber] || []) : [])
+          : (WEEKLY_QUICK_CHIPS[weekNumber] || []);
         container.replaceChildren();
         if (chips.length === 0) {
           container.classList.add("hidden");
@@ -2986,6 +3345,16 @@
             const input = document.getElementById("childInput");
             if (!input || input.disabled) return;
             clearSparkIdleHint();
+            // 埋点只记“点了几次胶囊”，不记点了哪一句
+            if (!gameState.scaffoldStats || typeof gameState.scaffoldStats !== "object") {
+              gameState.scaffoldStats = { quickChipClicks: 0, sparkExpansions: 0 };
+            }
+            gameState.scaffoldStats.quickChipClicks = Math.max(0, Number(gameState.scaffoldStats.quickChipClicks) || 0) + 1;
+            recordEvent("quick_chip_clicked", {
+              week: gameState.week,
+              mode: gameState.interactionMode === "story" ? "story" : "reality",
+              chipIndex: chips.indexOf(word),
+            });
             // 点一下就等于说完这句话并发送，不再要求孩子去按“发送”
             input.value = word;
             const form = document.getElementById("messageForm");
@@ -3016,11 +3385,21 @@
         const canFinishMeta = freeInput && Boolean(gameState.week1InputMode) && gameState.validMetaInput && (gameState.metaChatTurns || 0) >= 1;
         document.getElementById("finishMetaChatButton").classList.toggle("hidden", !canFinishMeta);
         if (freeInput) {
-          const promptText = canFinishMeta
-            ? "还可以再多聊一两句，或者点下面按钮继续看结局"
-            : (week.week1InputPrompts?.[gameState.week1InputMode] || week.inputPlaceholder || "写下你想说的话……");
+          const storyMode = gameState.interactionMode === "story";
+          let promptText;
+          if (storyMode) {
+            promptText = gameState.storyGenre
+              ? "用主角的口吻往下接一两句就行，不用写长。"
+              : "先挑一个世界，小星会给你一个开头。";
+          } else if (canFinishMeta) {
+            promptText = "还可以再多聊一两句，或者点下面按钮继续看结局";
+          } else {
+            promptText = week.week1InputPrompts?.[gameState.week1InputMode] || week.inputPlaceholder || "写下你想说的话……";
+          }
           document.getElementById("inputHint").textContent = promptText;
-          document.getElementById("childInput").placeholder = promptText;
+          document.getElementById("childInput").placeholder = storyMode
+            ? "用主角的口吻接着写……"
+            : promptText;
           renderQuickChips(gameState.week);
           scheduleSparkIdleHint();
         } else {
@@ -3030,13 +3409,21 @@
           document.getElementById("quickChips").classList.add("hidden");
           clearSparkIdleHint();
         }
+        // 双模式切换只在自由输入、且这一周有话题要回应时出现
+        const showModeSwitcher = freeInput && Boolean(gameState.week1InputMode);
+        const modeSwitcher = document.getElementById("modeSwitcher");
+        if (modeSwitcher) {
+          modeSwitcher.classList.toggle("hidden", !showModeSwitcher);
+          if (showModeSwitcher) modeSwitcher.classList.add("flex");
+        }
+        updateInteractionModeUi();
         document.getElementById("nextWeekButton").classList.toggle(
           "hidden",
           gameState.phase !== "ending" || gameState.week >= 6,
         );
         document.getElementById("generateCardButton").classList.toggle(
           "hidden",
-          gameState.phase !== "ending" || gameState.branch !== "A",
+          gameState.phase !== "ending",
         );
       }
 
@@ -3430,6 +3817,9 @@
         if (/^INPUT_\d$/.test(target)) {
           gameState.week1InputMode = target;
           gameState.phase = "freeInput";
+          // 默认就是「现实聊聊」，先把本周的模式记下来，后面切成剧情共创会覆盖
+          if (!gameState.interactionMode) gameState.interactionMode = "reality";
+          rememberInteractionChoice();
           applyPhaseVisibility();
           document.getElementById("childInput")?.focus();
           persistGameState();
@@ -3470,6 +3860,8 @@
         const week = WEEKLY_SCRIPTS[gameState.week];
         const summary = getWeek1ChoiceSummary();
         const inputPrompt = week.week1InputPrompts?.[gameState.week1InputMode] || week.inputPlaceholder || "关于你的事情";
+        const storyMode = gameState.interactionMode === "story" && Boolean(gameState.storyGenre);
+        const genreLabel = storyMode ? (STORY_GENRES[gameState.storyGenre]?.label || "") : "";
         return [
           buildStoryPersonaRules(),
           "",
@@ -3477,6 +3869,12 @@
           `孩子刚刚回答的问题是：「${inputPrompt}」。`,
           summary ? `他这一周做过的选择：${summary}。能自然接上就用半句带过，接不上就当不知道，不要为了引用而引用。` : "",
           week.metaGuidance ? `这一段落想去的方向：${week.metaGuidance}` : "",
+          storyMode
+            ? `【现在是「一起编剧情」模式】题材是「${genreLabel}」，孩子正用主角的口吻往下编故事。你要顺着他已经给出的设定接龙 1 到 2 句，只把画面或动作往前推一点点，不抢剧情、不替他做决定、不跳出故事解释这是在练习。他说的是故事里的人和事，不要把它当成他真实的经历来安慰。`
+            : "【现在是「现实聊聊」模式】他讲的是自己身边的事，按平时那样接话就好。",
+          storyMode
+            ? "剧情模式下同样遵守：不打比方、不复读他刚说的句子、不出现 emoji，总共不超过 80 字。"
+            : "",
           "长度：1 到 3 句，总共 80 字以内。开头不要复述他的话，不要总结，不要评价“你的感受很真实”，结尾不要硬塞一个问题。",
         ].filter(Boolean).join("\n");
       }
@@ -3511,7 +3909,7 @@
       function chooseWeek1Option(nodeKey, choice) {
         const week = WEEKLY_SCRIPTS[gameState.week];
         appendDialogueHistory("选择", resolveLineText(choice.text), `w:${gameState.week}:${nodeKey}:${choice.id || choice.text}`);
-        recordEvent("weekly_branch_selected", { week: gameState.week, node: nodeKey, choice: choice.id || choice.text });
+        recordEvent("weekly_branch_selected", { week: gameState.week, node: nodeKey, choice: choice.id || "custom" });
         document.getElementById("choicePanel").replaceChildren();
         document.getElementById("choicePanel").classList.add("hidden");
         const gained = Math.max(0, Number(choice.starlight) || 0);
@@ -3520,6 +3918,11 @@
         const node = week.week1Nodes?.[nodeKey];
         if (node?.record && choice.id) {
           gameState.week1Choices[node.record] = choice.id;
+        }
+        // 第 6 周节点 K（决定把哪张卡挂上绳子）单独记一份，供过程指标汇总
+        if (nodeKey === "K" && gameState.week === 6 && choice.id) {
+          gameState.week6BoundaryChoice = choice.id;
+          recordEvent("week6_boundary_choice", { choice: choice.id });
         }
         gameState.currentNode = "";
         if (nodeKey === "INPUT" && choice.id === "IN3") {
@@ -3625,7 +4028,8 @@
         showEndingCG();
         const controls = document.getElementById("gameControls");
         controls.classList.remove("hidden");
-        document.getElementById("generateCardButton").classList.toggle("hidden", branch !== "A");
+        // 结局一到就全员解锁故事卡：走哪条分支都能拿到今日的那张卡
+        document.getElementById("generateCardButton").classList.remove("hidden");
         document.getElementById("nextWeekButton").classList.remove("hidden");
         document.getElementById("scriptContinue").classList.add("hidden");
         setGameStars();
@@ -3699,7 +4103,8 @@
         showEndingCG();
         const controls = document.getElementById("gameControls");
         controls.classList.remove("hidden");
-        document.getElementById("generateCardButton").classList.toggle("hidden", branch !== "A");
+        // 结局一到就全员解锁故事卡：走哪条分支都能拿到今日的那张卡
+        document.getElementById("generateCardButton").classList.remove("hidden");
         document.getElementById("nextWeekButton").classList.remove("hidden");
         document.getElementById("scriptContinue").classList.add("hidden");
         setGameStars();
@@ -3966,6 +4371,9 @@
         gameState.eventCgCharacter = "";
         gameState.currentNode = "";
         gameState.metaChatTurns = 0;
+        // 每周默认回到「现实聊聊」，上周用过的模式与题材已记进 weeklyInteractionModes
+        gameState.interactionMode = "";
+        gameState.storyGenre = "";
         chatHistory = [];
         roundCount = 0;
         sessionState = {
@@ -4281,6 +4689,13 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             gameState.validMetaInput = true;
             gameState.invalidInputRetries = 0;
             gameState.metaChatTurns = (gameState.metaChatTurns || 0) + 1;
+            // 各周自由对话总轮次：只累加次数，不记内容
+            if (!gameState.metaChatTurnsByWeek || typeof gameState.metaChatTurnsByWeek !== "object") {
+              gameState.metaChatTurnsByWeek = {};
+            }
+            gameState.metaChatTurnsByWeek[String(gameState.week)] =
+              Math.max(0, Number(gameState.metaChatTurnsByWeek[String(gameState.week)]) || 0) + 1;
+            if (gameState.interactionMode) rememberInteractionChoice();
             const replyLine = { speaker: "小星", text: reply, showPartner: false };
             appendDialogueHistory(gameState.partnerName, resolveLineText(reply), `w1in:ai:${gameState.metaChatTurns}:${Date.now()}`);
             chatHistory.push(
@@ -4647,7 +5062,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           chatHistory: validateChatHistory(savedData.chatHistory || []),
           roundCount: Math.max(0, Math.floor(Number(savedData.roundCount) || 0)),
           sessionState: validateSessionState(savedData.sessionState),
-          gameState,
+          // 老存档没有第 4 项新增字段，用初始状态兜一层，保证读取后字段齐全
+          gameState: gameState ? { ...createInitialGameState(), ...gameState } : null,
           events: validateEventLog(savedData.events || []),
           storyCards: validateStoryCards(savedData.storyCards || []),
           dialogueHistory,
@@ -4928,7 +5344,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             timestamp: event.timestamp,
             type: event.type.slice(0, 80),
             sessionId: event.sessionId.slice(0, 100),
-            details: event.details,
+            // 读档时再洗一遍，老存档里混进来的文字字段也不会被带出去
+            details: sanitizeEventDetails(event.details) || {},
           };
         });
       }
@@ -4956,8 +5373,51 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             createdAt: card.createdAt,
             scene: typeof card.scene === "string" ? card.scene.slice(0, 80) : "",
             theme: typeof card.theme === "string" ? card.theme.slice(0, 80) : "",
+            // 双版本故事卡：version 是这张卡当前保存的那一版，versions 留两份原文
+            version: card.version === "family" ? "family" : "private",
+            versions: card.versions && typeof card.versions === "object"
+              ? {
+                  private: normalizeStoryCardVersion(card.versions.private),
+                  family: normalizeStoryCardVersion(card.versions.family),
+                }
+              : null,
           };
         });
+      }
+
+      // 埋点的隐私红线：只留时间、类型、数字和短的选项编号。
+      // 自由文本、聊天原文、昵称一律在第一道口子上就被挡掉，宁可少记一条。
+      const EVENT_DETAIL_BLOCKED_KEYS = new Set([
+        "content", "text", "message", "messages", "chat", "chathistory", "chatlog",
+        "input", "userinput", "usertext", "transcript", "reply", "answer", "freeform",
+        "nickname", "playername", "partnername", "username", "name", "question",
+        "noticed", "rabbit_reply", "story", "reflection", "encouragement",
+      ]);
+
+      function sanitizeEventDetails(value, depth = 0) {
+        if (value === null || value === undefined || depth > 3) return undefined;
+        if (typeof value === "number") return Number.isFinite(value) ? value : undefined;
+        if (typeof value === "boolean") return value;
+        if (typeof value === "string") {
+          const trimmed = value.trim();
+          return trimmed ? trimmed.slice(0, 40) : undefined;
+        }
+        if (Array.isArray(value)) {
+          return value
+            .slice(0, 12)
+            .map((item) => sanitizeEventDetails(item, depth + 1))
+            .filter((item) => item !== undefined);
+        }
+        if (typeof value === "object") {
+          const result = {};
+          Object.entries(value).slice(0, 20).forEach(([key, item]) => {
+            if (EVENT_DETAIL_BLOCKED_KEYS.has(String(key).toLowerCase())) return;
+            const clean = sanitizeEventDetails(item, depth + 1);
+            if (clean !== undefined) result[key] = clean;
+          });
+          return result;
+        }
+        return undefined;
       }
 
       function recordEvent(type, details = {}) {
@@ -4968,7 +5428,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           timestamp: new Date().toISOString(),
           type,
           sessionId: eventSessionId,
-          details,
+          details: sanitizeEventDetails(details) || {},
         });
         if (appData.events.length > 20000) {
           appData.events.splice(0, appData.events.length - 20000);
@@ -5583,6 +6043,19 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         return { options };
       }
 
+      function normalizeStoryCardVersion(source) {
+        if (!source || typeof source !== "object") return null;
+        const title = typeof source.title === "string" ? source.title.trim() : "";
+        const story = typeof source.story === "string" ? source.story.trim() : "";
+        if (!title || !story) return null;
+        return {
+          title: title.slice(0, 120),
+          story: story.slice(0, 10000),
+          reflection: typeof source.reflection === "string" ? source.reflection.trim().slice(0, 2000) : "",
+          encouragement: typeof source.encouragement === "string" ? source.encouragement.trim().slice(0, 1000) : "",
+        };
+      }
+
       function parseStoryCard(content) {
         let data;
         try {
@@ -5593,23 +6066,14 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           }
           throw error;
         }
-        if (
-          !data ||
-          typeof data.title !== "string" ||
-          !data.title.trim() ||
-          typeof data.story !== "string" ||
-          !data.story.trim() ||
-          typeof data.reflection !== "string" ||
-          typeof data.encouragement !== "string"
-        ) {
+        // 主格式是 { privateVersion, familyVersion }；模型偶尔只回一份，就按私藏版兜住。
+        const privateVersion = normalizeStoryCardVersion(data?.privateVersion)
+          || normalizeStoryCardVersion(data);
+        if (!privateVersion) {
           throw new Error("故事卡内容格式不完整，请重试。");
         }
-        return {
-          title: data.title.trim().slice(0, 120),
-          story: data.story.trim().slice(0, 10000),
-          reflection: data.reflection.trim().slice(0, 2000),
-          encouragement: data.encouragement.trim().slice(0, 1000),
-        };
+        const familyVersion = normalizeStoryCardVersion(data?.familyVersion) || privateVersion;
+        return { privateVersion, familyVersion };
       }
 
       function showApiStatus(message, kind) {
@@ -5724,6 +6188,18 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "孩子：算了，不说这个了。 / 复读：“嗯，那就先不说了。” / 像人：“行。”",
           "孩子：我奶奶病了。 / 复读：“奶奶病得重吗。” / 像人：“住院了没。”",
           "",
+          "【家里怎么说都不对的时候】这一条很重要，遇到就要照做。",
+          "1. 孩子说“在家里怎么做都不对”——比如帮家里买东西买多了被长辈骂浪费，买少了又被骂自私；或者夜里想给在外打工的爸妈打电话，又怕耽误他们休息不敢打。这种时候绝不劝他体谅大人，不讲“大人不容易”“等你长大就懂了”“要懂事”“要孝顺”。",
+          "2. 替他把两件事分开：一边是大人的习惯和累（省惯了、干了一天活、脾气急），一边是他自己的那份心（他确实在惦记家里人）。分开之后，他才不会把大人的脾气算成自己没做好。",
+          "3. 用同龄人的平实白话，可以直接这样说（只学语气，不要照抄）：“老人家省习惯了，嘴上只顾着心疼钱，没看见你其实是在惦记家里人，这不是你没做好。”“他们那个点可能真睡着了，不是不想接你电话。”",
+          "4. 不评价他的家里人是对是错，不替他决定以后买多买少、这个电话打不打。他说完了，就把话还给他自己。",
+          "",
+          "【他不想说的时候，就陪他待着】",
+          "1. 孩子只回“没事”“不用”“我自己扛”“不想说”，或者明显在防着，这一轮不要再问、不煽情、不劝他“说出来会好一点”，不连发安慰，也不要说“我随时都在”这类套话。",
+          "2. 把选择权还给他，用同龄搭子的口气，一两句就够：“行，不想聊这个咱就先放着，我陪你在这儿待两分钟，想聊别的或者编两句故事随时喊我。”",
+          "3. 说完就停。不要立刻追问，也不要在下一轮又绕回这个话题；他愿意开口的时候会自己开口。",
+          "4. 这种情况下 mode 用 listen，question_for_child 留空。",
+          "",
           "【每一轮只做一件事，写进 mode】",
           "listen：只回应，不提问、不建议。孩子在倾诉，或者事情比较重时优先用它。",
           "ask：回应之后只问一个小问题，小到孩子一句话就能答，比如“后来笔拿回来了吗”。不要问“你是不是很慌”这种把感受塞给孩子的问题。孩子可能说不出感受时，可以给两三个选项让他挑，并补一句“都不是也行”。",
@@ -5832,60 +6308,170 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         startButton.disabled = false;
       }
 
+      // ————————————————————————————————————————————————
+      // 故事卡：先做心情晴雨表 → 再生成「私藏版 / 家人版」双版本
+      // ————————————————————————————————————————————————
+      let activeStoryCardVersion = "private";
+
+      function setMoodCheckinVisible(visible) {
+        const panel = document.getElementById("moodCheckinPanel");
+        if (panel) panel.classList.toggle("hidden", !visible);
+        const article = document.getElementById("storyCardArticle");
+        if (article) article.classList.toggle("hidden", visible);
+        // 心情没点之前，保存 / 打印先不出现，避免生成半张空卡
+        const actions = document.getElementById("storyCardActions");
+        if (actions) actions.classList.toggle("hidden", visible);
+        const note = document.getElementById("storyCardPrivacyNote");
+        if (note) note.classList.toggle("hidden", visible);
+      }
+
+      function setStoryCardVersionTabsVisible(visible) {
+        const tabs = document.getElementById("storyCardVersionTabs");
+        if (!tabs) return;
+        tabs.classList.toggle("hidden", !visible);
+        if (visible) tabs.classList.add("flex");
+      }
+
+      function resetStoryCardModal() {
+        document.getElementById("storyCardHeading").textContent = "正在点亮故事卡…";
+        document.getElementById("storyCardScene").textContent = "";
+        document.getElementById("storyCardBody").textContent = "";
+        document.getElementById("storyCardReflection").textContent = "";
+        document.getElementById("storyCardEncouragement").textContent = "";
+        const status = document.getElementById("storyCardStatus");
+        status.className = "mt-3 hidden rounded-xl px-3 py-2 text-sm";
+        status.textContent = "";
+        setStoryCardVersionTabsVisible(false);
+      }
+
+      function renderStoryCardVersion(version) {
+        if (!activeStoryCard) return;
+        activeStoryCardVersion = version === "family" ? "family" : "private";
+        const target = activeStoryCard.versions?.[activeStoryCardVersion] || activeStoryCard;
+        // 顶层字段始终跟着“当前选中的版本”，保存和打印直接用它
+        activeStoryCard.title = target.title;
+        activeStoryCard.story = target.story;
+        activeStoryCard.reflection = target.reflection;
+        activeStoryCard.encouragement = target.encouragement;
+        activeStoryCard.activeVersion = activeStoryCardVersion;
+        gameState.storyCardVersion = activeStoryCardVersion;
+        document.getElementById("storyCardHeading").textContent = target.title;
+        document.getElementById("storyCardBody").textContent = target.story;
+        document.getElementById("storyCardReflection").textContent = target.reflection;
+        document.getElementById("storyCardEncouragement").textContent = target.encouragement;
+        const privateTab = document.getElementById("versionTabPrivate");
+        const familyTab = document.getElementById("versionTabFamily");
+        privateTab.classList.toggle("is-active", activeStoryCardVersion === "private");
+        familyTab.classList.toggle("is-active", activeStoryCardVersion === "family");
+        privateTab.setAttribute("aria-selected", String(activeStoryCardVersion === "private"));
+        familyTab.setAttribute("aria-selected", String(activeStoryCardVersion === "family"));
+        const note = document.getElementById("storyCardPrivacyNote");
+        if (note) {
+          note.textContent = activeStoryCardVersion === "family"
+            ? "这是带给家里人看的版本：可以念出来，也可以只把那句短句发出去。发不发，还是你自己决定。"
+            : "这张卡片只存在这台电脑里，别人看不到。要不要给家里人看，你自己决定。";
+        }
+      }
+
+      // 点「解锁今日星轨手账卡」不再直接生成，先亮出 5 级心情晴雨表
+      function startStoryCardFlow() {
+        if (!sessionState || gameState.phase !== "ending") {
+          return;
+        }
+        const modal = document.getElementById("storyCardModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+        activeStoryCard = null;
+        activeStoryCardVersion = "private";
+        resetStoryCardModal();
+        document.getElementById("storyCardHeading").textContent = "先看一眼现在的心情";
+        setMoodCheckinVisible(true);
+        recordEvent("mood_checkin_shown", { week: gameState.week });
+      }
+
+      async function submitMoodCheckin(score) {
+        const value = Math.floor(Number(score));
+        if (!Number.isInteger(value) || value < 1 || value > 5) return;
+        if (!gameState.weeklyMoodScores || typeof gameState.weeklyMoodScores !== "object") {
+          gameState.weeklyMoodScores = {};
+        }
+        // 只存一个 1–5 的分数，不存任何文字
+        gameState.weeklyMoodScores[String(gameState.week)] = value;
+        recordEvent("mood_checkin_submitted", { week: gameState.week, score: value });
+        persistGameState();
+        setMoodCheckinVisible(false);
+        await generateStoryCard();
+      }
+
       async function generateStoryCard() {
-        if (!sessionState || chatHistory.length === 0) {
+        if (!sessionState) {
           interactionStatus.textContent = "先和故事伙伴聊一聊，再来制作故事卡吧。";
           return;
         }
 
-        const modal = document.getElementById("storyCardModal");
+        setMoodCheckinVisible(false);
         const status = document.getElementById("storyCardStatus");
         const button = document.getElementById("generateCardButton");
-        modal.classList.remove("hidden");
-        modal.classList.add("flex");
+        const sceneLabel = scenes[sessionState.scene]?.label || "";
+        const weekTheme = sessionState.weekTheme || WEEKLY_SCRIPTS[gameState.week].title;
         document.getElementById("storyCardHeading").textContent = "正在点亮故事卡…";
-        document.getElementById("storyCardScene").textContent = `${scenes[sessionState.scene].label} · ${sessionState.weekTheme}`;
+        document.getElementById("storyCardScene").textContent = `${sceneLabel} · ${weekTheme}`;
         document.getElementById("storyCardBody").textContent = "";
         document.getElementById("storyCardReflection").textContent = "";
         document.getElementById("storyCardEncouragement").textContent = "";
+        setStoryCardVersionTabsVisible(false);
         status.className = "mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-800";
-        status.textContent = "正在把你们的聊天编成一张故事卡…";
+        status.textContent = "正在把这一周编成一张故事卡…";
         button.disabled = true;
         const startedAt = performance.now();
         try {
+          const choiceSummary = getWeek1ChoiceSummary();
           const systemPrompt = [
-            "你是 StorySpark 的青少年数字故事创作伙伴。请根据完整对话，生成一张温暖、真诚、尊重初中生表达的今日微故事卡。",
-            "保留孩子提供的真实细节，不编造重要事实；可以做温柔的文学润色。不得给诊断、治疗建议或责备孩子；不出现真实姓名以外的身份信息，不补充隐私。",
-            "故事卡所有字段都不要使用表情符号或 emoji。",
+            "你是 StorySpark 的青少年数字故事创作伙伴。请根据这一周的内容，把同一段经历写成两张小卡：一张给孩子自己，一张给家里人看。",
+            "保留孩子提供的真实细节，不编造重要事实；可以做温柔的文学润色。不得给诊断、治疗建议或责备孩子；不补充隐私。",
+            "两个版本都不要使用表情符号或 emoji，不要写“你真棒”“你已经很棒了”这类套话，也不要讲道理、不要升华。",
+            "privateVersion（私藏版）：纯个人视角的记录，只写孩子自己做过、想过的事；不出现任何同学、老师的名字，也不写别人对他说过什么；像写给自己的日记，落点在“我这样也可以”。",
+            "familyVersion（家人版）：同一段经历的温和版本，可以提到妈妈、奶奶、家里人这样的身份，但不编造他们的台词；把这一周的闪光点轻轻提炼出来，并在 encouragement 里单独写一句 20 到 40 个汉字、可以原样发微信或者带回家说给爸妈、爷爷奶奶听的暖心短句。",
             "只返回严格 JSON，不要 Markdown 或代码围栏。格式：",
-            '{"title":"简短自然、有故事感的标题","story":"第一人称或第三人称的完整微故事，约120-220个汉字","reflection":"一句话点出对方展现的力量或感受","encouragement":"一句真诚、不说教、不夸大疗效的鼓励"}',
-            `今天的主题是“${sessionState.weekTheme}”，场景是“${scenes[sessionState.scene].label}”。${scenes[sessionState.scene].guidance}`,
-            `孩子希望被称呼为“${sessionState.nickname}”。`,
+            '{"privateVersion":{"title":"简短自然、有故事感的标题","story":"约120-220个汉字","reflection":"一句话点出他展现的力量或感受","encouragement":"一句真诚、不说教、不夸大疗效的话"},"familyVersion":{"title":"...","story":"...","reflection":"...","encouragement":"那句可以念给家里人听的暖心短句"}}',
+            `今天的主题是“${weekTheme}”，场景是“${sceneLabel}”。${scenes[sessionState.scene]?.guidance || ""}`,
+            `孩子希望被称呼为“${sessionState.nickname}”。这个称呼只用在私藏版里，家人版里用“我”就好。`,
           ].join("\n");
-          const response = await callLLM(systemPrompt, [
-            ...chatHistory,
-            {
-              role: "user",
-              content: "请根据上方从故事开始以来的完整聊天上下文，生成今日微故事卡。",
-            },
-          ], parseStoryCard);
+          // 兜底：这一轮孩子跳过了自由输入，也要能出卡 —— 用主题 + 剧情选择摘要当上下文
+          const contextMessages = chatHistory.length > 0
+            ? [
+                ...chatHistory,
+                { role: "user", content: "请根据上方从故事开始以来的完整聊天上下文，生成今日的双版本故事卡。" },
+              ]
+            : [{
+                role: "user",
+                content: `孩子这一周没有写自由输入。本周主题是“${weekTheme}”，场景是“${sceneLabel}”。他在剧情里做出的选择是：${choiceSummary || "没有记录"}。请只依据这些选择来写这两张卡，不要编造他没有做过的具体情节，也不要把选择里的原话大段抄进去。`,
+              }];
+          const response = await callLLM(systemPrompt, contextMessages, parseStoryCard);
 
           activeStoryCard = {
-            ...response,
+            title: "",
+            story: "",
+            reflection: "",
+            encouragement: "",
             createdAt: new Date().toISOString(),
-            scene: scenes[sessionState.scene].label,
-            theme: sessionState.weekTheme,
+            scene: sceneLabel,
+            theme: weekTheme,
+            source: chatHistory.length > 0 ? "chat" : "choices",
+            versions: {
+              private: { ...response.privateVersion },
+              family: { ...response.familyVersion },
+            },
           };
-          document.getElementById("storyCardHeading").textContent = response.title;
-          document.getElementById("storyCardBody").textContent = response.story;
-          document.getElementById("storyCardReflection").textContent = response.reflection;
-          document.getElementById("storyCardEncouragement").textContent = response.encouragement;
+          setStoryCardVersionTabsVisible(true);
+          renderStoryCardVersion(gameState.storyCardVersion === "family" ? "family" : "private");
           status.className = "mt-3 hidden rounded-xl px-3 py-2 text-sm";
           status.textContent = "";
           recordEvent("story_card_generated", {
             round: roundCount,
             elapsedMs: Math.round(performance.now() - startedAt),
             contextMessages: chatHistory.length,
+            contextSource: activeStoryCard.source,
           });
         } catch (error) {
           status.className = "mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800";
@@ -5903,21 +6489,37 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (!activeStoryCard) {
           return;
         }
-        const alreadySaved = appData.storyCards.some((card) => card.createdAt === activeStoryCard.createdAt);
+        const version = activeStoryCard.activeVersion === "family" ? "family" : "private";
+        const alreadySaved = appData.storyCards.some(
+          (card) => card.createdAt === activeStoryCard.createdAt && (card.version || "private") === version,
+        );
+        const status = document.getElementById("storyCardStatus");
         if (alreadySaved) {
-          const status = document.getElementById("storyCardStatus");
           status.className = "mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800";
-          status.textContent = "这张故事卡已经保存在本机啦。";
+          status.textContent = version === "family"
+            ? "这个家人版已经保存在本机啦。"
+            : "这个私藏版已经保存在本机啦。";
           return;
         }
-        appData.storyCards.push(activeStoryCard);
+        appData.storyCards.push({
+          title: activeStoryCard.title,
+          story: activeStoryCard.story,
+          reflection: activeStoryCard.reflection,
+          encouragement: activeStoryCard.encouragement,
+          createdAt: activeStoryCard.createdAt,
+          scene: activeStoryCard.scene,
+          theme: activeStoryCard.theme,
+          version,
+          versions: activeStoryCard.versions,
+        });
         const saved = persistAppData();
-        const status = document.getElementById("storyCardStatus");
         status.className = saved
           ? "mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
           : "mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800";
-        status.textContent = saved ? "故事卡已保存在这台设备的浏览器中。" : "保存失败，请检查浏览器本机存储空间。";
-        recordEvent("story_card_saved", { scene: activeStoryCard.scene, theme: activeStoryCard.theme });
+        status.textContent = saved
+          ? `已保存当前版本（${version === "family" ? "家人版" : "私藏版"}）到这台设备的浏览器中。`
+          : "保存失败，请检查浏览器本机存储空间。";
+        recordEvent("story_card_saved", { scene: activeStoryCard.scene, theme: activeStoryCard.theme, version });
       }
 
       function friendlyNetworkMessage(error) {
@@ -5951,7 +6553,12 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (!activeStoryCard) {
           return;
         }
-        recordEvent("story_card_print_requested", { scene: activeStoryCard.scene, theme: activeStoryCard.theme });
+        // 打印 / 保存为 PDF 走的是当前选中的那一版
+        recordEvent("story_card_print_requested", {
+          scene: activeStoryCard.scene,
+          theme: activeStoryCard.theme,
+          version: activeStoryCard.activeVersion === "family" ? "family" : "private",
+        });
         window.print();
       }
 
@@ -6170,6 +6777,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             parseSparkOptions,
           );
           showSparkOptions(response.options);
+          if (!gameState.scaffoldStats || typeof gameState.scaffoldStats !== "object") {
+            gameState.scaffoldStats = { quickChipClicks: 0, sparkExpansions: 0 };
+          }
+          gameState.scaffoldStats.sparkExpansions =
+            Math.max(0, Number(gameState.scaffoldStats.sparkExpansions) || 0) + 1;
           recordEvent("spark_expansion_generated", {
             round: roundCount,
             inputCharacterCount: shortInput.length,
@@ -6189,11 +6801,49 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }
       }
 
+      // 过程指标汇总：只由已清洗过的结构化字段拼出来，不含任何文本
+      function buildProcessMetrics() {
+        const weeklyMoodScores = sanitizeWeeklyMoodScores(gameState.weeklyMoodScores);
+        const weeklyInteractionModes = sanitizeWeeklyInteractionModes(gameState.weeklyInteractionModes);
+        const currentWeekKey = String(gameState.week || 1);
+        if (gameState.interactionMode && !weeklyInteractionModes[currentWeekKey]) {
+          weeklyInteractionModes[currentWeekKey] = {
+            mode: gameState.interactionMode === "story" ? "story" : "reality",
+            genre: gameState.interactionMode === "story" ? gameState.storyGenre || "" : "",
+          };
+        }
+        const interactionMode = {};
+        const storyGenre = {};
+        Object.keys(weeklyInteractionModes)
+          .sort((a, b) => Number(a) - Number(b))
+          .forEach((weekKey) => {
+            const entry = weeklyInteractionModes[weekKey];
+            interactionMode[weekKey] = entry.mode;
+            if (entry.mode === "story") {
+              storyGenre[weekKey] = entry.genre ? (STORY_GENRES[entry.genre]?.label || entry.genre) : "未选题材";
+            }
+          });
+        const stats = sanitizeScaffoldStats(gameState.scaffoldStats);
+        return {
+          weeklyMoodScores,
+          interactionMode,
+          storyGenre,
+          scaffoldUsage: {
+            quickChipClicks: stats.quickChipClicks,
+            sparkExpansions: stats.sparkExpansions,
+            metaChatTurnsByWeek: sanitizeCountMap(gameState.metaChatTurnsByWeek),
+          },
+          week6BoundaryChoice: ["K1", "K2", "K3"].includes(gameState.week6BoundaryChoice)
+            ? gameState.week6BoundaryChoice
+            : "",
+        };
+      }
+
       function exportExperimentLog() {
         try {
           const log = {
             format: "storyspark-experiment-log",
-            version: 1,
+            version: 2,
             exportedAt: new Date().toISOString(),
             participantCode: eventSessionId,
             session: sessionState
@@ -6204,6 +6854,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
                   starCount: appData.stars,
                 }
               : null,
+            // 纵向过程性测评：晴雨表分数、每周末尾的模式与题材、脚手架使用量、第 6 周边界选择
+            processMetrics: buildProcessMetrics(),
             privacy: "日志仅含事件时间、类型和必要的非文本指标；不包含昵称、自由文本输入或完整聊天记录。",
             events: appData.events || [],
           };
@@ -6316,7 +6968,25 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             openSetup();
           }
         });
-        document.getElementById("generateCardButton").addEventListener("click", generateStoryCard);
+        // 先心情打卡，再生成故事卡
+        document.getElementById("generateCardButton").addEventListener("click", startStoryCardFlow);
+        document.getElementById("moodCheckinPanel").addEventListener("click", (event) => {
+          const moodButton = event.target instanceof Element ? event.target.closest("[data-mood-score]") : null;
+          if (!moodButton) return;
+          submitMoodCheckin(moodButton.dataset.moodScore);
+        });
+        document.getElementById("modeRealityButton").addEventListener("click", () => setInteractionMode("reality"));
+        document.getElementById("modeStoryButton").addEventListener("click", () => setInteractionMode("story"));
+        document.getElementById("genrePicker").addEventListener("click", (event) => {
+          const genreButton = event.target instanceof Element ? event.target.closest("[data-genre]") : null;
+          if (!genreButton) return;
+          chooseStoryGenre(genreButton.dataset.genre);
+        });
+        document.getElementById("storyCardVersionTabs").addEventListener("click", (event) => {
+          const tab = event.target instanceof Element ? event.target.closest("[data-version]") : null;
+          if (!tab || !activeStoryCard) return;
+          renderStoryCardVersion(tab.dataset.version);
+        });
         document.getElementById("saveStoryCard").addEventListener("click", saveStoryCard);
         document.getElementById("printStoryCard").addEventListener("click", printStoryCard);
         document.getElementById("closeStoryCard").addEventListener("click", closeStoryCard);
