@@ -118,6 +118,10 @@
         background-color: #0b1220;
       }
 
+      #eventCg.is-visible {
+        opacity: 1;
+      }
+
       #eventCgBack {
         position: absolute;
         left: -8%;
@@ -127,10 +131,6 @@
         object-fit: cover;
         filter: blur(26px) brightness(0.55) saturate(0.95);
         transform: translateZ(0);
-      }
-
-      #eventCg.is-visible {
-        opacity: 1;
       }
 
       #eventCgImage {
@@ -168,10 +168,19 @@
       }
 
       .vn-dialogue.vn-dialogue-expanded {
-        height: clamp(200px, 34vh, 340px);
-        height: clamp(200px, 34dvh, 340px);
-        min-height: 200px;
-        max-height: 340px;
+        height: auto;
+        min-height: 230px;
+        max-height: 55dvh;
+      }
+
+      .vn-dialogue.vn-dialogue-expanded #dialogueText {
+        white-space: pre-wrap;
+        overflow-y: auto;
+        min-height: 54px;
+        max-height: 140px;
+        padding-block: 4px;
+        font-size: 18px;
+        line-height: 1.65;
       }
 
       /* 横屏 / 矮屏幕：对话框收薄一点，让画面占到更多高度 */
@@ -368,6 +377,37 @@
         animation: continue-blink 1.15s ease-in-out infinite;
       }
 
+      @keyframes spark-idle-glow {
+        0%, 100% {
+          box-shadow: 2px 2px 0 #263b43, 0 0 0 0 rgb(167 139 250 / 55%);
+        }
+        50% {
+          box-shadow: 2px 2px 0 #263b43, 0 0 0 6px rgb(167 139 250 / 0%);
+          background-color: rgb(167 139 250 / 45%);
+        }
+      }
+
+      .spark-idle-pulse {
+        animation: spark-idle-glow 1.8s ease-in-out infinite;
+      }
+
+      .quick-chip {
+        padding: 3px 9px;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #244b46;
+        background: #eaf7f1;
+        border: 2px solid #75b7a5;
+        box-shadow: 2px 2px 0 #263b43;
+        cursor: pointer;
+        transition: transform 120ms ease, background-color 120ms ease;
+      }
+
+      .quick-chip:hover {
+        background: #d7eee3;
+        transform: translateY(-1px);
+      }
+
       @keyframes continue-blink {
         0%, 100% { opacity: 0.35; }
         50% { opacity: 1; }
@@ -442,9 +482,9 @@
         }
 
         .vn-dialogue.vn-dialogue-expanded {
-          height: 32vh;
-          min-height: 220px;
-          max-height: 290px;
+          height: auto;
+          min-height: 240px;
+          max-height: 60dvh;
         }
 
         #choicePanel {
@@ -620,7 +660,8 @@
           <p id="stageAction" class="mt-2 hidden text-sm italic leading-relaxed text-amber-100/70"></p>
           <div id="dialogueText" class="mt-3 min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap text-base leading-relaxed text-white sm:mt-4 sm:text-xl sm:leading-8" aria-atomic="true"></div>
           <div id="gameControls" class="mt-2 hidden shrink-0" onclick="event.stopPropagation()">
-            <p id="inputHint" class="mb-2 text-xs leading-relaxed text-amber-100/80 sm:text-sm"></p>
+            <p id="inputHint" class="mb-1.5 text-xs leading-relaxed text-amber-100/80 sm:text-sm"></p>
+            <div id="quickChips" class="mb-2 hidden flex-wrap gap-1.5" aria-label="快捷灵感词"></div>
             <form id="messageForm" class="flex items-end gap-2">
               <button id="sparkButton" type="button" class="h-10 shrink-0 border border-violet-200/30 bg-violet-400/20 px-2 text-sm text-violet-100 transition hover:bg-violet-400/35 disabled:cursor-wait disabled:opacity-50" aria-label="灵感嘴替" title="灵感嘴替">扩写</button>
               <label for="childInput" class="sr-only">写下回应</label>
@@ -628,6 +669,7 @@
               <button id="sendButton" type="submit" class="h-10 shrink-0 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 px-4 text-sm font-extrabold text-slate-950 shadow-md transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60">发送</button>
             </form>
             <div class="mt-2 flex items-center justify-between gap-2">
+              <button id="finishMetaChatButton" type="button" class="hidden border-2 border-emerald-700 bg-emerald-100 px-3 py-1.5 text-xs font-extrabold text-emerald-950 shadow-[2px_2px_0_#263b43] transition hover:bg-emerald-200 sm:text-sm">聊得差不多了，继续看结局 →</button>
               <button id="generateCardButton" type="button" class="hidden rounded-xl bg-gradient-to-r from-fuchsia-400 to-amber-300 px-3 py-2 text-xs font-extrabold text-slate-950 shadow-lg sm:text-sm">解锁今日星轨手账卡</button>
               <button id="nextWeekButton" type="button" class="hidden rounded-xl border border-white/25 bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20 sm:text-sm">进入下一周 →</button>
               <span id="interactionStatus" class="ml-auto min-h-4 text-right text-[10px] text-white/70 sm:text-xs" role="status"></span>
@@ -684,6 +726,9 @@
           </div>
           <p id="storyCardEncouragement" class="mt-4 text-sm font-bold leading-6 text-violet-800 sm:text-base"></p>
         </article>
+        <p class="mt-3 border-2 border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs leading-relaxed text-emerald-900">
+          隐私提示：这张卡片只保存在你自己的设备里，老师和同学都看不到，想不想分享给朋友或家人，完全由你决定。
+        </p>
         <p id="storyCardStatus" class="mt-3 hidden rounded-xl px-3 py-2 text-sm" role="status"></p>
         <div class="mt-4 flex flex-wrap justify-end gap-2">
           <button id="saveStoryCard" type="button" class="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-amber-600">保存故事卡</button>
@@ -726,6 +771,35 @@
             <label for="childNickname" class="mb-1.5 block text-sm font-bold text-stone-700">请告诉我们你想被叫什么</label>
             <input id="childNickname" type="text" maxlength="24" required placeholder="小明" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
           </div>
+          <fieldset>
+            <legend class="mb-1.5 block text-sm font-bold text-stone-700">平时喜欢的事（可选，方便搭子懂你的梗）</legend>
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              <label class="flex cursor-pointer items-center gap-2 border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-50">
+                <input type="checkbox" name="playerInterest" value="画画" class="accent-amber-500" />
+                <span>画画/美术</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2 border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-50">
+                <input type="checkbox" name="playerInterest" value="打球运动" class="accent-amber-500" />
+                <span>打球/运动</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2 border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-50">
+                <input type="checkbox" name="playerInterest" value="看漫画漫剧" class="accent-amber-500" />
+                <span>漫画/漫剧</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2 border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-50">
+                <input type="checkbox" name="playerInterest" value="幻想冒险故事" class="accent-amber-500" />
+                <span>幻想/冒险</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2 border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-50">
+                <input type="checkbox" name="playerInterest" value="打游戏" class="accent-amber-500" />
+                <span>打游戏</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2 border border-stone-200 bg-white px-3 py-2 text-xs font-bold text-stone-700 has-[:checked]:border-amber-400 has-[:checked]:bg-amber-50">
+                <input type="checkbox" name="playerInterest" value="听歌刷视频" class="accent-amber-500" />
+                <span>听歌/刷视频</span>
+              </label>
+            </div>
+          </fieldset>
           <div>
             <label for="prologueWeekPicker" class="mb-1.5 block text-sm font-bold text-stone-700">选择要进入的周次</label>
             <select id="prologueWeekPicker" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-sm outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100"></select>
@@ -947,6 +1021,8 @@
           eventCg: "",
           eventCgCharacter: "",
           currentNode: "",
+          metaChatTurns: 0,
+          playerInterests: [],
         };
       }
 
@@ -1109,8 +1185,8 @@
             { speaker: "me_monologue", week1Label: "M1", scene: "desk", text: "记忆突然滑回初一的那个夏天。", showPartner: false },
             { speaker: "me_monologue", text: "那时候我特别迷恋收集蝴蝶标本。家里不可能给我买带玻璃盖的昂贵木箱，我就把买鞋剩下的纸板箱留下来，找来废弃的泡沫板垫在箱底，用来插针。", showPartner: false },
             { speaker: "me_monologue", text: "在炎热的午后，或者黄昏风吹过草丛的时候，只要看见一只蝴蝶停在阳光下的花朵上，彩色的翅膀像呼吸一样一张一合，我的心就会跳得厉害。", showPartner: false },
-            { speaker: "me_monologue", text: "直到有一次月考，我的数学掉了十名。那天晚上，妈妈推开房门，正好看见我坐在书桌前，用镊子小心翼翼地制作标本。", showPartner: false },
-            { speaker: "妈妈", text: "「……你关着门，就是在弄这些？」", showPartner: false },
+            { speaker: "me_monologue", text: "直到有一次月考，我的数学掉了十名。那天晚上和外地打工的妈妈打视频电话，我忘了调镜头，她正好看见我坐在书桌前，用镊子小心翼翼地制作标本。", showPartner: false },
+            { speaker: "妈妈", text: "「……你整天把自己关屋里，就是在弄这些？」", showPartner: false },
             { speaker: "me", text: "「嗯，妈你看，这只蝴蝶的颜色特别——」", showPartner: false },
             { speaker: "妈妈", text: "「这有什么用？」", showPartner: false },
             { speaker: "me_monologue", text: "妈妈的声音很平静，没有发火，甚至还带着一点疲惫的叹气。", showPartner: false },
@@ -2474,7 +2550,7 @@
             { speaker: "me_monologue", scene: "w6hall", text: "家门口的楼道坏了第一盏灯，剩下那盏亮得发黄。我开门的时候，闻到厨房里的姜味。" },
             { speaker: "me_monologue", scene: "w6woodbox", text: "饭桌上放着一个东西，用报纸包着，包得不严，露出一点木头的颜色。" },
             { speaker: "me_monologue", text: "我把报纸拆开。是一个带玻璃盖的小木盒。盖子底下垫着一层泡沫板，板上已经插好了几根针，一行一行，间距很匀。" },
-            { speaker: "me_monologue", scene: "w6mom", text: "妈妈在厨房里背对着我。锅铲碰着锅底，当当两声。" },
+            { speaker: "me_monologue", scene: "w6mom", text: "赶在放假前，难得从外地回来一趟的妈妈在厨房里背对着我。锅铲碰着锅底，当当两声。" },
             { speaker: "妈妈", text: "「那个……放你的东西。」" },
             { speaker: "妈妈", text: "「别弄太多。招虫子。」" },
             { speaker: "me_monologue", text: "她说完，把火关小了一点。" },
@@ -2785,6 +2861,10 @@
           eventCg: typeof value.eventCg === "string" ? value.eventCg.slice(0, 40) : "",
           eventCgCharacter: typeof value.eventCgCharacter === "string" ? value.eventCgCharacter.slice(0, 10) : "",
           currentNode: typeof value.currentNode === "string" ? value.currentNode : "",
+          metaChatTurns: Math.max(0, Math.floor(Number(value.metaChatTurns) || 0)),
+          playerInterests: Array.isArray(value.playerInterests)
+            ? value.playerInterests.filter((item) => typeof item === "string" && item.trim()).slice(0, 10).map((item) => item.trim().slice(0, 24))
+            : [],
         };
       }
 
@@ -2813,6 +2893,66 @@
         });
       }
 
+      const WEEKLY_QUICK_CHIPS = {
+        1: ["画画", "打球", "看漫画", "听歌", "幻想冒险", "照顾人", "发呆"],
+        2: ["有点想家", "睡不着", "怕打扰爸妈", "不知道怎么开口", "只想听听歌"],
+        3: ["有人帮了我", "递东西给我", "一句关心的话", "其实这周很普通"],
+        4: ["我也想试试", "怕被拒绝", "怕添麻烦", "不好意思开口"],
+        5: ["被误会很委屈", "当时咽回去了", "怕像找借口", "想解释但不敢"],
+        6: ["你做得不错", "不用那么懂事", "我在听", "辛苦了"],
+      };
+      let sparkIdleTimer = 0;
+
+      function clearSparkIdleHint() {
+        window.clearTimeout(sparkIdleTimer);
+        sparkIdleTimer = 0;
+        const btn = document.getElementById("sparkButton");
+        if (btn) btn.classList.remove("spark-idle-pulse");
+      }
+
+      function scheduleSparkIdleHint() {
+        clearSparkIdleHint();
+        const input = document.getElementById("childInput");
+        if (!input || input.value.trim()) return;
+        sparkIdleTimer = window.setTimeout(() => {
+          const btn = document.getElementById("sparkButton");
+          if (btn && gameState.phase === "freeInput" && !input.value.trim()) {
+            btn.classList.add("spark-idle-pulse");
+            interactionStatus.textContent = "不知道怎么打字的话，可以点上面的小词或「扩写」按钮哦。";
+          }
+        }, 12000);
+      }
+
+      function renderQuickChips(weekNumber) {
+        const container = document.getElementById("quickChips");
+        if (!container) return;
+        const chips = WEEKLY_QUICK_CHIPS[weekNumber] || [];
+        container.replaceChildren();
+        if (chips.length === 0) {
+          container.classList.add("hidden");
+          container.classList.remove("flex");
+          return;
+        }
+        chips.forEach((word) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "quick-chip";
+          chip.textContent = word;
+          chip.addEventListener("click", () => {
+            const input = document.getElementById("childInput");
+            if (!input) return;
+            const current = input.value.trim();
+            input.value = current ? `${current}，${word}` : word;
+            clearSparkIdleHint();
+            input.focus();
+            interactionStatus.textContent = "可以直接发送，或者点「扩写」帮你想成完整句子。";
+          });
+          container.append(chip);
+        });
+        container.classList.remove("hidden");
+        container.classList.add("flex");
+      }
+
       function applyPhaseVisibility() {
         const freeInput = gameState.phase === "freeInput";
         const isScript = gameState.phase === "script";
@@ -2829,14 +2969,22 @@
         document.getElementById("dialoguePanel").classList.toggle("vn-dialogue-expanded", freeInput);
         document.getElementById("safetyPanel").classList.toggle("hidden", gameState.phase !== "safety");
         const week = WEEKLY_SCRIPTS[gameState.week];
+        const canFinishMeta = freeInput && Boolean(gameState.week1InputMode) && gameState.validMetaInput && (gameState.metaChatTurns || 0) >= 1;
+        document.getElementById("finishMetaChatButton").classList.toggle("hidden", !canFinishMeta);
         if (freeInput) {
-          const promptText = week.week1InputPrompts?.[gameState.week1InputMode] || week.inputPlaceholder || "写下你想说的话……";
+          const promptText = canFinishMeta
+            ? "还可以再多聊一两句，或者点下面按钮继续看结局"
+            : (week.week1InputPrompts?.[gameState.week1InputMode] || week.inputPlaceholder || "写下你想说的话……");
           document.getElementById("inputHint").textContent = promptText;
           document.getElementById("childInput").placeholder = promptText;
+          renderQuickChips(gameState.week);
+          scheduleSparkIdleHint();
         } else {
           const placeholder = week.inputPlaceholder || "写下你想说的话……";
           document.getElementById("inputHint").textContent = placeholder;
           document.getElementById("childInput").placeholder = placeholder;
+          document.getElementById("quickChips").classList.add("hidden");
+          clearSparkIdleHint();
         }
         document.getElementById("nextWeekButton").classList.toggle(
           "hidden",
@@ -3289,16 +3437,32 @@
         ].filter(Boolean).join("\n");
       }
 
-      async function requestWeek1MetaReply(userText) {
+      async function requestWeek1MetaReply(userText, history = []) {
         const config = getSavedConfig();
         if (!config.apiKey) {
           throw new Error("故事伙伴现在还没连上，等一下再看看。");
         }
-        if (!config.model) {
-          throw new Error("故事伙伴现在还没连上，等一下再看看。");
-        }
-        const content = await requestChatCompletion(config, buildWeek1Prompt(), [{ role: "user", content: userText }]);
+        const messages = [
+          ...(Array.isArray(history) ? history.slice(-6) : []),
+          { role: "user", content: userText },
+        ];
+        const content = await requestChatCompletion(config, buildWeek1Prompt(), messages);
         return String(content || "").trim().slice(0, 300);
+      }
+
+      function finishMetaChatToEnding() {
+        if (!gameState.week1InputMode) return;
+        const week = WEEKLY_SCRIPTS[gameState.week];
+        gameState.week1InputMode = "";
+        const m9Texts = (Array.isArray(week.m9Lines) && week.m9Lines.length > 0)
+          ? week.m9Lines
+          : [week.m9Line || "「谢谢你告诉我这一些。」"];
+        const m9Lines = m9Texts.map((text) => ({ speaker: "小星", text, showPartner: false }));
+        m9Lines.forEach((line, index) => appendDialogueHistory(gameState.partnerName, resolveLineText(line.text), `w1in:m9:${index}`));
+        interactionStatus.textContent = "";
+        gameState.phase = "script";
+        queueWeek1Feedback(m9Lines, "M10");
+        persistGameState();
       }
       function chooseWeek1Option(nodeKey, choice) {
         const week = WEEKLY_SCRIPTS[gameState.week];
@@ -3757,6 +3921,7 @@
         gameState.eventCg = "";
         gameState.eventCgCharacter = "";
         gameState.currentNode = "";
+        gameState.metaChatTurns = 0;
         chatHistory = [];
         roundCount = 0;
         sessionState = {
@@ -3934,7 +4099,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       }
 
       function detectSafetySignal(text) {
-        return /(自杀|自残|不想活|想死|死了算了|跳楼|割腕|伤害自己|想消失|被.{0,4}(打|推|踢|伤害|威胁)|打我|霸凌|欺负|威胁|受伤|害怕回家|不敢回家|有人.{0,8}(危险|强迫|逼))/i.test(text);
+        return /(自杀|自残|不想活|想死|死了算了|跳楼|割腕|喝药|吞药|吃药过量|服药自杀|伤害自己|想消失|被.{0,4}(打|推|踢|伤害|威胁)|打我|霸凌|欺负|威胁|受伤|害怕回家|不敢回家|有人.{0,8}(危险|强迫|逼))/i.test(text);
       }
 
       function triggerSafetyAlert(logEvent = true) {
@@ -4045,29 +4210,36 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           sparkButton.disabled = true;
           interactionStatus.textContent = "正在整理你的回应…";
           try {
-            const reply = await requestWeek1MetaReply(userText);
+            const reply = await requestWeek1MetaReply(userText, chatHistory);
             gameState.validMetaInput = true;
-            gameState.week1InputMode = "";
             gameState.invalidInputRetries = 0;
+            gameState.metaChatTurns = (gameState.metaChatTurns || 0) + 1;
             const replyLine = { speaker: "小星", text: reply, showPartner: false };
-            const m9Texts = (Array.isArray(week.m9Lines) && week.m9Lines.length > 0)
-              ? week.m9Lines
-              : [week.m9Line || "「谢谢你告诉我这一些。」"];
-            const m9Lines = m9Texts.map((text) => ({ speaker: "小星", text, showPartner: false }));
-            appendDialogueHistory(gameState.partnerName, resolveLineText(reply), `w1in:ai:${Date.now()}`);
-            m9Lines.forEach((line, index) => appendDialogueHistory(gameState.partnerName, resolveLineText(line.text), `w1in:m9:${index}`));
+            appendDialogueHistory(gameState.partnerName, resolveLineText(reply), `w1in:ai:${gameState.metaChatTurns}:${Date.now()}`);
             chatHistory.push(
-              { role: "user", content: `（本周主题：${week.title}）玩家写下：${userText}` },
+              { role: "user", content: gameState.metaChatTurns === 1 ? `（本周主题：${week.title}）玩家写下：${userText}` : userText },
               { role: "assistant", content: reply },
             );
-            // show reply now, then queue M9 -> M10
-            renderGameLine(replyLine);
-            gameState.phase = "script";
-            gameState.week1FeedbackQueue = m9Lines;
-            gameState.week1MergeTarget = "M10";
+            if (gameState.metaChatTurns >= 3) {
+              gameState.week1InputMode = "";
+              const m9Texts = (Array.isArray(week.m9Lines) && week.m9Lines.length > 0)
+                ? week.m9Lines
+                : [week.m9Line || "「谢谢你告诉我这一些。」"];
+              const m9Lines = m9Texts.map((text) => ({ speaker: "小星", text, showPartner: false }));
+              m9Lines.forEach((line, index) => appendDialogueHistory(gameState.partnerName, resolveLineText(line.text), `w1in:m9:${index}`));
+              renderGameLine(replyLine);
+              gameState.phase = "script";
+              gameState.week1FeedbackQueue = m9Lines;
+              gameState.week1MergeTarget = "M10";
+              interactionStatus.textContent = "";
+            } else {
+              renderGameLine(replyLine);
+              gameState.phase = "freeInput";
+              interactionStatus.textContent = `已聊 ${gameState.metaChatTurns}/3 轮，还可以继续说，或点下方按钮看结局。`;
+              document.getElementById("childInput")?.focus();
+            }
             applyPhaseVisibility();
             persistGameState();
-            interactionStatus.textContent = "";
           } catch (error) {
             input.value = userText;
             input.focus();
@@ -4933,7 +5105,12 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       function getSavedConfig() {
         const rawConfig = localStorage.getItem(STORAGE_KEY);
         if (!rawConfig) {
-          return { ...BUILTIN_API_CONFIG };
+          return {
+            ...BUILTIN_API_CONFIG,
+            model: PROXY_BASE_URL
+              ? (PROXY_MODEL || readCachedProxyModel() || BUILTIN_API_CONFIG.model)
+              : BUILTIN_API_CONFIG.model,
+          };
         }
 
         try {
@@ -5491,7 +5668,10 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "",
           "【称呼】大多数回复不用在开头叫孩子的昵称。只在开场、孩子明显低落需要被叫一下、或隔了好几轮重新回到孩子身上时才叫。",
           "",
-          "【语言】像 9 到 12 岁孩子身边那个会说话的大一点的朋友：短句、口语，偶尔有“嗯”“哎”“啊，这样啊”，但不要每句都有。少用“无助、不安全、勉强、情绪、边界”这类成人词，多用“心里堵得慌、没人帮你、怕被骂、不想说”这类孩子自己会说的话。不使用表情符号或 emoji。",
+          "【语言】像 12 到 15 岁初中生身边那个合得来的同龄搭子：短句、自然口语，活人感强，不装嫩也不说教，偶尔有“嗯”“哎”“啊，这样啊”，但不要每句都有。少用“无助、不安全、勉强、情绪、边界”这类心理咨询术语，多用初中生日常会说的话。不使用表情符号或 emoji。",
+          gameState.playerInterests && gameState.playerInterests.length > 0
+            ? `【了解到的兴趣】对方平时喜欢：${gameState.playerInterests.join("、")}。只有对方聊到相关内容时才自然接梗，没聊到绝对不要硬提。`
+            : "",
           "",
           "【故事伙伴不演戏】聊天阶段不要叙述自己的动作和周围的场景，比如“我原本正坐在座位上”“我立刻把手里的东西放下了”，这只允许出现在开场故事里。想表达自己的状态，就用一句现在时的话，比如“听你这么说，我有点担心”。也不要用“听到你说‘……’”“你刚才说‘……’”开头复述，直接接话。",
           "",
@@ -5534,6 +5714,10 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         document.getElementById("prologueWeekPicker").value = String(gameState.week || 1);
         const character = Object.hasOwn(characterSprites, gameState.character) ? gameState.character : "boy";
         document.querySelector(`input[name="character"][value="${character}"]`).checked = true;
+        const savedInterests = new Set(Array.isArray(gameState.playerInterests) ? gameState.playerInterests : []);
+        document.querySelectorAll('input[name="playerInterest"]').forEach((box) => {
+          box.checked = savedInterests.has(box.value);
+        });
         setCharacter(character);
         document.getElementById("setupStatus").classList.add("hidden");
         document.getElementById("setupModal").classList.remove("hidden");
@@ -5561,6 +5745,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         gameState.playerName = playerName.slice(0, 24);
         gameState.partnerName = partnerName.slice(0, 24);
         gameState.character = document.querySelector('input[name="character"]:checked')?.value || "boy";
+        gameState.playerInterests = Array.from(document.querySelectorAll('input[name="playerInterest"]:checked')).map((box) => box.value);
         gameState.completedWeeks = Array.isArray(gameState.completedWeeks) ? gameState.completedWeeks : [];
         if (resetProgressOnStart) {
           gameState.completedWeeks = [];
@@ -5606,11 +5791,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         const startedAt = performance.now();
         try {
           const systemPrompt = [
-            "你是 StorySpark 的儿童数字故事创作伙伴。请根据完整对话，生成一张温暖、积极、尊重孩子表达的今日微故事卡。",
+            "你是 StorySpark 的青少年数字故事创作伙伴。请根据完整对话，生成一张温暖、真诚、尊重初中生表达的今日微故事卡。",
             "保留孩子提供的真实细节，不编造重要事实；可以做温柔的文学润色。不得给诊断、治疗建议或责备孩子；不出现真实姓名以外的身份信息，不补充隐私。",
             "故事卡所有字段都不要使用表情符号或 emoji。",
             "只返回严格 JSON，不要 Markdown 或代码围栏。格式：",
-            '{"title":"简短童趣标题","story":"第一人称或第三人称的完整微故事，约120-220个汉字","reflection":"一句话点出孩子展现的力量或感受","encouragement":"一句温柔、不夸大疗效的鼓励"}',
+            '{"title":"简短自然、有故事感的标题","story":"第一人称或第三人称的完整微故事，约120-220个汉字","reflection":"一句话点出对方展现的力量或感受","encouragement":"一句真诚、不说教、不夸大疗效的鼓励"}',
             `今天的主题是“${sessionState.weekTheme}”，场景是“${scenes[sessionState.scene].label}”。${scenes[sessionState.scene].guidance}`,
             `孩子希望被称呼为“${sessionState.nickname}”。`,
           ].join("\n");
@@ -5879,7 +6064,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         try {
           const systemPrompt = [
             "你是 StorySpark 的儿童社交表达脚手架。把孩子输入的短语扩写成三句不同风格、自然温暖的第一人称表达，必须保留原本意思，不要擅自添加经历或事实。不要在 JSON 字段中使用表情符号或 emoji。",
-            "每句中文20到35个汉字，适合儿童、童真而不幼稚。三种风格依次为温暖共情、分享经历、友善提问或鼓励。",
+            "每句中文20到35个汉字，适合12到15岁初中生，自然真诚不幼稚。三种风格依次为温暖共情、分享经历、友善提问或鼓励。",
             "只返回严格 JSON，不要 Markdown 或代码围栏。格式：",
             '{"options":[{"tag":"温暖回应","text":"扩写句子1"},{"tag":"分享经历","text":"扩写句子2"},{"tag":"友善提问/鼓励","text":"扩写句子3"}]}',
             `今日主题：${sessionState.weekTheme}。当前场景：${scenes[sessionState.scene].label}。${scenes[sessionState.scene].guidance}`,
@@ -6071,7 +6256,12 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             document.getElementById("modelName").value = event.target.value;
           }
         });
-        document.getElementById("sparkButton").addEventListener("click", expandChildInput);
+        document.getElementById("sparkButton").addEventListener("click", () => {
+          clearSparkIdleHint();
+          expandChildInput();
+        });
+        document.getElementById("finishMetaChatButton").addEventListener("click", finishMetaChatToEnding);
+        document.getElementById("childInput").addEventListener("input", clearSparkIdleHint);
         document.getElementById("toggleApiKey").addEventListener("click", (event) => {
           const keyInput = document.getElementById("apiKey");
           const isVisible = keyInput.type === "text";
