@@ -6291,6 +6291,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         document.getElementById("closeSettings").addEventListener("click", closeSettings);
         const wipeButton = document.getElementById("wipeLocalRecord");
         if (wipeButton) wipeButton.addEventListener("click", wipeLocalRecord);
+        const setupApiButton = document.getElementById("setupApiSettings");
+        if (setupApiButton && typeof PROXY_BASE_URL === "string" && PROXY_BASE_URL.trim()) {
+          // 已经内置了中转地址，就不该让人以为“还得自己配 key”
+          setupApiButton.classList.add("hidden");
+        }
         document.getElementById("setupForm").addEventListener("submit", startStory);
         document.getElementById("dialoguePanel").addEventListener("click", advanceDialogue);
         document.getElementById("messageForm").addEventListener("submit", handleGameMessageSubmit);
