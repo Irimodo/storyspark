@@ -5819,6 +5819,22 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         return chosen;
       }
 
+      // 一个班里几十台机器同时点“发送”，中转那边会被瞬间顶到 429。
+      // 这里做两件事：同一台机器同一时刻只发一条；被限流就退避重试，孩子看不到报错。
+      let requestChain = Promise.resolve();
+      function runExclusive(task) {
+        const run = requestChain.then(task, task);
+        requestChain = run.catch(() => {});
+        return run;
+      }
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+      // 退避时间加随机抖动，避免全班机器在同一毫秒撞上去
+      function jitter(ms) {
+        return ms + Math.floor(Math.random() * Math.max(400, ms * 0.6));
+      }
+
       async function requestChatCompletion(config, systemPrompt, userPrompt, options = {}) {
         if (!config.apiKey) {
           throw new Error("故事伙伴现在还没连上，等一下再看看。");
@@ -5837,36 +5853,53 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         });
         const endpoint = getCompletionUrl(config.baseUrl);
 
-        // 手机热点、校园网这类链路经常突然抖一下，网络层失败先原地重试一次，
+        // 手机热点、校园网这类链路经常突然抖一下，网络层失败要原地重试，
         // 孩子感觉不到，比直接弹“请求失败”好得多。
+        // 全班同时点发送时，第一批会撞出 429。这里排队 + 退避，最多重试 4 次
+        // （累计等 3~30 秒），扛不住再报错，孩子看到的是“人有点多”，不是红字。
+        const backoff = [0, 1600, 3800, 7500, 12000];
         let response;
-        let lastError;
-        for (let attempt = 0; attempt < 2; attempt += 1) {
+        let lastError = null;
+        for (let attempt = 0; attempt < backoff.length; attempt += 1) {
+          if (attempt === 0) {
+            // 第一次发送也错开一点点，别让整个机房的请求同一毫秒打出去
+            const spread = Math.floor(Math.random() * 1200);
+            if (spread > 0) await sleep(spread);
+          } else {
+            await sleep(jitter(backoff[attempt]));
+          }
           try {
-            response = await fetch(endpoint, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${config.apiKey}`,
-              },
-              body: payload,
+            // 单个请求最多等 45 秒，超时就中断，免得一条卡住的请求把后面的都堵死
+            response = await runExclusive(() => {
+              const controller = new AbortController();
+              const timer = setTimeout(() => controller.abort(), 45000);
+              return fetch(endpoint, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${config.apiKey}`,
+                },
+                body: payload,
+                signal: controller.signal,
+              }).finally(() => clearTimeout(timer));
             });
             lastError = null;
-            // 中转服务挂了会返回 502/504，限流是 429，这些也值得重试一次
-            if (!response.ok && (response.status >= 500 || response.status === 429) && attempt === 0) {
-              await new Promise((resolve) => setTimeout(resolve, 900));
-              continue;
-            }
-            break;
+            if (response.ok) break;
+            // 429 是被同班同学挤住了，5xx 是中转顶不住，都值得再等；
+            // 401/403/404 重试没用，交给上层处理。
+            if (response.status !== 429 && response.status < 500) break;
+            lastError = new Error(`HTTP ${response.status}`);
           } catch (error) {
             lastError = error;
-            if (attempt === 0) {
-              await new Promise((resolve) => setTimeout(resolve, 700));
-            }
           }
         }
         if (!response) {
           throw new Error(`小星那边好像没信号（${lastError?.message || "网络断开"}），再点一次发送试试。`);
+        }
+        if (!response.ok && (response.status === 429 || response.status >= 500)) {
+          const busy = new Error("现在一起说话的人有点多，我这边排着队，等一下再点一次发送就好。");
+          busy.busy = true;
+          throw busy;
         }
         // 中转站把模型下架了会回 404，清掉缓存，孩子再点一次就会重新挑一个能用的。
         if (response.status === 404) {
@@ -6525,7 +6558,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       function friendlyNetworkMessage(error) {
         const raw = String((error && error.message) || "");
         if (raw.includes("请先填写 API Key")) return raw;
+        if (error && error.busy) return raw;
         console.warn("[storyspark] 请求失败：", raw);
+        if (/429|rate limit|too many/i.test(raw)) {
+          return "现在一起说话的人有点多，我这边排着队，等一下再点一次发送就好。";
+        }
         return "这次没接上故事伙伴。不是你写错了，等一下再点一次发送就行。";
       }
 
