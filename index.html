@@ -6095,13 +6095,21 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         ) {
           throw new Error("模型回复缺少必需的 JSON 字段，未能开始这一轮。请重试。");
         }
+        const reply = data.rabbit_reply.trim();
+        let followUp = data.question_for_child.trim();
+        // 模型有个老毛病：回复里问一句，追问字段再问一遍。这里兜一道，
+        // 保证一轮只出现一个问题——回复里已经问了，追问就清空。
+        const replyAsks = /[？?]/.test(reply) || /[吗呢]$/.test(reply.replace(/[。！!，,、\s]+$/, ""));
+        if (followUp && replyAsks) {
+          followUp = "";
+        }
         return {
           noticed: typeof data.noticed === "string" ? data.noticed : "",
           mode: typeof data.mode === "string" ? data.mode : "",
           rabbit_emotion: data.rabbit_emotion,
-          rabbit_reply: data.rabbit_reply.trim(),
+          rabbit_reply: reply,
           ask_emotion_check: data.ask_emotion_check,
-          question_for_child: data.question_for_child.trim(),
+          question_for_child: followUp,
           ready_for_card: data.ready_for_card,
         };
       }
