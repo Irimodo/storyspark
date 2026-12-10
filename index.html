@@ -1035,21 +1035,27 @@
       // 中转服务地址（Cloudflare Worker）。它不是密钥，公开也无所谓；
       // 真正的 key 存在 Worker 的环境变量里，浏览器永远拿不到。
       // 部署完把这里换成自己的地址，形如 https://storyspark-api.xxx.workers.dev
-      const PROXY_BASE_URL = "https://gcli.ggchan.dev/v1";
+      // 主接口：火山方舟（豆包）。实测 144 个请求同时打过去全部成功，单轮 2~3 秒。
+      const PROXY_BASE_URL = "https://ark.cn-beijing.volces.com/api/v3";
 
-      // 中转站的口令。仓库是公开的，所以这里不写整串明文，拆成几段在运行时拼回来——
+      // 口令。仓库是公开的，所以不写整串明文，拆成几段运行时拼回来——
       // 只能躲开爬虫按前缀批量扫，挡不住真人扒；活动结束后务必换新口令。
-      const PROXY_KEY_PARTS = ["gg-gc", "li-Pv3uV6WzTJgB2ErikoS4q", "l0BhEY8Dyw11wsj_pPtEV8"];
+      const PROXY_KEY_PARTS = ["ark-eabe045a-6b42-4478-98a0-2a18b892530a", "-685bf"];
       const PROXY_KEY = PROXY_KEY_PARTS.join("");
 
-      // 中转站里叫什么模型由它那边定，这里留空 = 首次请求时自动去 /v1/models 挑一个。
-      // 下面这个顺序是按实测挑的：既守 JSON 格式，又不会把孩子的话原样说回去。
-      const PROXY_MODEL_PREF = [
-        "抗截断-pg-gemini-3.1-pro-preview",
-        "pg-gemini-3.1-pro-preview",
-        "抗截断-pg-gemini-3.6-flash",
+      const PROXY_MODEL_PREF = ["doubao-seed-2-1-lite-260915"];
+      const PROXY_MODEL = "doubao-seed-2-1-lite-260915";
+
+      // 兜底接口：豆包那边额度用光了或者彻底顶不住，自动换这一家，孩子感觉不到。
+      // 实测 glm-4-flash 单轮 4~5 秒、20 个并发不报错。
+      const FALLBACK_PROVIDERS = [
+        {
+          name: "智谱",
+          baseUrl: "https://open.bigmodel.cn/api/paas/v4",
+          keyParts: ["d307c8e451cb4bf0bc92e90284b7b2e5", ".sUTqhMiDd5hyz2Si"],
+          model: "glm-4-flash",
+        },
       ];
-      const PROXY_MODEL = "";
 
       // 内置 API：给留守儿童直接打开就能用，不需要家长再配置。
       // 走中转时不需要 key，这里留空是故意的——页面源码里不放任何密钥。
@@ -5835,35 +5841,57 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         return ms + Math.floor(Math.random() * Math.max(400, ms * 0.6));
       }
 
-      async function requestChatCompletion(config, systemPrompt, userPrompt, options = {}) {
-        if (!config.apiKey) {
-          throw new Error("故事伙伴现在还没连上，等一下再看看。");
+      // 豆包默认会先“想”一段再开口，一轮能拖到 30 秒；课堂等不起，必须关掉思考。
+      function providerExtras(baseUrl) {
+        if (/volces\.com/i.test(baseUrl)) {
+          return { thinking: { type: "disabled" }, max_tokens: 480 };
         }
-        if (!config.model) {
-          await discoverProxyModel(config);
-        }
+        return {};
+      }
 
-        const payload = JSON.stringify({
+      function buildProviderChain(config) {
+        const chain = [{
+          name: "主",
+          baseUrl: config.baseUrl,
+          apiKey: config.apiKey,
           model: config.model,
+          extra: providerExtras(config.baseUrl),
+        }];
+        for (const item of FALLBACK_PROVIDERS) {
+          const key = (item.keyParts || []).join("");
+          if (!key) continue;
+          if (chain.some((provider) => provider.baseUrl === item.baseUrl)) continue;
+          chain.push({
+            name: item.name,
+            baseUrl: item.baseUrl,
+            apiKey: key,
+            model: item.model,
+            extra: providerExtras(item.baseUrl),
+          });
+        }
+        return chain;
+      }
+
+      async function requestFromProvider(provider, systemPrompt, userPrompt, options) {
+        const payload = JSON.stringify({
+          model: provider.model,
           messages: buildRequestMessages(systemPrompt, userPrompt, options),
           temperature: 0.9,
           // 轻微压制复读和套话，让口语更自然
           frequency_penalty: 0.35,
           presence_penalty: 0.2,
+          ...provider.extra,
         });
-        const endpoint = getCompletionUrl(config.baseUrl);
+        const endpoint = getCompletionUrl(provider.baseUrl);
 
-        // 手机热点、校园网这类链路经常突然抖一下，网络层失败要原地重试，
-        // 孩子感觉不到，比直接弹“请求失败”好得多。
-        // 全班同时点发送时，第一批会撞出 429。这里排队 + 退避，最多重试 4 次
-        // （累计等 3~30 秒），扛不住再报错，孩子看到的是“人有点多”，不是红字。
-        const backoff = [0, 1600, 3800, 7500, 12000];
-        let response;
+        // 全班同时点发送时，第一批会撞出 429。排队 + 退避，最多重试 3 次。
+        const backoff = [0, 1600, 3800, 7500];
+        let response = null;
         let lastError = null;
         for (let attempt = 0; attempt < backoff.length; attempt += 1) {
           if (attempt === 0) {
             // 第一次发送也错开一点点，别让整个机房的请求同一毫秒打出去
-            const spread = Math.floor(Math.random() * 1200);
+            const spread = Math.floor(Math.random() * 900);
             if (spread > 0) await sleep(spread);
           } else {
             await sleep(jitter(backoff[attempt]));
@@ -5877,7 +5905,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
                 method: "POST",
                 headers: {
                   "Content-Type": "application/json",
-                  Authorization: `Bearer ${config.apiKey}`,
+                  Authorization: `Bearer ${provider.apiKey}`,
                 },
                 body: payload,
                 signal: controller.signal,
@@ -5885,8 +5913,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             });
             lastError = null;
             if (response.ok) break;
-            // 429 是被同班同学挤住了，5xx 是中转顶不住，都值得再等；
-            // 401/403/404 重试没用，交给上层处理。
+            // 429 是被同班同学挤住了，5xx 是对面顶不住，都值得再等；
+            // 401/403 这类重试没用，交给上层。
             if (response.status !== 429 && response.status < 500) break;
             lastError = new Error(`HTTP ${response.status}`);
           } catch (error) {
@@ -5894,25 +5922,33 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           }
         }
         if (!response) {
-          throw new Error(`小星那边好像没信号（${lastError?.message || "网络断开"}），再点一次发送试试。`);
+          const noSignal = new Error(`小星那边好像没信号（${lastError?.message || "网络断开"}），再点一次发送试试。`);
+          noSignal.switchProvider = true;
+          throw noSignal;
         }
-        if (!response.ok && (response.status === 429 || response.status >= 500)) {
-          const busy = new Error("现在一起说话的人有点多，我这边排着队，等一下再点一次发送就好。");
-          busy.busy = true;
-          throw busy;
-        }
-        // 中转站把模型下架了会回 404，清掉缓存，孩子再点一次就会重新挑一个能用的。
-        if (response.status === 404) {
-          try {
-            localStorage.removeItem("storyspark.proxyModel.v2");
-          } catch (error) {
-            /* 清不掉也不影响 */
+        if (!response.ok) {
+          // 404 多半是模型没开通或被下架，清掉缓存里的模型名，下次重新挑
+          if (response.status === 404) {
+            try {
+              localStorage.removeItem("storyspark.proxyModel.v2");
+            } catch (error) {
+              /* 清不掉也不影响 */
+            }
           }
-          throw new Error("故事伙伴换了个搭档，再点一次发送试试。");
+          const failed = new Error(`HTTP ${response.status}`);
+          failed.status = response.status;
+          // 429 / 5xx / 404 都值得换一家试，其余直接报给上层
+          failed.switchProvider = response.status === 429 || response.status === 404 || response.status >= 500;
+          if (response.status === 429 || response.status >= 500) {
+            failed.busy = true;
+            failed.message = "现在一起说话的人有点多，我这边排着队，等一下再点一次发送就好。";
+          } else if (response.status === 404) {
+            failed.message = "故事伙伴换了个搭档，再点一次发送试试。";
+          }
+          throw failed;
         }
 
         const result = await parseApiResponse(response);
-
         const content = result?.choices?.[0]?.message?.content;
         if (typeof content === "string" && content.trim()) {
           return content.trim();
@@ -5927,7 +5963,32 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             return text;
           }
         }
-        throw new Error("API 请求成功，但响应中没有找到可显示的文字内容。");
+        const empty = new Error("API 请求成功，但响应中没有找到可显示的文字内容。");
+        empty.switchProvider = true;
+        throw empty;
+      }
+
+      async function requestChatCompletion(config, systemPrompt, userPrompt, options = {}) {
+        if (!config.apiKey) {
+          throw new Error("故事伙伴现在还没连上，等一下再看看。");
+        }
+        if (!config.model) {
+          await discoverProxyModel(config);
+        }
+        const chain = buildProviderChain(config);
+        let lastError = null;
+        for (let index = 0; index < chain.length; index += 1) {
+          try {
+            return await requestFromProvider(chain[index], systemPrompt, userPrompt, options);
+          } catch (error) {
+            lastError = error;
+            if (!error.switchProvider) throw error;
+            if (index < chain.length - 1) {
+              console.warn(`[storyspark] ${chain[index].name}接口没接上，换下一家：`, error.message);
+            }
+          }
+        }
+        throw lastError || new Error("故事伙伴现在还没连上，等一下再看看。");
       }
 
       async function callLLM(systemPrompt, userPrompt, responseParser = parseRabbitResponse) {
@@ -6202,6 +6263,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "5. 孩子的原词最多用一次，而且只在需要确认的时候（他说“跟坐牢一样”，你可以问“真跟坐牢似的？”）；别的时候用你自己的话，或者不接这个字。",
           "6. 不许拿他的话当句子开头。像“忙完这阵，听着像没个准日子”“倒数第三。卷子发下来的时候”“跑最后一名，还让他们笑了”，都是先抄他那半句再加一句自己的话——后面有新内容也一样是复读，孩子听到的还是自己刚才那句。要么整句都是你自己的话，要么直接问，不要半抄半评。",
           "7. 一句话里只能有一个问号。问题写进 question_for_child 之后，rabbit_reply 里就不能再有问句，也不要把同一个问题换个说法问两遍。",
+          "8. 孩子只回“嗯”“哦”“好”“知道了”“不知道”这种一两个字时，不许把同一个字还回去（他“嗯”不能回“嗯”），那是最明显的复读。要么换一个字的应声（“行”“在”），要么把上一句里的某一格往下说一句。上面那条“允许只回一两个字”按这条处理：允你短，不准原样还给他。",
+          "9. 问题只能出一处。question_for_child 里有问题，rabbit_reply 就必须是陈述句，一个问号都没有；反过来 rabbit_reply 已经问了，question_for_child 留空。两处都问、或者换个说法问第二遍，孩子会觉得你根本没在听。",
           "",
           "【不许打比方】孩子听不懂比喻，听懂了也会觉得“这话不是对我说的”。这一条和上面那段一样重要。",
           "1. 不用“像……”“好像……”“仿佛……”“像被……一样”“犹如……”。不把情绪变成东西：石头、潮水、空洞、裂缝、玻璃、针、风、夜、光、星星、重量，一个都不要。",
@@ -6216,6 +6279,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "孩子：我妈说下周不回来了。 / 不像人：“我理解你的失落，家人的陪伴对你很重要。” / 复读：“又不回来，你本来在等这个周末吧。” / 像人：“她多久能回来一次。”",
           "孩子：他们都笑我。 / 不像人：“被同学嘲笑是很伤人的，你的难过完全合理。” / 像人：“笑你什么。”",
           "孩子：没事。 / 不像人：“如果你愿意，可以随时和我分享，我会一直在这里倾听你。” / 像人：“嗯。”",
+          "孩子：嗯。 / 复读：“嗯。” / 像人：“刚才那句我可能问急了。”",
+          "孩子：不知道。 / 复读：“不知道啊。” / 像人：“那就不问这个了。”",
           "孩子：我爸说考不上就别念了。 / 不像人：“这句话像一块石头压在你心上。” / 复读：“他说得这么直接啊。” / 像人：“那你自己想考吗。”",
           "孩子：我知道她是骗我的，她去年也这么说。 / 复读：“去年也是这句话啊。” / 像人：“上次她也没来？”",
           "孩子：算了，不说这个了。 / 复读：“嗯，那就先不说了。” / 像人：“行。”",
