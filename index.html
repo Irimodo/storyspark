@@ -1046,14 +1046,25 @@
       const PROXY_MODEL_PREF = ["doubao-seed-2-1-lite-260915"];
       const PROXY_MODEL = "doubao-seed-2-1-lite-260915";
 
-      // 兜底接口：豆包那边额度用光了或者彻底顶不住，自动换这一家，孩子感觉不到。
+      // 同一个火山账号下还开着一堆模型，每个都有 50 万免费 token。
+      // 主模型额度用完、被限流或者账号欠费，就自动往下一个走，孩子感觉不到。
+      // 顺序是按实测速度和“会说话”程度排的。
+      const ARK_SPARE_MODELS = [
+        "deepseek-v4-1-flash-260910",
+        "deepseek-v4-1-flash-economy-261017",
+        "deepseek-v4-flash-ga-260731",
+        "glm-5-2-260617",
+        "kimi-k3-1-pro-261024",
+      ];
+
+      // 其他厂家的兜底：火山整条链都不可用时接上。
       // 实测 glm-4-flash 单轮 4~5 秒、20 个并发不报错。
       const FALLBACK_PROVIDERS = [
         {
           name: "智谱",
           baseUrl: "https://open.bigmodel.cn/api/paas/v4",
           keyParts: ["d307c8e451cb4bf0bc92e90284b7b2e5", ".sUTqhMiDd5hyz2Si"],
-          model: "glm-4-flash",
+          models: ["glm-4-flash"],
         },
       ];
 
@@ -5849,43 +5860,77 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         return {};
       }
 
+      // 一家没额度了别每次都去撞一遍：记个冷却时间，到点自动恢复。
+      const COOLDOWN_KEY = "storyspark.cooldown.v1";
+      function readCooldowns() {
+        try {
+          return JSON.parse(localStorage.getItem(COOLDOWN_KEY) || "{}") || {};
+        } catch (error) {
+          return {};
+        }
+      }
+      function coolDown(id, ms) {
+        try {
+          const map = readCooldowns();
+          map[id] = Date.now() + ms;
+          localStorage.setItem(COOLDOWN_KEY, JSON.stringify(map));
+        } catch (error) {
+          /* 存不进去就算了，最多多撞几次 */
+        }
+      }
+      function isCoolingDown(id) {
+        const until = readCooldowns()[id] || 0;
+        return until > Date.now();
+      }
+      function providerId(provider) {
+        return `${provider.baseUrl}|${provider.model}`;
+      }
+
       function buildProviderChain(config) {
         const chain = [{
-          name: "主",
+          name: "火山·豆包",
           baseUrl: config.baseUrl,
           apiKey: config.apiKey,
           model: config.model,
           extra: providerExtras(config.baseUrl),
         }];
+        if (/volces\.com/i.test(config.baseUrl)) {
+          for (const spare of ARK_SPARE_MODELS) {
+            if (!spare || spare === config.model) continue;
+            chain.push({
+              name: `火山·${spare}`,
+              baseUrl: config.baseUrl,
+              apiKey: config.apiKey,
+              model: spare,
+              extra: providerExtras(config.baseUrl),
+            });
+          }
+        }
         for (const item of FALLBACK_PROVIDERS) {
           const key = (item.keyParts || []).join("");
           if (!key) continue;
-          if (chain.some((provider) => provider.baseUrl === item.baseUrl)) continue;
-          chain.push({
-            name: item.name,
-            baseUrl: item.baseUrl,
-            apiKey: key,
-            model: item.model,
-            extra: providerExtras(item.baseUrl),
-          });
+          const models = Array.isArray(item.models) ? item.models : [item.model];
+          for (const model of models) {
+            if (!model) continue;
+            if (chain.some((provider) => provider.baseUrl === item.baseUrl && provider.model === model)) continue;
+            chain.push({
+              name: item.name,
+              baseUrl: item.baseUrl,
+              apiKey: key,
+              model,
+              extra: providerExtras(item.baseUrl),
+            });
+          }
         }
         return chain;
       }
 
       async function requestFromProvider(provider, systemPrompt, userPrompt, options) {
-        const payload = JSON.stringify({
-          model: provider.model,
-          messages: buildRequestMessages(systemPrompt, userPrompt, options),
-          temperature: 0.9,
-          // 轻微压制复读和套话，让口语更自然
-          frequency_penalty: 0.35,
-          presence_penalty: 0.2,
-          ...provider.extra,
-        });
-        const endpoint = getCompletionUrl(provider.baseUrl);
-
+        let extra = provider.extra || {};
+        let stripped = Object.keys(extra).length === 0;
         // 全班同时点发送时，第一批会撞出 429。排队 + 退避，最多重试 3 次。
         const backoff = [0, 1600, 3800, 7500];
+        const endpoint = getCompletionUrl(provider.baseUrl);
         let response = null;
         let lastError = null;
         for (let attempt = 0; attempt < backoff.length; attempt += 1) {
@@ -5896,6 +5941,15 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           } else {
             await sleep(jitter(backoff[attempt]));
           }
+          const payload = JSON.stringify({
+            model: provider.model,
+            messages: buildRequestMessages(systemPrompt, userPrompt, options),
+            temperature: 0.9,
+            // 轻微压制复读和套话，让口语更自然
+            frequency_penalty: 0.35,
+            presence_penalty: 0.2,
+            ...extra,
+          });
           try {
             // 单个请求最多等 45 秒，超时就中断，免得一条卡住的请求把后面的都堵死
             response = await runExclusive(() => {
@@ -5913,6 +5967,13 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             });
             lastError = null;
             if (response.ok) break;
+            // 这个模型不认我们塞的参数（比如不支持关思考），去掉参数再来一次
+            if (response.status === 400 && !stripped) {
+              stripped = true;
+              extra = {};
+              attempt -= 1;
+              continue;
+            }
             // 429 是被同班同学挤住了，5xx 是对面顶不住，都值得再等；
             // 401/403 这类重试没用，交给上层。
             if (response.status !== 429 && response.status < 500) break;
@@ -5927,7 +5988,6 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           throw noSignal;
         }
         if (!response.ok) {
-          // 404 多半是模型没开通或被下架，清掉缓存里的模型名，下次重新挑
           if (response.status === 404) {
             try {
               localStorage.removeItem("storyspark.proxyModel.v2");
@@ -5937,11 +5997,14 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           }
           const failed = new Error(`HTTP ${response.status}`);
           failed.status = response.status;
-          // 429 / 5xx / 404 都值得换一家试，其余直接报给上层
-          failed.switchProvider = response.status === 429 || response.status === 404 || response.status >= 500;
+          // 403（欠费没额度）、429（限流）、404（模型没开通）、5xx 都值得换下一家
+          failed.switchProvider = response.status === 403 || response.status === 429
+            || response.status === 404 || response.status >= 500;
           if (response.status === 429 || response.status >= 500) {
             failed.busy = true;
             failed.message = "现在一起说话的人有点多，我这边排着队，等一下再点一次发送就好。";
+          } else if (response.status === 403) {
+            failed.message = "故事伙伴那边在换班，再点一次发送试试。";
           } else if (response.status === 404) {
             failed.message = "故事伙伴换了个搭档，再点一次发送试试。";
           }
@@ -5975,16 +6038,24 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (!config.model) {
           await discoverProxyModel(config);
         }
-        const chain = buildProviderChain(config);
+        const all = buildProviderChain(config);
+        // 正在冷却的先跳过；如果全都冷却了，还是按原顺序硬试一遍
+        const usable = all.filter((provider) => !isCoolingDown(providerId(provider)));
+        const chain = usable.length > 0 ? usable : all;
         let lastError = null;
         for (let index = 0; index < chain.length; index += 1) {
+          const provider = chain[index];
           try {
-            return await requestFromProvider(chain[index], systemPrompt, userPrompt, options);
+            return await requestFromProvider(provider, systemPrompt, userPrompt, options);
           } catch (error) {
             lastError = error;
             if (!error.switchProvider) throw error;
+            // 额度没了 / 模型没开通，冷 30 分钟；限流冷 5 分钟；对面抽风冷 2 分钟
+            const status = error.status || 0;
+            const minutes = status === 403 || status === 404 ? 30 : status >= 500 ? 2 : 5;
+            coolDown(providerId(provider), minutes * 60000);
             if (index < chain.length - 1) {
-              console.warn(`[storyspark] ${chain[index].name}接口没接上，换下一家：`, error.message);
+              console.warn(`[storyspark] ${provider.name} 没接上，换下一家：`, error.message);
             }
           }
         }
@@ -6645,7 +6716,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         try {
           [DATA_STORAGE_KEY, MANUAL_SAVES_KEY, MANUAL_SAVE_KEY].forEach((key) => localStorage.removeItem(key));
           Object.keys(localStorage)
-            .filter((key) => key.startsWith("storyspark.history") || key.startsWith("storyspark.storyCards"))
+            .filter((key) => key.startsWith("storyspark.history") || key.startsWith("storyspark.storyCards")
+              || key.startsWith("storyspark.cooldown") || key.startsWith("storyspark.proxyModel"))
             .forEach((key) => localStorage.removeItem(key));
         } catch (error) {
           /* 清不掉也不该把人卡住 */
