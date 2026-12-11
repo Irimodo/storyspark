@@ -1364,6 +1364,168 @@
         background: linear-gradient(155deg, #4f74a8 0%, #2c4262 58%, #16232f 100%);
       }
 
+      .ss-app-tile.ss-tile-game {
+        background: linear-gradient(155deg, #6a5acd 0%, #3b2f7a 58%, #1e1a3d 100%);
+      }
+
+      /* —— 游戏 —— */
+      #appGames {
+        background: #0f1624;
+        color: #e6eefb;
+      }
+
+      #appGames .app-bar {
+        background: #2a2350;
+        border-bottom-color: #100d26;
+      }
+
+      #appGames .app-btn {
+        color: #2a2350;
+      }
+
+      .game-stage {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 16px 14px 26px;
+      }
+
+      .game-wrap {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      .game-intro {
+        margin: 0 0 14px;
+        font-size: 12px;
+        line-height: 1.85;
+        color: #93a6c2;
+      }
+
+      .game-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .game-card {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 14px 12px;
+        text-align: left;
+        font-family: inherit;
+        color: #e8f0fb;
+        background: #1b2438;
+        border: 2px solid #4d6a94;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.45);
+        cursor: pointer;
+      }
+
+      .game-card:hover {
+        background: #22304a;
+      }
+
+      .game-card:active {
+        transform: translate(1px, 1px);
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+      }
+
+      .game-card-name {
+        font-size: 15px;
+        letter-spacing: 0.08em;
+      }
+
+      .game-card-desc {
+        font-size: 11.5px;
+        line-height: 1.7;
+        color: #8fa3bf;
+      }
+
+      .game-hud {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        margin: 0 0 10px;
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: #a9bcd6;
+      }
+
+      .game-hud b {
+        color: #ffe0a0;
+        font-weight: 400;
+      }
+
+      .game-board-wrap {
+        display: flex;
+        justify-content: center;
+      }
+
+      canvas.game-canvas {
+        display: block;
+        width: 100%;
+        max-width: 380px;
+        height: auto;
+        background: #0d1420;
+        border: 2px solid #4d6a94;
+        box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+        image-rendering: pixelated;
+        touch-action: none;
+      }
+
+      .game-tip {
+        margin: 10px 0 0;
+        font-size: 12px;
+        line-height: 1.8;
+        text-align: center;
+        color: #8fa3bf;
+      }
+
+      .game-pad {
+        display: grid;
+        grid-template-columns: repeat(3, 50px);
+        grid-template-rows: repeat(3, 44px);
+        justify-content: center;
+        gap: 6px;
+        margin: 14px 0 0;
+      }
+
+      .game-pad button {
+        padding: 0;
+        font-family: inherit;
+        font-size: 15px;
+        color: #101827;
+        background: #bfd3ee;
+        border: 2px solid #4d6a94;
+        box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.4);
+        cursor: pointer;
+      }
+
+      .game-pad button:active {
+        background: #fff0cf;
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.4);
+      }
+
+      .game-pad .up {
+        grid-area: 1 / 2;
+      }
+
+      .game-pad .left {
+        grid-area: 2 / 1;
+      }
+
+      .game-pad .right {
+        grid-area: 2 / 3;
+      }
+
+      .game-pad .down {
+        grid-area: 3 / 2;
+      }
+
       /* —— 日记 —— */
       #appDiary {
         background: #f7f3e7;
@@ -1996,13 +2158,43 @@
         <button type="button" class="app-btn" data-app-home="1">← 桌面</button>
         <span id="appDiaryTitle" class="app-bar-title">日记</span>
         <button type="button" id="diarySave" class="app-btn">存下来</button>
-        <button type="button" id="diaryAsk" class="app-btn is-accent">让小星看看</button>
+        <button type="button" id="diaryAsk" class="app-btn is-accent">发送</button>
       </header>
       <p id="diaryStatus" class="app-status app-hide" role="status"></p>
       <div id="diaryScroll" class="diary-scroll">
         <div class="diary-wrap">
           <section id="diaryToday"></section>
           <section id="diaryPast"></section>
+        </div>
+      </div>
+    </div>
+
+    <div id="appGames" class="app-window app-hide" role="dialog" aria-modal="true" aria-labelledby="appGamesTitle" aria-hidden="true">
+      <header class="app-bar">
+        <button type="button" class="app-btn" data-app-home="1">← 桌面</button>
+        <span id="appGamesTitle" class="app-bar-title">游戏</span>
+        <button type="button" id="gameBack" class="app-btn app-hide">← 选游戏</button>
+        <button type="button" id="gameRestart" class="app-btn app-hide">重开</button>
+      </header>
+      <div id="gameStage" class="game-stage">
+        <div class="game-wrap">
+          <section id="gameHub">
+            <p class="game-intro">三个像素小游戏，不联网，随时退出都行。</p>
+            <div id="gameList" class="game-list"></div>
+          </section>
+          <section id="gamePlay" class="app-hide">
+            <div id="gameHud" class="game-hud"></div>
+            <div class="game-board-wrap">
+              <canvas id="gameCanvas" class="game-canvas" width="384" height="384"></canvas>
+            </div>
+            <div id="gamePad" class="game-pad app-hide">
+              <button type="button" class="up" data-dir="up" aria-label="向上">▲</button>
+              <button type="button" class="left" data-dir="left" aria-label="向左">◀</button>
+              <button type="button" class="right" data-dir="right" aria-label="向右">▶</button>
+              <button type="button" class="down" data-dir="down" aria-label="向下">▼</button>
+            </div>
+            <p id="gameTip" class="game-tip"></p>
+          </section>
         </div>
       </div>
     </div>
@@ -8061,6 +8253,18 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           '<rect x="9" y="13" width="5" height="1" fill="#8fa3bf" />' +
           '<rect x="15" y="3" width="3" height="6" fill="#e8a24a" />' +
           '</svg>',
+        game:
+          '<svg class="ss-tile-svg" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">' +
+          '<rect x="5" y="1" width="14" height="22" fill="#1b1738" />' +
+          '<rect x="6" y="2" width="12" height="20" fill="#e6eeff" />' +
+          '<rect x="8" y="4" width="8" height="7" fill="#2b3f6b" />' +
+          '<rect x="9" y="5" width="6" height="5" fill="#6fd3c0" />' +
+          '<rect x="9" y="13" width="2" height="7" fill="#241f45" />' +
+          '<rect x="7" y="15" width="6" height="2" fill="#241f45" />' +
+          '<rect x="15" y="14" width="2" height="2" fill="#f2a13d" />' +
+          '<rect x="15" y="17" width="2" height="2" fill="#f2a13d" />' +
+          '<rect x="14" y="19" width="4" height="1" fill="#b9c9e6" />' +
+          '</svg>',
       };
 
       const SS_APPS = [
@@ -8095,6 +8299,14 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           status: "ready",
           windowId: "appDiary",
           onOpen: () => openDiaryApp(),
+        },
+        {
+          id: "games",
+          name: "游戏",
+          icon: "game",
+          status: "ready",
+          windowId: "appGames",
+          onOpen: () => openGamesApp(),
         },
       ];
 
@@ -8259,7 +8471,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       }
 
       function closeAppWindow() {
-        ["appChat", "appNovel", "appDiary"].forEach((id) => {
+        ["appChat", "appNovel", "appDiary", "appGames"].forEach((id) => {
           const node = document.getElementById(id);
           if (!node) return;
           node.classList.add("app-hide");
@@ -9058,7 +9270,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         const note = document.createElement("p");
         note.className = "diary-note";
         note.textContent =
-          "写完点「存下来」。点「让小星看看」，它会读这一篇，挑里面的一句话说说它的想法——只会存在你这台设备上。";
+          "写完点「存下来」。点「发送」，它会读这一篇，挑里面的一句话说说它的想法——只会存在你这台设备上。";
         todayBox.appendChild(note);
 
         pastBox.replaceChildren();
@@ -9208,6 +9420,742 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         openAppWindowNode(document.getElementById("appDiary"));
       }
 
+      // ————————————————————————————————————————————————
+      // 桌面上的「游戏」app：五子棋 / 跑酷 / 贪吃蛇
+      // 全部本地 canvas 绘制，不联网、不调用模型，退出即停。
+      // ————————————————————————————————————————————————
+
+      let gameRaf = 0;
+      let gameCurrent = "";
+      let gameCleanup = null;
+      let gamePadHandler = null;
+
+      const GAME_LIST = [
+        { id: "gomoku", name: "五子棋", desc: "11×11，横竖斜先连成五个就赢。它挡得挺凶。", start: startGomoku },
+        { id: "runner", name: "跑酷", desc: "点一下跳起来，躲开路障。跑得越远越快。", start: startRunner },
+        { id: "snake", name: "贪吃蛇", desc: "吃方块变长，别撞墙也别咬到自己。", start: startSnake },
+      ];
+
+      function readGameBest(key) {
+        try {
+          return Number(localStorage.getItem(key) || 0) || 0;
+        } catch (error) {
+          return 0;
+        }
+      }
+
+      function writeGameBest(key, value) {
+        try {
+          localStorage.setItem(key, String(value));
+        } catch (error) {
+          // 存不上就算了，不影响这一局
+        }
+      }
+
+      function setGameHud(parts) {
+        const el = document.getElementById("gameHud");
+        if (!el) return;
+        el.replaceChildren();
+        (parts || []).forEach((part) => {
+          const span = document.createElement("span");
+          span.innerHTML = part;
+          el.appendChild(span);
+        });
+      }
+
+      function setGameTip(text) {
+        const el = document.getElementById("gameTip");
+        if (el) el.textContent = text || "";
+      }
+
+      function showGamePad(on) {
+        const pad = document.getElementById("gamePad");
+        if (pad) pad.classList.toggle("app-hide", !on);
+        if (!on) gamePadHandler = null;
+      }
+
+      function prepareGameCanvas(width, height) {
+        const canvas = document.getElementById("gameCanvas");
+        if (!canvas) return null;
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = false;
+        return { canvas, ctx };
+      }
+
+      function renderGameHub() {
+        const list = document.getElementById("gameList");
+        if (!list) return;
+        list.replaceChildren();
+        GAME_LIST.forEach((game) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "game-card";
+          const name = document.createElement("span");
+          name.className = "game-card-name";
+          name.textContent = game.name;
+          const desc = document.createElement("span");
+          desc.className = "game-card-desc";
+          desc.textContent = game.desc;
+          card.append(name, desc);
+          card.addEventListener("click", () => startGame(game.id));
+          list.appendChild(card);
+        });
+      }
+
+      function stopGame() {
+        if (gameRaf) {
+          cancelAnimationFrame(gameRaf);
+          gameRaf = 0;
+        }
+        if (typeof gameCleanup === "function") {
+          try {
+            gameCleanup();
+          } catch (error) {
+            // 清理失败不影响退出
+          }
+        }
+        gameCleanup = null;
+        gameCurrent = "";
+        gamePadHandler = null;
+      }
+
+      function startGame(id) {
+        const game = GAME_LIST.find((item) => item.id === id);
+        if (!game) return;
+        stopGame();
+        gameCurrent = game.id;
+        const hub = document.getElementById("gameHub");
+        const play = document.getElementById("gamePlay");
+        if (hub) hub.classList.add("app-hide");
+        if (play) play.classList.remove("app-hide");
+        const back = document.getElementById("gameBack");
+        const restart = document.getElementById("gameRestart");
+        if (back) back.classList.remove("app-hide");
+        if (restart) restart.classList.remove("app-hide");
+        const title = document.getElementById("appGamesTitle");
+        if (title) title.textContent = game.name;
+        const stage = document.getElementById("gameStage");
+        if (stage) stage.scrollTop = 0;
+        game.start();
+      }
+
+      function exitGame() {
+        stopGame();
+        const hub = document.getElementById("gameHub");
+        const play = document.getElementById("gamePlay");
+        if (play) play.classList.add("app-hide");
+        if (hub) hub.classList.remove("app-hide");
+        const back = document.getElementById("gameBack");
+        const restart = document.getElementById("gameRestart");
+        if (back) back.classList.add("app-hide");
+        if (restart) restart.classList.add("app-hide");
+        const title = document.getElementById("appGamesTitle");
+        if (title) title.textContent = "游戏";
+        showGamePad(false);
+        const stage = document.getElementById("gameStage");
+        if (stage) stage.scrollTop = 0;
+      }
+
+      function openGamesApp() {
+        renderGameHub();
+        exitGame();
+        openAppWindowNode(document.getElementById("appGames"));
+      }
+
+      // —— 五子棋 ——
+
+      function startGomoku() {
+        const prepared = prepareGameCanvas(376, 376);
+        if (!prepared) return;
+        const { canvas, ctx } = prepared;
+        const SIZE = 11;
+        const CELL = 32;
+        const PAD = 12;
+        const board = Array.from({ length: SIZE }, () => new Array(SIZE).fill(0));
+        let turn = 1;
+        let over = false;
+        let winCells = null;
+        let aiThinking = false;
+
+        showGamePad(false);
+        setGameTip("点棋盘落子，你执琥珀色，先手。");
+        updateHud();
+        draw();
+
+        function updateHud() {
+          setGameHud([
+            "你 <b>琥珀</b>",
+            "它 <b>青色</b>",
+            over ? "这局结束了" : turn === 1 ? "轮到你" : "它在想……",
+          ]);
+        }
+
+        function draw() {
+          ctx.fillStyle = "#0d1420";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.strokeStyle = "#2f4a6b";
+          ctx.lineWidth = 2;
+          const start = PAD + CELL / 2;
+          const end = start + (SIZE - 1) * CELL;
+          for (let i = 0; i < SIZE; i += 1) {
+            const p = start + i * CELL;
+            ctx.beginPath();
+            ctx.moveTo(start, p);
+            ctx.lineTo(end, p);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(p, start);
+            ctx.lineTo(p, end);
+            ctx.stroke();
+          }
+          [[5, 5], [2, 2], [2, 8], [8, 2], [8, 8]].forEach(([x, y]) => {
+            ctx.fillStyle = "#4f7ba6";
+            ctx.fillRect(start + x * CELL - 3, start + y * CELL - 3, 6, 6);
+          });
+
+          const half = CELL / 2 - 4;
+          for (let y = 0; y < SIZE; y += 1) {
+            for (let x = 0; x < SIZE; x += 1) {
+              const who = board[y][x];
+              if (!who) continue;
+              const cx = start + x * CELL;
+              const cy = start + y * CELL;
+              ctx.fillStyle = who === 1 ? "#f6c15c" : "#6fd3c0";
+              ctx.fillRect(cx - half, cy - half, half * 2, half * 2);
+              ctx.strokeStyle = who === 1 ? "#8a5f16" : "#2b7d6e";
+              ctx.lineWidth = 2;
+              ctx.strokeRect(cx - half + 1, cy - half + 1, half * 2 - 2, half * 2 - 2);
+            }
+          }
+
+          if (winCells) {
+            ctx.strokeStyle = "#ff8a5c";
+            ctx.lineWidth = 3;
+            winCells.forEach(([x, y]) => {
+              ctx.strokeRect(start + x * CELL - CELL / 2 + 2, start + y * CELL - CELL / 2 + 2, CELL - 4, CELL - 4);
+            });
+          }
+
+          if (over) {
+            ctx.fillStyle = "rgba(6, 10, 18, 0.72)";
+            ctx.fillRect(0, 150, canvas.width, 76);
+            ctx.fillStyle = "#ffe0a0";
+            ctx.font = "16px 'Zpix', monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(winCells ? (winCells.owner === 1 ? "你赢了" : "它赢了") : "平局", canvas.width / 2, 182);
+            ctx.fillStyle = "#9fb4d0";
+            ctx.font = "12px 'Zpix', monospace";
+            ctx.fillText("点「重开」再来一局", canvas.width / 2, 206);
+          }
+        }
+
+        function findLine(x, y, who) {
+          const dirs = [[1, 0], [0, 1], [1, 1], [1, -1]];
+          for (const [dx, dy] of dirs) {
+            const cells = [[x, y]];
+            for (let k = 1; k < 5; k += 1) {
+              const cx = x + dx * k;
+              const cy = y + dy * k;
+              if (cx < 0 || cy < 0 || cx >= SIZE || cy >= SIZE || board[cy][cx] !== who) break;
+              cells.push([cx, cy]);
+            }
+            for (let k = 1; k < 5; k += 1) {
+              const cx = x - dx * k;
+              const cy = y - dy * k;
+              if (cx < 0 || cy < 0 || cx >= SIZE || cy >= SIZE || board[cy][cx] !== who) break;
+              cells.unshift([cx, cy]);
+            }
+            if (cells.length >= 5) {
+              cells.owner = who;
+              return cells;
+            }
+          }
+          return null;
+        }
+
+        function full() {
+          return board.every((row) => row.every((cell) => cell !== 0));
+        }
+
+        function dirScore(x, y, dx, dy, who) {
+          let count = 1;
+          let open = 0;
+          let cx = x + dx;
+          let cy = y + dy;
+          while (cx >= 0 && cy >= 0 && cx < SIZE && cy < SIZE && board[cy][cx] === who) {
+            count += 1;
+            cx += dx;
+            cy += dy;
+          }
+          if (cx >= 0 && cy >= 0 && cx < SIZE && cy < SIZE && board[cy][cx] === 0) open += 1;
+          cx = x - dx;
+          cy = y - dy;
+          while (cx >= 0 && cy >= 0 && cx < SIZE && cy < SIZE && board[cy][cx] === who) {
+            count += 1;
+            cx -= dx;
+            cy -= dy;
+          }
+          if (cx >= 0 && cy >= 0 && cx < SIZE && cy < SIZE && board[cy][cx] === 0) open += 1;
+          if (count >= 5) return 1000000;
+          if (count === 4) return open === 2 ? 60000 : open === 1 ? 6000 : 0;
+          if (count === 3) return open === 2 ? 5000 : open === 1 ? 600 : 0;
+          if (count === 2) return open === 2 ? 400 : open === 1 ? 60 : 0;
+          if (count === 1) return open === 2 ? 20 : open === 1 ? 6 : 0;
+          return 0;
+        }
+
+        function lineScore(x, y, who) {
+          return (
+            dirScore(x, y, 1, 0, who) +
+            dirScore(x, y, 0, 1, who) +
+            dirScore(x, y, 1, 1, who) +
+            dirScore(x, y, 1, -1, who)
+          );
+        }
+
+        function pickAiMove() {
+          let best = null;
+          let bestScore = -1;
+          for (let y = 0; y < SIZE; y += 1) {
+            for (let x = 0; x < SIZE; x += 1) {
+              if (board[y][x] !== 0) continue;
+              const attack = lineScore(x, y, 2) * 1.25;
+              const defend = lineScore(x, y, 1);
+              const score = attack + defend + Math.random() * 3;
+              if (score > bestScore) {
+                bestScore = score;
+                best = { x, y };
+              }
+            }
+          }
+          return best;
+        }
+
+        function place(x, y, who) {
+          board[y][x] = who;
+          const line = findLine(x, y, who);
+          if (line) {
+            over = true;
+            winCells = line;
+            draw();
+            updateHud();
+            setGameTip(who === 1 ? "连成五个，你赢了。点「重开」再来一局。" : "它连成五个了。点「重开」再来。");
+            return;
+          }
+          if (full()) {
+            over = true;
+            draw();
+            updateHud();
+            setGameTip("棋盘满了，这局平了。点「重开」再来。");
+            return;
+          }
+          turn = who === 1 ? 2 : 1;
+          draw();
+          updateHud();
+          if (turn === 2) {
+            aiThinking = true;
+            window.setTimeout(() => {
+              aiThinking = false;
+              if (gameCurrent !== "gomoku" || over) return;
+              const move = pickAiMove();
+              if (move) place(move.x, move.y, 2);
+            }, 200);
+          }
+        }
+
+        function onPointer(event) {
+          event.preventDefault();
+          if (over || turn !== 1 || aiThinking) return;
+          const rect = canvas.getBoundingClientRect();
+          if (!rect.width) return;
+          const scale = canvas.width / rect.width;
+          const px = (event.clientX - rect.left) * scale;
+          const py = (event.clientY - rect.top) * scale;
+          const start = PAD + CELL / 2;
+          const x = Math.round((px - start) / CELL);
+          const y = Math.round((py - start) / CELL);
+          if (x < 0 || y < 0 || x >= SIZE || y >= SIZE) return;
+          if (board[y][x] !== 0) return;
+          place(x, y, 1);
+        }
+
+        canvas.addEventListener("pointerdown", onPointer);
+        gameCleanup = () => {
+          canvas.removeEventListener("pointerdown", onPointer);
+        };
+      }
+
+      // —— 跑酷 ——
+
+      function startRunner() {
+        const prepared = prepareGameCanvas(384, 288);
+        if (!prepared) return;
+        const { canvas, ctx } = prepared;
+        const GROUND = 236;
+        const bestKey = "storyspark.game.runner.best";
+        const GRAVITY = 0.86;
+        const JUMP = -13.2;
+        const player = { x: 52, y: GROUND - 30, w: 24, h: 30, vy: 0, onGround: true };
+        let speed = 4.2;
+        let distance = 0;
+        let spawnTimer = 42;
+        let obstacles = [];
+        let alive = true;
+        let best = readGameBest(bestKey);
+        let hudTick = 0;
+        let stars = [];
+        for (let i = 0; i < 26; i += 1) {
+          stars.push({ x: Math.random() * 384, y: Math.random() * 150, s: Math.random() < 0.4 ? 2 : 1 });
+        }
+
+        showGamePad(false);
+        setGameTip("点画面或按空格跳。落地之前不能再跳第二次。");
+
+        function hud() {
+          setGameHud([
+            `距离 <b>${Math.floor(distance)}</b> 米`,
+            `最高 <b>${best}</b> 米`,
+            alive ? "在跑" : "摔了",
+          ]);
+        }
+
+        function jump() {
+          if (!alive) {
+            startGame("runner");
+            return;
+          }
+          if (player.onGround) {
+            player.vy = JUMP;
+            player.onGround = false;
+          }
+        }
+
+        function die() {
+          if (!alive) return;
+          alive = false;
+          const meters = Math.floor(distance);
+          if (meters > best) {
+            best = meters;
+            writeGameBest(bestKey, best);
+          }
+          hud();
+          setGameTip("摔了。点画面或「重开」再来一次。");
+        }
+
+        function update() {
+          if (!alive) return;
+          distance += speed * 0.1;
+          speed = Math.min(9.6, 4.2 + distance / 250);
+
+          player.vy += GRAVITY;
+          player.y += player.vy;
+          if (player.y >= GROUND - player.h) {
+            player.y = GROUND - player.h;
+            player.vy = 0;
+            player.onGround = true;
+          }
+
+          spawnTimer -= 1;
+          if (spawnTimer <= 0) {
+            const height = 26 + Math.random() * 22;
+            obstacles.push({
+              x: 384,
+              w: 20 + Math.random() * 14,
+              h: height,
+              y: GROUND - height,
+              arm: Math.random() < 0.6,
+            });
+            spawnTimer = Math.max(50, 100 - distance / 40) + Math.random() * 28;
+          }
+          obstacles.forEach((item) => {
+            item.x -= speed;
+          });
+          obstacles = obstacles.filter((item) => item.x + item.w > -12);
+
+          const hit = obstacles.some(
+            (item) =>
+              item.x < player.x + player.w - 4 &&
+              item.x + item.w > player.x + 4 &&
+              item.y < player.y + player.h &&
+              item.y + item.h > player.y + 4
+          );
+          if (hit) die();
+
+          hudTick += 1;
+          if (hudTick % 8 === 0) hud();
+        }
+
+        function draw() {
+          ctx.fillStyle = "#0f1624";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.fillStyle = "#22304a";
+          stars.forEach((star) => {
+            ctx.fillRect(Math.floor(star.x), Math.floor(star.y), star.s, star.s);
+          });
+
+          ctx.fillStyle = "#2f4a6b";
+          ctx.fillRect(0, GROUND, canvas.width, 2);
+          ctx.fillStyle = "#1b2438";
+          ctx.fillRect(0, GROUND + 2, canvas.width, canvas.height - GROUND);
+
+          obstacles.forEach((item) => {
+            const x = Math.floor(item.x);
+            const y = Math.floor(item.y);
+            const w = Math.floor(item.w);
+            const h = Math.floor(item.h);
+            ctx.fillStyle = "#3f6b5c";
+            ctx.fillRect(x, y, w, h);
+            ctx.fillStyle = "#5c9b86";
+            ctx.fillRect(x + 2, y + 2, w - 4, 4);
+            if (item.arm) {
+              ctx.fillStyle = "#3f6b5c";
+              ctx.fillRect(x - 4, y + Math.floor(h * 0.35), 4, 6);
+              ctx.fillRect(x + w, y + Math.floor(h * 0.5), 4, 6);
+            }
+          });
+
+          ctx.fillStyle = "#ffd98a";
+          ctx.fillRect(Math.floor(player.x), Math.floor(player.y), player.w, player.h);
+          ctx.fillStyle = "#2a1c08";
+          ctx.fillRect(Math.floor(player.x) + 13, Math.floor(player.y) + 7, 3, 3);
+          ctx.fillRect(Math.floor(player.x) + 4, Math.floor(player.y) + player.h, 4, 4);
+          ctx.fillRect(Math.floor(player.x) + 13, Math.floor(player.y) + player.h, 4, 4);
+
+          if (!alive) {
+            ctx.fillStyle = "rgba(6, 10, 18, 0.72)";
+            ctx.fillRect(0, 96, canvas.width, 82);
+            ctx.fillStyle = "#ffe0a0";
+            ctx.font = "18px 'Zpix', monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(`${Math.floor(distance)} 米`, canvas.width / 2, 130);
+            ctx.fillStyle = "#9fb4d0";
+            ctx.font = "12px 'Zpix', monospace";
+            ctx.fillText("点画面重来", canvas.width / 2, 156);
+          }
+        }
+
+        function frame() {
+          gameRaf = requestAnimationFrame(frame);
+          if (document.hidden) return;
+          update();
+          draw();
+        }
+
+        function onKey(event) {
+          if (event.key === " " || event.key === "ArrowUp" || event.key === "Spacebar") {
+            event.preventDefault();
+            jump();
+          }
+        }
+
+        const onCanvasDown = (event) => {
+          event.preventDefault();
+          jump();
+        };
+        canvas.addEventListener("pointerdown", onCanvasDown);
+        document.addEventListener("keydown", onKey);
+        hud();
+        frame();
+        gameCleanup = () => {
+          document.removeEventListener("keydown", onKey);
+          canvas.removeEventListener("pointerdown", onCanvasDown);
+        };
+      }
+
+      // —— 贪吃蛇 ——
+
+      function startSnake() {
+        const prepared = prepareGameCanvas(360, 360);
+        if (!prepared) return;
+        const { canvas, ctx } = prepared;
+        const COLS = 15;
+        const ROWS = 15;
+        const CELL = 24;
+        const bestKey = "storyspark.game.snake.best";
+        let snake = [{ x: 7, y: 7 }, { x: 6, y: 7 }, { x: 5, y: 7 }];
+        let dir = { x: 1, y: 0 };
+        let queue = [];
+        let food = { x: 11, y: 7 };
+        let alive = true;
+        let acc = 0;
+        let step = 155;
+        let last = performance.now();
+        let best = readGameBest(bestKey);
+        let swipe = null;
+
+        showGamePad(true);
+        setGameTip("用下面的方向键、键盘方向键，或者在画面上滑动。");
+
+        gamePadHandler = (name) => {
+          if (name === "up") pushDir(0, -1);
+          else if (name === "down") pushDir(0, 1);
+          else if (name === "left") pushDir(-1, 0);
+          else if (name === "right") pushDir(1, 0);
+        };
+
+        function hud() {
+          setGameHud([
+            `长度 <b>${snake.length}</b>`,
+            `最高 <b>${best}</b>`,
+            alive ? "走着" : "撞了",
+          ]);
+        }
+
+        function pushDir(dx, dy) {
+          if (!alive) {
+            startGame("snake");
+            return;
+          }
+          const ref = queue.length ? queue[queue.length - 1] : dir;
+          if (ref.x === -dx && ref.y === -dy) return;
+          if (ref.x === dx && ref.y === dy) return;
+          if (queue.length >= 2) return;
+          queue.push({ x: dx, y: dy });
+        }
+
+        function dropFood() {
+          const free = [];
+          for (let y = 0; y < ROWS; y += 1) {
+            for (let x = 0; x < COLS; x += 1) {
+              if (!snake.some((part) => part.x === x && part.y === y)) free.push({ x, y });
+            }
+          }
+          if (free.length) food = free[Math.floor(Math.random() * free.length)];
+        }
+
+        function advance() {
+          if (queue.length) dir = queue.shift();
+          const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+          if (head.x < 0 || head.y < 0 || head.x >= COLS || head.y >= ROWS) {
+            return die();
+          }
+          if (snake.some((part, index) => index < snake.length - 1 && part.x === head.x && part.y === head.y)) {
+            return die();
+          }
+          snake.unshift(head);
+          if (head.x === food.x && head.y === food.y) {
+            step = Math.max(95, step - 4);
+            if (snake.length > best) {
+              best = snake.length;
+              writeGameBest(bestKey, best);
+            }
+            dropFood();
+            hud();
+          } else {
+            snake.pop();
+          }
+        }
+
+        function die() {
+          alive = false;
+          if (snake.length > best) {
+            best = snake.length;
+            writeGameBest(bestKey, best);
+          }
+          hud();
+          setGameTip("撞上了。点方向键或「重开」再来。");
+        }
+
+        function draw() {
+          ctx.fillStyle = "#0d1420";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.strokeStyle = "#1b2438";
+          ctx.lineWidth = 1;
+          for (let i = 1; i < COLS; i += 1) {
+            ctx.beginPath();
+            ctx.moveTo(i * CELL, 0);
+            ctx.lineTo(i * CELL, canvas.height);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(0, i * CELL);
+            ctx.lineTo(canvas.width, i * CELL);
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#ffd98a";
+          ctx.fillRect(food.x * CELL + 6, food.y * CELL + 6, CELL - 12, CELL - 12);
+
+          snake.forEach((part, index) => {
+            ctx.fillStyle = index === 0 ? "#6fd3c0" : "#2f8f7e";
+            ctx.fillRect(part.x * CELL + 2, part.y * CELL + 2, CELL - 4, CELL - 4);
+            if (index === 0) {
+              ctx.fillStyle = "#0d1420";
+              ctx.fillRect(part.x * CELL + 7, part.y * CELL + 7, 3, 3);
+              ctx.fillRect(part.x * CELL + 14, part.y * CELL + 7, 3, 3);
+            }
+          });
+
+          if (!alive) {
+            ctx.fillStyle = "rgba(6, 10, 18, 0.72)";
+            ctx.fillRect(0, 132, canvas.width, 78);
+            ctx.fillStyle = "#ffe0a0";
+            ctx.font = "18px 'Zpix', monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(`长度 ${snake.length}`, canvas.width / 2, 166);
+            ctx.fillStyle = "#9fb4d0";
+            ctx.font = "12px 'Zpix', monospace";
+            ctx.fillText("按方向键或「重开」再来", canvas.width / 2, 192);
+          }
+        }
+
+        function frame(now) {
+          gameRaf = requestAnimationFrame(frame);
+          const dt = Math.min(80, now - last);
+          last = now;
+          if (document.hidden) return;
+          if (alive) {
+            acc += dt;
+            if (acc >= step) {
+              acc = 0;
+              advance();
+            }
+          }
+          draw();
+        }
+
+        function onKey(event) {
+          const map = {
+            ArrowUp: [0, -1],
+            ArrowDown: [0, 1],
+            ArrowLeft: [-1, 0],
+            ArrowRight: [1, 0],
+          };
+          const dirPair = map[event.key];
+          if (!dirPair) return;
+          event.preventDefault();
+          pushDir(dirPair[0], dirPair[1]);
+        }
+
+        function onDown(event) {
+          swipe = { x: event.clientX, y: event.clientY };
+        }
+
+        function onUp(event) {
+          if (!swipe) return;
+          const dx = event.clientX - swipe.x;
+          const dy = event.clientY - swipe.y;
+          swipe = null;
+          if (Math.abs(dx) < 16 && Math.abs(dy) < 16) return;
+          if (Math.abs(dx) > Math.abs(dy)) pushDir(dx > 0 ? 1 : -1, 0);
+          else pushDir(0, dy > 0 ? 1 : -1);
+        }
+
+        document.addEventListener("keydown", onKey);
+        canvas.addEventListener("pointerdown", onDown);
+        canvas.addEventListener("pointerup", onUp);
+        hud();
+        gameRaf = requestAnimationFrame(frame);
+        gameCleanup = () => {
+          document.removeEventListener("keydown", onKey);
+          canvas.removeEventListener("pointerdown", onDown);
+          canvas.removeEventListener("pointerup", onUp);
+          gamePadHandler = null;
+        };
+      }
+
       function autoGrowTextarea(node) {
         if (!node) return;
         node.style.height = "auto";
@@ -9270,15 +10218,27 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         const diaryAskButton = document.getElementById("diaryAsk");
         if (diaryAskButton) diaryAskButton.addEventListener("click", () => askDiaryComment(todayDiaryKey()));
 
+        const gameBackButton = document.getElementById("gameBack");
+        if (gameBackButton) gameBackButton.addEventListener("click", exitGame);
+        const gameRestartButton = document.getElementById("gameRestart");
+        if (gameRestartButton) gameRestartButton.addEventListener("click", () => startGame(gameCurrent));
+        document.querySelectorAll("#gamePad [data-dir]").forEach((button) => {
+          button.addEventListener("click", () => {
+            if (typeof gamePadHandler === "function") gamePadHandler(button.dataset.dir);
+          });
+        });
+
         document.addEventListener("keydown", (event) => {
           if (event.key !== "Escape") return;
           const chat = document.getElementById("appChat");
           const novel = document.getElementById("appNovel");
           const diary = document.getElementById("appDiary");
+          const games = document.getElementById("appGames");
           const anyOpen =
             (chat && !chat.classList.contains("app-hide")) ||
             (novel && !novel.classList.contains("app-hide")) ||
-            (diary && !diary.classList.contains("app-hide"));
+            (diary && !diary.classList.contains("app-hide")) ||
+            (games && !games.classList.contains("app-hide"));
           if (anyOpen) closeAppWindow();
         });
       }
