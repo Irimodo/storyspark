@@ -2,11 +2,39 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="theme-color" content="#fff8ec" />
     <title>storyspark</title>
     <link rel="stylesheet" href="assets/tailwind.css" />
     <style>
+      html {
+        /* 横屏时 iOS 会自作主张把字号放大，锁掉 */
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+      }
+
+      /* 手机上连点两下会被当成“双击放大”，玩跑酷按住方向键最容易触发：
+         一下放大、再一下缩小。manipulation 只关掉双击缩放，滑动和双指缩放照旧。 */
+      button,
+      input,
+      textarea,
+      select,
+      a,
+      canvas,
+      .ss-app,
+      .app-window {
+        touch-action: manipulation;
+      }
+
+      /* iOS 只有在字号 ≥16px 时点输入框才不会把整页顶大 */
+      @media (pointer: coarse) {
+        input,
+        textarea,
+        select {
+          font-size: 16px !important;
+        }
+      }
+
       /* Zpix by SolidZORO; see the project license for educational-use terms. */
       @font-face {
         font-family: "Zpix";
