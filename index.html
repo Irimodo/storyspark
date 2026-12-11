@@ -408,48 +408,6 @@
         transform: translateY(-1px);
       }
 
-      /* —— 双模式交互（现实聊聊 / 一起编剧情）—— */
-      .mode-row {
-        gap: 6px;
-      }
-
-      .mode-switch-btn,
-      .genre-btn {
-        padding: 4px 10px;
-        font-size: 12px;
-        line-height: 1.45;
-        color: #3f3a2f;
-        background: #fffdf8;
-        border: 2px solid #75b7a5;
-        box-shadow: 2px 2px 0 #263b43;
-        cursor: pointer;
-        transition: transform 120ms ease, background-color 120ms ease, color 120ms ease;
-      }
-
-      .mode-switch-btn:hover,
-      .genre-btn:hover {
-        transform: translateY(-1px);
-        background: #f1faf5;
-      }
-
-      .mode-switch-btn.is-active,
-      .genre-btn.is-active {
-        color: #123f38;
-        background: #cdeee0;
-      }
-
-      .mode-label {
-        font-size: 12px;
-        font-weight: 700;
-        line-height: 1.5;
-        color: #5f5a4e;
-      }
-
-      .genre-btn {
-        font-size: 11px;
-        padding: 3px 9px;
-      }
-
       /* —— 故事卡双版本切换 —— */
       .version-tab {
         padding: 5px 12px;
@@ -1100,17 +1058,6 @@
           <p id="stageAction" class="mt-2 hidden text-sm italic leading-relaxed text-amber-100/70"></p>
           <div id="dialogueText" class="mt-3 min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap text-base leading-relaxed text-white sm:mt-4 sm:text-xl sm:leading-8" aria-atomic="true"></div>
           <div id="gameControls" class="mt-2 hidden shrink-0" onclick="event.stopPropagation()">
-            <div id="modeSwitcher" class="mode-row mb-2 hidden flex-wrap items-center gap-2" aria-label="聊天模式">
-              <span class="mode-label">想怎么聊</span>
-              <button id="modeRealityButton" type="button" class="mode-switch-btn is-active" data-mode="reality" aria-pressed="true">💬 现实聊聊</button>
-              <button id="modeStoryButton" type="button" class="mode-switch-btn" data-mode="story" aria-pressed="false">🎭 一起编剧情</button>
-            </div>
-            <div id="genrePicker" class="mode-row mb-2 hidden flex-wrap items-center gap-2" aria-label="剧情题材">
-              <span class="mode-label">挑个世界</span>
-              <button type="button" class="genre-btn" data-genre="fantasy">奇幻冒险</button>
-              <button type="button" class="genre-btn" data-genre="wuxia">古风江湖</button>
-              <button type="button" class="genre-btn" data-genre="apocalypse">末日小队</button>
-            </div>
             <p id="inputHint" class="mb-1.5 text-xs leading-relaxed text-amber-100/80 sm:text-sm"></p>
             <div id="quickChips" class="mb-2 hidden flex-wrap gap-1.5" aria-label="快捷灵感词"></div>
             <form id="messageForm" class="flex items-end gap-2">
@@ -1517,11 +1464,6 @@
           // —— 第 4 项：RCT 过程性测评用的结构化状态 ——
           // 心情晴雨表：{ 1: 3, 2: 4, ... }，只存 1–5 的整数分，不存任何文字。
           weeklyMoodScores: {},
-          // 本周结尾交互模式：reality（现实聊聊） / story（一起编剧情）
-          interactionMode: "",
-          storyGenre: "",
-          // 每周最终用过的模式与题材（周次 -> { mode, genre }），供过程指标汇总
-          weeklyInteractionModes: {},
           // 脚手架使用计数（只记次数，不记内容）
           scaffoldStats: { quickChipClicks: 0, sparkExpansions: 0 },
           // 各周自由对话总轮次
@@ -3291,8 +3233,6 @@
       applyPartnerPresence();
 
       // —— 过程性测评状态的白名单校验：只收数字、只收合法键，任何文字都不进存档 ——
-      const INTERACTION_MODES = new Set(["reality", "story"]);
-      const STORY_GENRE_KEYS = new Set(["fantasy", "wuxia", "apocalypse"]);
 
       function sanitizeWeeklyMoodScores(value) {
         const result = {};
@@ -3303,21 +3243,6 @@
           if (!Number.isInteger(weekNumber) || weekNumber < 1 || weekNumber > 6) return;
           if (!Number.isInteger(scoreNumber) || scoreNumber < 1 || scoreNumber > 5) return;
           result[String(weekNumber)] = scoreNumber;
-        });
-        return result;
-      }
-
-      function sanitizeWeeklyInteractionModes(value) {
-        const result = {};
-        if (!value || typeof value !== "object" || Array.isArray(value)) return result;
-        Object.entries(value).forEach(([week, entry]) => {
-          const weekNumber = Number(week);
-          if (!Number.isInteger(weekNumber) || weekNumber < 1 || weekNumber > 6) return;
-          if (!entry || typeof entry !== "object") return;
-          const mode = INTERACTION_MODES.has(entry.mode) ? entry.mode : "";
-          if (!mode) return;
-          const genre = mode === "story" && STORY_GENRE_KEYS.has(entry.genre) ? entry.genre : "";
-          result[String(weekNumber)] = { mode, genre };
         });
         return result;
       }
@@ -3432,9 +3357,6 @@
             : [],
           // —— 过程性测评字段：全部按白名单清洗，读不到就回落到初始值 ——
           weeklyMoodScores: sanitizeWeeklyMoodScores(value.weeklyMoodScores),
-          interactionMode: INTERACTION_MODES.has(value.interactionMode) ? value.interactionMode : "",
-          storyGenre: STORY_GENRE_KEYS.has(value.storyGenre) ? value.storyGenre : "",
-          weeklyInteractionModes: sanitizeWeeklyInteractionModes(value.weeklyInteractionModes),
           scaffoldStats: sanitizeScaffoldStats(value.scaffoldStats),
           metaChatTurnsByWeek: sanitizeCountMap(value.metaChatTurnsByWeek),
           week6BoundaryChoice: ["K1", "K2", "K3"].includes(value.week6BoundaryChoice) ? value.week6BoundaryChoice : "",
@@ -3515,141 +3437,6 @@
       };
       let sparkIdleTimer = 0;
 
-      // —— 修改二：平行时空剧情共创 ——
-      // 三个题材共用同一套「世界设定」，每个题材给每周一句两句话的微情境开头。
-      const STORY_GENRES = {
-        fantasy: { label: "奇幻冒险", emoji: "🐉" },
-        wuxia: { label: "古风江湖", emoji: "⚔️" },
-        apocalypse: { label: "末日小队", emoji: "🛡️" },
-      };
-
-      const STORY_CO_CREATE_STARTERS = {
-        1: {
-          // 发现闪光点：队伍遇到旧机关/暗门，大家都看武力高的人，主角平时爱琢磨冷门小技巧
-          fantasy: "我们在一座塌了半边的古塔里，石门自己落了下来，锁舌卡得死死的。所有人都回头看向队里力气最大的阿岩，我蹲在门边，忽然想起旧书摊上见过的一张机关图。",
-          wuxia: "客栈后院的地窖口从上面被人锁住了，铁锁锈得发黑。同行几个都盯着使刀的那位师兄，我摸着门框上的木楔，觉得以前这地方是个货栈。",
-          apocalypse: "补给站的安全门卡在最后半格，风沙已经从缝里灌进来了。队里最能打的那个人举着撬棍，我盯着门边那排小铆钉，越看越眼熟。",
-        },
-        2: {
-          // 心底小孤单：夜里守夜，想起远方亲人，在随身本子上写一句没寄出的话
-          fantasy: "夜里营地只剩一堆将熄的火，其他人都睡熟了。轮到我守夜，我把随身的小本子摊在膝盖上，想起很远很远的家里那盏灯。",
-          wuxia: "客栈的灯都灭了，我守着窗，听着楼下马厩的响动。摸出怀里那支没水的笔，在账本背面蹭了蹭，忽然很想给家里留一句话。",
-          apocalypse: "安全屋的铁门只拉了一半，外面的风一直在响。守夜的时候我翻开随身的本子，那页干净的纸，好像一直在等一句话。",
-        },
-        3: {
-          // 身边小温暖：赶路又冷又饿，平时话不多的队友悄悄塞了半块干粮/暖手炉
-          fantasy: "雪岭走到第三天，我的干粮早就吃完了，手指冻得扣不上扣子。一直没怎么说话的老周从我旁边走过去，顺手往我包里塞了半块硬饼。",
-          wuxia: "连夜赶路，脚底板磨得发烫。走在我后面那位不爱说话的师姐，忽然把一个还温着的暖手炉塞进我袖子里，什么都没说就往前走了。",
-          apocalypse: "车队在废城外面停了半宿，我冷得牙齿发抖。队里那个平时不吭声的修理工往我手里塞了半块压缩饼干，转身就去检查车胎了。",
-        },
-        4: {
-          // 勇敢开口：发现补给箱/秘境入口但人手不够，队友还在犹豫
-          fantasy: "崖壁后面露出一个被藤蔓遮住的洞口，里面隐约有光。可队里只剩三个人，谁都没动，我们缺一个人手。",
-          wuxia: "塌了一半的楼里压着一只上锁的旧箱子，撬棍还差一个人按住。大家都在门口站着，谁也没先说要不要试试。",
-          apocalypse: "废弃仓库最里面堆着一整箱罐头，只是入口被货架卡住了。人手明显不够，队友互相看了看，还在犹豫。",
-        },
-        5: {
-          // 澄清误会：为了修装备/探路错过集合，队长以为你在偷懒
-          fantasy: "为了修好那张断了的弓，我在树后多待了一刻钟，回去时队伍已经集合完了。队长的脸沉下来，第一句话就是「你去哪儿躲清闲了」。",
-          wuxia: "探路的时候我绕到山脊后面看清了岔道，回来时已经过了约定的时辰。师兄抱着刀站在路口，眼神像在打量一个偷懒的人。",
-          apocalypse: "车队出发前我发现刹车线磨得只剩一丝，钻到车底弄了半天。等我爬出来，所有人都已经上车，队长的对讲机里第一句就是「你又跑哪去了」。",
-        },
-        6: {
-          // 温暖回音：旅程快结束，要把最想留给自己的一句话刻在信物上
-          fantasy: "古塔的最顶层，队伍要各自在石壁上留一句话再走。轮到我的时候，凿子有点凉，我想了很久。",
-          wuxia: "出关前一夜，师兄把一枚旧铜牌递给我，说背面可以刻一行字。火光照着刀面，我捏着那把小刻刀，忽然不知道刻什么好。",
-          apocalypse: "撤离的车已经在楼下等，队长说每人在车门内侧刻一句，留给下一个用这辆车的人。我把刻刀抵在铁皮上，停住了。",
-        },
-      };
-
-      // 剧情模式下输入框下方的接龙短语：一句话就是一个动作，点一下就能继续
-      const STORY_CO_CREATE_CHIPS = {
-        1: ["先看看那扇门", "我来试试看", "我记得见过这个", "谁身上带了工具"],
-        2: ["就写：我还好", "想跟家里说一声", "写了半句就停了", "写完又划掉了"],
-        3: ["我先愣了一下", "把水递回去", "小声说了句谢", "下次我也带点吃的"],
-        4: ["算我一个", "我先去看看", "有个办法，要听吗", "缺人我来补"],
-        5: ["其实我刚才……", "我不是在偷懒", "你听我说完这句", "我怕越说越像借口"],
-        6: ["就刻这一句", "想好了，不改了", "这句留给我自己", "刻完就赶路"],
-      };
-
-      function getStoryOpening(week, genre) {
-        return STORY_CO_CREATE_STARTERS[week]?.[genre] || "";
-      }
-
-      function rememberInteractionChoice() {
-        const week = String(gameState.week || 1);
-        const mode = gameState.interactionMode === "story" ? "story" : "reality";
-        if (!gameState.weeklyInteractionModes || typeof gameState.weeklyInteractionModes !== "object") {
-          gameState.weeklyInteractionModes = {};
-        }
-        gameState.weeklyInteractionModes[week] = {
-          mode,
-          genre: mode === "story" ? gameState.storyGenre || "" : "",
-        };
-      }
-
-      function updateInteractionModeUi() {
-        const storyMode = gameState.interactionMode === "story";
-        const realityButton = document.getElementById("modeRealityButton");
-        const storyButton = document.getElementById("modeStoryButton");
-        if (realityButton) {
-          realityButton.classList.toggle("is-active", !storyMode);
-          realityButton.setAttribute("aria-pressed", String(!storyMode));
-        }
-        if (storyButton) {
-          storyButton.classList.toggle("is-active", storyMode);
-          storyButton.setAttribute("aria-pressed", String(storyMode));
-        }
-        const picker = document.getElementById("genrePicker");
-        if (picker) {
-          const show = storyMode && gameState.phase === "freeInput";
-          picker.classList.toggle("hidden", !show);
-          if (show) picker.classList.add("flex");
-        }
-        if (picker) {
-          picker.querySelectorAll("[data-genre]").forEach((button) => {
-            button.classList.toggle("is-active", button.dataset.genre === gameState.storyGenre);
-          });
-        }
-      }
-
-      function setInteractionMode(mode) {
-        const next = mode === "story" ? "story" : "reality";
-        gameState.interactionMode = next;
-        if (next === "reality") {
-          gameState.storyGenre = "";
-        }
-        rememberInteractionChoice();
-        recordEvent("interaction_mode_switched", { week: gameState.week, mode: next });
-        updateInteractionModeUi();
-        renderQuickChips(gameState.week);
-        interactionStatus.textContent = next === "story"
-          ? "先挑一个世界，小星会给你一个开头，你用主角的口吻往下接就行。"
-          : "";
-        persistGameState();
-      }
-
-      function chooseStoryGenre(genre) {
-        if (!STORY_GENRES[genre]) return;
-        gameState.interactionMode = "story";
-        gameState.storyGenre = genre;
-        rememberInteractionChoice();
-        const opening = getStoryOpening(gameState.week, genre);
-        const partnerName = gameState.partnerName || "小星";
-        recordEvent("story_cocreate_genre_selected", { week: gameState.week, genre });
-        if (opening) {
-          appendDialogueHistory(partnerName, resolveLineText(opening), `w:${gameState.week}:cocreate:${genre}`);
-          // 把开头放进聊天上下文，小星下一轮才知道要顺着哪个世界往下接
-          chatHistory.push({ role: "assistant", content: opening });
-          renderGameLine({ speaker: "小星", text: opening, showPartner: true });
-        }
-        interactionStatus.textContent = "用主角的口吻接一两句就好，不用写长。";
-        updateInteractionModeUi();
-        renderQuickChips(gameState.week);
-        document.getElementById("childInput")?.focus();
-        persistGameState();
-      }
-
       function clearSparkIdleHint() {
         window.clearTimeout(sparkIdleTimer);
         sparkIdleTimer = 0;
@@ -3673,11 +3460,7 @@
       function renderQuickChips(weekNumber) {
         const container = document.getElementById("quickChips");
         if (!container) return;
-        const storyMode = gameState.interactionMode === "story" && gameState.phase === "freeInput";
-        // 剧情模式还没选题材时先不给胶囊，免得给的是上一套现实提问
-        const chips = storyMode
-          ? (gameState.storyGenre ? (STORY_CO_CREATE_CHIPS[weekNumber] || []) : [])
-          : (WEEKLY_QUICK_CHIPS[weekNumber] || []);
+        const chips = WEEKLY_QUICK_CHIPS[weekNumber] || [];
         container.replaceChildren();
         if (chips.length === 0) {
           container.classList.add("hidden");
@@ -3700,7 +3483,6 @@
             gameState.scaffoldStats.quickChipClicks = Math.max(0, Number(gameState.scaffoldStats.quickChipClicks) || 0) + 1;
             recordEvent("quick_chip_clicked", {
               week: gameState.week,
-              mode: gameState.interactionMode === "story" ? "story" : "reality",
               chipIndex: chips.indexOf(word),
             });
             // 点一下就等于说完这句话并发送，不再要求孩子去按“发送”
@@ -3733,21 +3515,14 @@
         const canFinishMeta = freeInput && Boolean(gameState.week1InputMode) && gameState.validMetaInput && (gameState.metaChatTurns || 0) >= 1;
         document.getElementById("finishMetaChatButton").classList.toggle("hidden", !canFinishMeta);
         if (freeInput) {
-          const storyMode = gameState.interactionMode === "story";
           let promptText;
-          if (storyMode) {
-            promptText = gameState.storyGenre
-              ? "用主角的口吻往下接一两句就行，不用写长。"
-              : "先挑一个世界，小星会给你一个开头。";
-          } else if (canFinishMeta) {
+          if (canFinishMeta) {
             promptText = "还可以再多聊一两句，或者点下面按钮继续看结局";
           } else {
             promptText = week.week1InputPrompts?.[gameState.week1InputMode] || week.inputPlaceholder || "写下你想说的话……";
           }
           document.getElementById("inputHint").textContent = promptText;
-          document.getElementById("childInput").placeholder = storyMode
-            ? "用主角的口吻接着写……"
-            : promptText;
+          document.getElementById("childInput").placeholder = promptText;
           renderQuickChips(gameState.week);
           scheduleSparkIdleHint();
         } else {
@@ -3757,14 +3532,6 @@
           document.getElementById("quickChips").classList.add("hidden");
           clearSparkIdleHint();
         }
-        // 双模式切换只在自由输入、且这一周有话题要回应时出现
-        const showModeSwitcher = freeInput && Boolean(gameState.week1InputMode);
-        const modeSwitcher = document.getElementById("modeSwitcher");
-        if (modeSwitcher) {
-          modeSwitcher.classList.toggle("hidden", !showModeSwitcher);
-          if (showModeSwitcher) modeSwitcher.classList.add("flex");
-        }
-        updateInteractionModeUi();
         document.getElementById("nextWeekButton").classList.toggle(
           "hidden",
           gameState.phase !== "ending" || gameState.week >= 6,
@@ -4165,9 +3932,6 @@
         if (/^INPUT_\d$/.test(target)) {
           gameState.week1InputMode = target;
           gameState.phase = "freeInput";
-          // 默认就是「现实聊聊」，先把本周的模式记下来，后面切成剧情共创会覆盖
-          if (!gameState.interactionMode) gameState.interactionMode = "reality";
-          rememberInteractionChoice();
           applyPhaseVisibility();
           document.getElementById("childInput")?.focus();
           persistGameState();
@@ -4208,8 +3972,6 @@
         const week = WEEKLY_SCRIPTS[gameState.week];
         const summary = getWeek1ChoiceSummary();
         const inputPrompt = week.week1InputPrompts?.[gameState.week1InputMode] || week.inputPlaceholder || "关于你的事情";
-        const storyMode = gameState.interactionMode === "story" && Boolean(gameState.storyGenre);
-        const genreLabel = storyMode ? (STORY_GENRES[gameState.storyGenre]?.label || "") : "";
         return [
           buildStoryPersonaRules(),
           "",
@@ -4217,12 +3979,6 @@
           `孩子刚刚回答的问题是：「${inputPrompt}」。`,
           summary ? `他这一周做过的选择：${summary}。能自然接上就用半句带过，接不上就当不知道，不要为了引用而引用。` : "",
           week.metaGuidance ? `这一段落想去的方向：${week.metaGuidance}` : "",
-          storyMode
-            ? `【现在是「一起编剧情」模式】题材是「${genreLabel}」，孩子正用主角的口吻往下编故事。你要顺着他已经给出的设定接龙 1 到 2 句，只把画面或动作往前推一点点，不抢剧情、不替他做决定、不跳出故事解释这是在练习。他说的是故事里的人和事，不要把它当成他真实的经历来安慰。`
-            : "【现在是「现实聊聊」模式】他讲的是自己身边的事，按平时那样接话就好。",
-          storyMode
-            ? "剧情模式下同样遵守：不打比方、不复读他刚说的句子、不出现 emoji，总共不超过 80 字。"
-            : "",
           "长度：1 到 3 句，总共 80 字以内。开头不要复述他的话，不要总结，不要评价“你的感受很真实”，结尾不要硬塞一个问题。",
         ].filter(Boolean).join("\n");
       }
@@ -4719,9 +4475,6 @@
         gameState.eventCgCharacter = "";
         gameState.currentNode = "";
         gameState.metaChatTurns = 0;
-        // 每周默认回到「现实聊聊」，上周用过的模式与题材已记进 weeklyInteractionModes
-        gameState.interactionMode = "";
-        gameState.storyGenre = "";
         chatHistory = [];
         roundCount = 0;
         sessionState = {
@@ -5043,7 +4796,6 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             }
             gameState.metaChatTurnsByWeek[String(gameState.week)] =
               Math.max(0, Number(gameState.metaChatTurnsByWeek[String(gameState.week)]) || 0) + 1;
-            if (gameState.interactionMode) rememberInteractionChoice();
             const replyLine = { speaker: "小星", text: reply, showPartner: false };
             appendDialogueHistory(gameState.partnerName, resolveLineText(reply), `w1in:ai:${gameState.metaChatTurns}:${Date.now()}`);
             chatHistory.push(
@@ -7317,30 +7069,9 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       // 过程指标汇总：只由已清洗过的结构化字段拼出来，不含任何文本
       function buildProcessMetrics() {
         const weeklyMoodScores = sanitizeWeeklyMoodScores(gameState.weeklyMoodScores);
-        const weeklyInteractionModes = sanitizeWeeklyInteractionModes(gameState.weeklyInteractionModes);
-        const currentWeekKey = String(gameState.week || 1);
-        if (gameState.interactionMode && !weeklyInteractionModes[currentWeekKey]) {
-          weeklyInteractionModes[currentWeekKey] = {
-            mode: gameState.interactionMode === "story" ? "story" : "reality",
-            genre: gameState.interactionMode === "story" ? gameState.storyGenre || "" : "",
-          };
-        }
-        const interactionMode = {};
-        const storyGenre = {};
-        Object.keys(weeklyInteractionModes)
-          .sort((a, b) => Number(a) - Number(b))
-          .forEach((weekKey) => {
-            const entry = weeklyInteractionModes[weekKey];
-            interactionMode[weekKey] = entry.mode;
-            if (entry.mode === "story") {
-              storyGenre[weekKey] = entry.genre ? (STORY_GENRES[entry.genre]?.label || entry.genre) : "未选题材";
-            }
-          });
         const stats = sanitizeScaffoldStats(gameState.scaffoldStats);
         return {
           weeklyMoodScores,
-          interactionMode,
-          storyGenre,
           scaffoldUsage: {
             quickChipClicks: stats.quickChipClicks,
             sparkExpansions: stats.sparkExpansions,
@@ -7367,7 +7098,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
                   starCount: appData.stars,
                 }
               : null,
-            // 纵向过程性测评：晴雨表分数、每周末尾的模式与题材、脚手架使用量、第 6 周边界选择
+            // 纵向过程性测评：晴雨表分数、脚手架使用量、第 6 周边界选择
             processMetrics: buildProcessMetrics(),
             privacy: "日志仅含事件时间、类型和必要的非文本指标；不包含昵称、自由文本输入或完整聊天记录。",
             events: appData.events || [],
@@ -7487,13 +7218,6 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           const moodButton = event.target instanceof Element ? event.target.closest("[data-mood-score]") : null;
           if (!moodButton) return;
           submitMoodCheckin(moodButton.dataset.moodScore);
-        });
-        document.getElementById("modeRealityButton").addEventListener("click", () => setInteractionMode("reality"));
-        document.getElementById("modeStoryButton").addEventListener("click", () => setInteractionMode("story"));
-        document.getElementById("genrePicker").addEventListener("click", (event) => {
-          const genreButton = event.target instanceof Element ? event.target.closest("[data-genre]") : null;
-          if (!genreButton) return;
-          chooseStoryGenre(genreButton.dataset.genre);
         });
         document.getElementById("storyCardVersionTabs").addEventListener("click", (event) => {
           const tab = event.target instanceof Element ? event.target.closest("[data-version]") : null;
