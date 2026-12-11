@@ -1031,14 +1031,16 @@
 
       .chat-avatar {
         flex: 0 0 auto;
-        display: grid;
-        place-items: center;
+        display: block;
         width: 30px;
         height: 30px;
-        font-size: 12px;
-        color: #ffe0a0;
-        background: #10352f;
+        background-color: #fff9eb;
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAaCAIAAAAmKNuZAAAEH0lEQVR42q1Vb2hbVRT/nRdd2tdp15mUBk3zySSEpsKokM6unc7ErUZYXb/4B0oRttW0rA0iGSIWwa1+kcjajQlzbDT9FJeBoY4kQ7p1JLIgbCk1L9+yIilr2NqyvuQV6/XDfXlLShURDy/w7n3n/HLO73fuucSUFQB/bm3N/TS7mFlwONtec3t26fX4R9tUlJVc9np0dps/cbips2fX8lmXzZCSiqFEOhaZAZDLP0hGw9Uond5+q6W1yWwOBsYAcH8An3z7HUckpqzIq49e7Thwznc4JRVdNgOAkakbAD54s8NlM5iMDRpcZD4PIJRIn/MdNhkbIvN5l80wMnUjFpl50fmKCqelBiAlFfu6LABABMZUGKKaUhkDUeHhE75KScVGi913+jQAAYDD2aZ5clA1fhvKvzABQM+R3lAizVkwGRt2QGFMfap2TM27eWqhRPqot5dvPwNA0OlikRlP3/t9Xcc4lrGxTew6BECev7mymtFKtrx9CsDjpaX1+9cAmJp3QypOBic4cU+VPXNyQGWd6Pn2d1usNi2P5Zy0fu8HjlUnijxXpSTL8zdX1hYKD5+kpOIOyobHjxn3OMWuQ/p6kctARAADQyEnNZnNdfUiqKbi5Zy0fv9a/xfhHZQ97vU2ud/RXIkYGEGjkYGheqUqv5yTpMTV38qGp8qu5bOd3n6ORQQiuhWPF6QcCGCVp4JcLslz8bhSkhmIiFpsdnr54Fo+u6koAITfM/dCiXS3201EXIe5WGx4NHBl6puyLLNKLmqNRJcvXBweDQQDY2DqXrfbDeBOPAZAuB6dnQxOEAFgvNkWMwu89R8vLWk9Q+oP5y9N869qAwFENODzJ6PhTUUhh7n5bvp2nShyIngwP9s9HjcApvYhp47NxeLJaHjA5+eeTWazvl4EUbtj3930bXKYmzOLvwIoSFl9PgdAsVhbrDZS81HjXTbDQd9XmlAFSeLOADjpX586MeDzC5pSNaYWyQDq8bzVaLG7Bj/Tiq5SGIrFWhPHi9WLDWBMKckA9PUiVeDKsnz5wkXuetTba7LaOBTvZO7M/77dsS8WmaHJcT+Ak/4xIo1cTrzasipnVQNB9SFilbdbsVgyGg5MfS8MDp04f2laKclQVSKimulEWvVMJYX3puatyBvJaLjT2y/odIK4Z+/HH30YDIyVS3Klw4hVgkCVd97HVEMcgD8YOBs9R3q3D/cBn7/FZgdjpFVOxLRl5ZhpO2V5g095bQToxj//FEDH/v1bwrPvDQ5ReeOlF/Y+ZzCq57bqxFdAQSQUpOz0lavHh8YOvP7GyJdntl893OTVR7/M3xkeDfCLotFidzjbrJZW/jWXf8APzFo+G0qkJ4MTVkurNul2gKu2n6M/8uBt5nC2dXs8ul0735x/C/ffTMD/an8BVhL2pIgna4EAAAAASUVORK5CYII=");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: 100% 100%;
         border: 2px solid #081f1c;
+        image-rendering: pixelated;
       }
 
       .chat-bubble {
@@ -1176,8 +1178,7 @@
 
       .novel-ask .chat-avatar {
         margin-top: 2px;
-        color: #ffe0a0;
-        background: #4a3216;
+        background-color: #4a3216;
         border-color: #2a1c08;
       }
 
@@ -1629,11 +1630,7 @@
       }
 
       .diary-comment .chat-avatar {
-        width: 28px;
-        height: 28px;
-        font-size: 11px;
-        color: #dbe6f3;
-        background: #263a52;
+        background-color: #263a52;
         border-color: #101d2c;
       }
 
@@ -2212,7 +2209,7 @@
           <img id="eventCgBack" alt="" aria-hidden="true" />
           <img id="eventCgImage" alt="" class="h-full w-full object-cover" />
         </div>
-        <img id="characterSprite" decoding="async" src="男生素材/男生立绘.webp" alt="小星" class="vn-character absolute z-[2] object-cover object-top" onerror="handleSpriteError(this)" />
+        <img id="characterSprite" decoding="async" src="男生素材/男生立绘.webp" alt="角色立绘" class="vn-character absolute z-[2] object-cover object-top" onerror="handleSpriteError(this)" />
         <div id="choicePanel" class="absolute bottom-[31%] left-1/2 z-10 hidden w-[min(90%,620px)] -translate-x-1/2 flex-col gap-3"></div>
         <div id="endingBanner" class="absolute left-1/2 top-[18%] z-10 hidden w-[min(90%,760px)] -translate-x-1/2 bg-transparent px-5 py-4 text-center text-base font-bold leading-relaxed text-amber-100 sm:text-xl" role="status"></div>
         <div id="safetyPanel" class="absolute inset-x-4 top-[18%] z-20 mx-auto hidden max-w-xl rounded-3xl border-2 border-rose-300 bg-rose-950/95 p-5 text-center text-white shadow-2xl sm:p-7" role="alert">
@@ -2338,7 +2335,7 @@
       <section class="storybook-shadow my-auto max-h-[94vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-white bg-[#fffdf8] p-5 sm:rounded-[2.5rem] sm:p-8">
         <div class="mb-5 text-center">
           <h2 id="setupTitle" class="text-2xl font-black text-amber-900 sm:text-3xl">序章 · 开始新的星轨</h2>
-          <p class="mt-2 text-sm leading-relaxed text-stone-500">给你的搭子取个名字，再选一个想进入的周次。</p>
+          <p class="mt-2 text-sm leading-relaxed text-stone-500">给你的搭子取个名字（不填也行），再选一个想进入的周次。</p>
         </div>
         <form id="setupForm" class="space-y-4">
           <fieldset>
@@ -2356,7 +2353,7 @@
           </fieldset>
           <div>
             <label for="partnerNameInput" class="mb-1.5 block text-sm font-bold text-stone-700">请给你的平行时空新搭子取个名字吧</label>
-            <input id="partnerNameInput" type="text" maxlength="24" placeholder="小星" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
+            <input id="partnerNameInput" type="text" maxlength="24" placeholder="给它取个名字" class="w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none focus:border-amber-400 focus:ring-4 focus:ring-amber-100" />
           </div>
           <div>
             <label for="childNickname" class="mb-1.5 block text-sm font-bold text-stone-700">请告诉我们你想被叫什么</label>
@@ -2559,10 +2556,10 @@
       </div>
       <form id="novelForm" class="app-composer">
         <div class="app-composer-inner">
-          <textarea id="novelInput" rows="1" maxlength="1200" placeholder="你写一句，小星顺着接……"></textarea>
+          <textarea id="novelInput" rows="1" maxlength="1200" placeholder="你写一句，它顺着接……"></textarea>
           <div class="novel-actions">
             <button type="submit" id="novelWrite" class="app-send">写进去</button>
-            <button type="button" id="novelContinue" class="app-btn is-accent">小星接</button>
+            <button type="button" id="novelContinue" class="app-btn is-accent">接一段</button>
           </div>
         </div>
       </form>
@@ -5285,7 +5282,7 @@
         return [
           buildStoryPersonaRules(),
           "",
-          "【这一轮的特殊情况】这不是 JSON 对话，而是故事里小星开口说的一句话：只输出纯文本正文，不要 JSON、不要引号、不要“小星：”这样的前缀。",
+          "【这一轮的特殊情况】这不是 JSON 对话，而是故事里角色开口说的一句话：只输出纯文本正文，不要 JSON、不要引号、不要“名字：”这样的前缀。",
           `孩子刚刚回答的问题是：「${inputPrompt}」。`,
           summary ? `他这一周做过的选择：${summary}。能自然接上就用半句带过，接不上就当不知道，不要为了引用而引用。` : "",
           week.metaGuidance ? `这一段落想去的方向：${week.metaGuidance}` : "",
@@ -7191,7 +7188,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             headers: { Authorization: `Bearer ${config.apiKey}` },
           });
         } catch (error) {
-          throw new Error(`小星那边好像没信号（${error.message}），再点一次发送试试。`);
+          throw new Error(`这边好像没信号（${error.message}），再点一次发送试试。`);
         }
         if (!response.ok) {
           throw new Error("故事伙伴现在还没连上，等一下再看看。");
@@ -7376,7 +7373,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           }
         }
         if (!response) {
-          const noSignal = new Error(`小星那边好像没信号（${lastError?.message || "网络断开"}），再点一次发送试试。`);
+          const noSignal = new Error(`这边好像没信号（${lastError?.message || "网络断开"}），再点一次发送试试。`);
           noSignal.switchProvider = true;
           throw noSignal;
         }
@@ -7743,7 +7740,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "2. 不写“心里某某了一下”“心里空了一块”“胸口像压着什么”“整个人像被抽走了”。孩子的心不长这样。",
           "3. 只说事、说白话：他说了什么、做了什么，你怎么看。“他说得这么直接啊”比“这句话像一块石头压在你心上”好；“你一整天都没什么劲”比“心里被挖走一块”好。",
           "4. 一句话如果非要用比喻才说得出来，就说明这句不必说。换一句，或者干脆不说。",
-          "5. 夸人的比喻同样禁止：“你像一颗小星星”“你的心很软”“你是一束光”都不要。夸得越像诗，孩子越知道对面不是人。",
+          "5. 夸人的比喻同样禁止：“你像一颗星星”“你的心很软”“你是一束光”都不要。夸得越像诗，孩子越知道对面不是人。",
           "6. 孩子自己用了比喻时，可以顺着他的词说一次（他说“像坐牢”，你可以说“跟坐牢一样啊”），但不要接着往下造新的。",
           "",
           "【照着这个感觉写】每条都是：孩子说的 / 不像人的写法 / 像人的写法。只学感觉，不要照抄。",
@@ -7805,7 +7802,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "【输出格式】每次只输出一个 JSON 对象，不要 Markdown、代码围栏或 JSON 以外的文字。字段按这个顺序写：",
           '{"noticed":"孩子这句话里明确说出的事实，尽量用孩子原话，不加推测","mode":"listen|ask|offer|safe","rabbit_emotion":"happy|shy|sad|angry|surprised|default","rabbit_reply":"回应孩子刚才说的内容","ask_emotion_check":false,"question_for_child":"可为空；只有 mode 为 ask 或 safe 时才写，且只写一个问题","ready_for_card":false}',
           "rabbit_emotion 只允许 happy、shy、sad、angry、surprised、default，选择故事伙伴此刻最贴近的情绪；立绘保持静止站立，不随情绪变化。ask_emotion_check 固定为 false。rabbit_reply 和 question_for_child 不要重复提问。",
-          "注意：聊天记录里小星说过的话是纯文本，那是显示给孩子看的样子，不是你要照抄的格式。你这一轮照样只输出一个 JSON 对象，第一个字符是 {，最后一个字符是 }。",
+          "注意：聊天记录里它说过的话是纯文本，那是显示给孩子看的样子，不是你要照抄的格式。你这一轮照样只输出一个 JSON 对象，第一个字符是 {，最后一个字符是 }。",
           "就算孩子只说了一个字、就算你不知道该说什么，也要输出 JSON，字段可以写得很简单，但不要直接开口说话。",
           "如果素材已经足以写成一则完整、积极且尊重孩子表达的微故事，可将 ready_for_card 设为 true；孩子可以继续聊，不要催促结束。",
           "【JSON 示例，只学做法，不要照抄词句】",
@@ -7822,7 +7819,9 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         window.clearTimeout(nextWeekTimer);
         nextWeekTimer = 0;
         closeNextWeekPrompt();
-        document.getElementById("partnerNameInput").value = gameState.partnerName || "小星";
+        // 默认名不出现在输入框里：旧存档仍然是默认名的话就留空，让人自己填
+        const savedPartnerName = String(gameState.partnerName || "").trim();
+        document.getElementById("partnerNameInput").value = savedPartnerName === "小星" ? "" : savedPartnerName;
         document.getElementById("childNickname").value = gameState.playerName || "小明";
         document.getElementById("prologueWeekPicker").value = String(gameState.week || 1);
         const character = Object.hasOwn(characterSprites, gameState.character) ? gameState.character : "boy";
@@ -8910,11 +8909,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }
       }
 
-      // —— 聊天：和小星直接说话 ——
+      // —— 聊天：直接说话 ——
 
       function buildChatAppPrompt() {
         return [
-          "你是小星，陪着一个中学生说话。现在是纯聊天：不在任何剧情、剧本或游戏里，不要扮演角色推进故事，也不要提到“这一周”“剧情”“故事卡”。",
+          "你在陪一个中学生说话。现在是纯聊天：不在任何剧情、剧本或游戏里，不要扮演角色推进故事，也不要提到“这一周”“剧情”“故事卡”。",
           "你不是老师，不是心理咨询师，不负责解决问题，不评判对错。你只做一件事：让他觉得这句话被真的听见了。",
           "",
           "【怎么接话】",
@@ -9157,7 +9156,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (role !== "user") {
           const avatar = document.createElement("span");
           avatar.className = "chat-avatar";
-          avatar.textContent = "星";
+          avatar.setAttribute("aria-hidden", "true");
           row.appendChild(avatar);
         }
         const bubble = document.createElement("div");
@@ -9201,7 +9200,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (input) input.value = "";
         chatAppBusy = true;
         setChatBusy(true);
-        chatAppStatus("小星正在想……");
+        chatAppStatus("正在想……");
         try {
           const config = getSavedConfig();
           const limit = normalizeChatHistoryLimit(chatSettings.historyLimit);
@@ -9243,7 +9242,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         window.setTimeout(() => document.getElementById("chatAppInput")?.focus(), 120);
       }
 
-      // —— 小说：小星问三句，定下设定，然后一人一段轮流写 ——
+      // —— 小说：问三句，定下设定，然后一人一段轮流写 ——
 
       function blankNovelApp() {
         return {
@@ -9315,7 +9314,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         row.className = "novel-ask";
         const avatar = document.createElement("span");
         avatar.className = "chat-avatar";
-        avatar.textContent = "星";
+        avatar.setAttribute("aria-hidden", "true");
         const question = document.createElement("p");
         question.className = "novel-q";
         question.textContent = text;
@@ -9490,7 +9489,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
         // 第三问：开场
         if (answers.hero && answers.heroReady) {
-          box.appendChild(novelQuestion("故事从哪一幕开始？你定，或者交给小星。"));
+          box.appendChild(novelQuestion("故事从哪一幕开始？你定，或者交给它。"));
           if (answers.opening) {
             box.appendChild(
               novelAnswered("开场", answers.opening, () => {
@@ -9501,9 +9500,9 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             );
           } else {
             box.appendChild(
-              novelChips(["让小星定", "我自己写一句"], "", (label) => {
-                if (label === "让小星定") {
-                  answers.opening = "让小星定一个开场";
+              novelChips(["让它定", "我自己写一句"], "", (label) => {
+                if (label === "让它定") {
+                  answers.opening = "让它定一个开场";
                   saveNovelApp();
                   renderNovelSetup();
                   return;
@@ -9527,7 +9526,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           const button = document.createElement("button");
           button.type = "button";
           button.className = "app-btn is-accent";
-          button.textContent = "让小星写设定卡";
+          button.textContent = "写设定卡";
           button.addEventListener("click", makeNovelCard);
           row.appendChild(button);
           box.appendChild(row);
@@ -9536,7 +9535,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       function buildNovelCardPrompt() {
         return [
-          "你是小星，正在帮一个中学生把小说的设定定下来。",
+          "你在帮一个中学生把小说的设定定下来。",
           "根据他刚选的三件事，写一张简短的设定卡。只输出四行，每行以“标题：”“世界：”“主角：”“开场：”开头，不要任何解释、不要编号、不要空话。",
           "要求：标题 4 到 12 个字，像一部能出版的小说名，不用书名号；世界一句话说清这是什么地方、什么年代；主角一句话说清他是谁、他最在意什么；开场一句话，是故事第一幕的画面。",
           "四行加起来不超过 120 字。语气克制具体，不要用“充满”“令人”“命运的齿轮”这类套话。",
@@ -9551,7 +9550,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }
         novelAppBusy = true;
         setNovelBusy(true);
-        novelStatus("小星在写设定卡……");
+        novelStatus("正在写设定卡……");
         try {
           const config = getSavedConfig();
           const ask = [
@@ -9578,7 +9577,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       function buildNovelContinuePrompt(card, tail) {
         return [
-          "你是小星，正和一个中学生轮流写同一部小说，一人写一段。他刚写完了，现在轮到你接。",
+          "你正和一个中学生轮流写同一部小说，一人写一段。他刚写完了，现在轮到你接。",
           "",
           "【这部小说的设定】",
           card || "（他还没写设定，就往他上文的场景里接）",
@@ -9587,7 +9586,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           tail,
           "",
           "【怎么接】",
-          "1. 只输出正文：直接接着往下写，不要标题、不要“小星：”“我：”这类前缀、不要解释你的写法、不要点评他写得怎么样。",
+          "1. 只输出正文：直接接着往下写，不要标题、不要“它：”“我：”这类前缀、不要解释你的写法、不要点评他写得怎么样。",
           "2. 人称、时态、语气跟着上文，不要突然换视角；不跳场景，不替他把故事收尾，不写“后来他们……”这种概括。",
           "3. 一段 120 到 200 字。只往前推一小步：一个动作、一句对话、一个新出现的细节。",
           "4. 不总结、不升华、不写成作文的结尾段；结尾留一个能往下接的口子，但不要用问句问读者。",
@@ -9626,7 +9625,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           block.className = paragraph.by === "ai" ? "novel-para is-ai" : "novel-para";
           const tag = document.createElement("span");
           tag.className = "novel-para-tag";
-          tag.textContent = paragraph.by === "ai" ? "小星" : "你";
+          tag.textContent = paragraph.by === "ai" ? "它" : "你";
           const text = document.createElement("p");
           text.className = "novel-para-text";
           text.textContent = paragraph.text;
@@ -9648,8 +9647,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         hint.className = "novel-hint";
         hint.textContent =
           novelApp.paragraphs.length === 0
-            ? "你先写第一句，小星会顺着你写的往下接。写完点「写进去」，再点「小星接」。"
-            : "接着往下写，或者直接点「小星接」让它往前走一段。浅色标签那段是小星写的，可以直接改。";
+            ? "你先写第一句，它会顺着你写的往下接。写完点「写进去」，再点「接一段」。"
+            : "接着往下写，或者直接点「接一段」让它往前走一段。浅色标签那段是它写的，可以直接改。";
         work.appendChild(hint);
 
         const stats = document.createElement("p");
@@ -9682,7 +9681,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       async function continueNovel() {
         if (novelAppBusy || !novelApp || novelApp.phase !== "write") return;
         if (novelApp.paragraphs.length === 0) {
-          novelStatus("先写一句，小星才知道往哪儿接。", true);
+          novelStatus("先写一句，它才知道往哪儿接。", true);
           return;
         }
         if (appNeedConfig()) {
@@ -9691,17 +9690,17 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }
         novelAppBusy = true;
         setNovelBusy(true);
-        novelStatus("小星在往下写……");
+        novelStatus("正在往下写……");
         try {
           const config = getSavedConfig();
           const tail = novelApp.paragraphs
             .slice(-8)
-            .map((item) => `${item.by === "ai" ? "小星" : "我"}：${item.text}`)
+            .map((item) => `${item.by === "ai" ? "它" : "我"}：${item.text}`)
             .join("\n\n");
           const content = await requestChatCompletion(config, buildNovelContinuePrompt(novelApp.card, tail), "接着往下写一段。");
           const text = String(content || "")
             .trim()
-            .replace(/^(小星|我)\s*[:：]\s*/, "")
+            .replace(/^(它|我)\s*[:：]\s*/, "")
             .trim();
           if (!text) throw new Error("这次没接出内容，再点一次试试。");
           novelApp.paragraphs.push({ by: "ai", text: text.slice(0, 4000) });
@@ -9756,7 +9755,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         openAppWindowNode(document.getElementById("appNovel"));
       }
 
-      // —— 日记：写下今天，小星看完挑一句说点什么 ——
+      // —— 日记：写下今天，看完挑一句说点什么 ——
 
       const DIARY_APP_STORE = "storyspark.app.diary.v1";
 
@@ -9852,7 +9851,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         wrap.className = "diary-comment";
         const avatar = document.createElement("span");
         avatar.className = "chat-avatar";
-        avatar.textContent = "星";
+        avatar.setAttribute("aria-hidden", "true");
         const say = document.createElement("p");
         say.className = "diary-say";
         say.textContent = entry.comment;
@@ -9905,7 +9904,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (past.length === 0) {
           const empty = document.createElement("p");
           empty.className = "diary-note";
-          empty.textContent = "以前写的日记会排在这下面，小星看过的会留一句在旁边。";
+          empty.textContent = "以前写的日记会排在这下面，它看过的会留一句在旁边。";
           pastBox.appendChild(empty);
         } else {
           const sect = document.createElement("p");
@@ -9930,7 +9929,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
               const button = document.createElement("button");
               button.type = "button";
               button.className = "diary-link";
-              button.textContent = "让小星看看这一篇";
+              button.textContent = "让它看看这一篇";
               button.addEventListener("click", () => askDiaryComment(entry.date));
               foot.appendChild(button);
               box.appendChild(foot);
@@ -9981,7 +9980,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       function buildDiaryCommentPrompt() {
         return [
-          "你是小星，正在看一个中学生写的日记。他不一定想被评价，只是想有人真的读过、并且真的说点什么。",
+          "你正在看一个中学生写的日记。他不一定想被评价，只是想有人真的读过、并且真的说点什么。",
           "",
           "【怎么回】",
           "1. 只挑日记里一个具体的东西说：一句话、一件事、一个细节、一个他随口带过的词。不要总结成“今天过得很充实”这种。",
@@ -9994,7 +9993,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "【边界】",
           "1. 日记里出现被欺负、家里出事、想伤害自己这类内容，先认真接住，别追问细节。如果写到不想活了、想伤害自己，就说这件事挺重的，可以跟信得过的大人讲讲，也可以打 12356。",
           "2. 不编造日记里没有的事，不替他判断别人怎么想。不确定就说不确定。",
-          "只输出你要说的那句话本身，不要任何前缀，不要写“小星：”。",
+          "只输出你要说的那句话本身，不要任何前缀，不要写名字。",
         ].join("\n");
       }
 
@@ -10005,7 +10004,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (key === todayDiaryKey()) saveDiaryToday(true);
         const entry = diaryEntry(key);
         if (!entry || !entry.text.trim()) {
-          if (key === todayDiaryKey()) diaryStatus("今天还没写呢，写两句再让小星看。", true);
+          if (key === todayDiaryKey()) diaryStatus("今天还没写呢，写两句再让它看。", true);
           else diaryStatus("这一篇没有内容。", true);
           return;
         }
@@ -10015,14 +10014,14 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }
         diaryBusy = true;
         setDiaryBusy(true);
-        diaryStatus("小星在看……");
+        diaryStatus("正在看……");
         try {
           const config = getSavedConfig();
           const userPrompt = `日期：${diaryDateLabel(key)}\n日记全文：\n${entry.text}`;
           const content = await requestChatCompletion(config, buildDiaryCommentPrompt(), userPrompt);
           const text = String(content || "")
             .trim()
-            .replace(/^(小星|我)\s*[:：]\s*/, "")
+            .replace(/^(它|我)\s*[:：]\s*/, "")
             .trim();
           if (!text) throw new Error("这次没说出什么，再点一次试试。");
           entry.comment = text.slice(0, 600);
