@@ -10497,6 +10497,9 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       let diaryApp = null;
       let diaryBusy = false;
+      // 现在这一屏显示的是哪一天。跨过零点后用它判断要不要翻页。
+      let diaryRenderedKey = "";
+      let diaryAutosaveTimer = 0;
 
       function diaryPad(value) {
         return String(value).padStart(2, "0");
@@ -10601,6 +10604,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (!todayBox || !pastBox || !diaryApp) return;
 
         const today = todayDiaryKey();
+        diaryRenderedKey = today;
         const todayEntry = diaryEntry(today);
 
         todayBox.replaceChildren();
@@ -10619,6 +10623,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         input.addEventListener("input", () => {
           autoGrowDiaryInput();
           refreshDiaryCount();
+          scheduleDiaryAutosave();
         });
         const count = document.createElement("p");
         count.className = "diary-count";
@@ -10680,11 +10685,56 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }, 0);
       }
 
-      function saveDiaryToday(silent) {
+      // 打到一半就切走、关页面、手机锁屏，内容也不能丢：
+      // 停手 700 毫秒静默落一次盘，切后台/关页面时再补一次。
+      function scheduleDiaryAutosave() {
+        window.clearTimeout(diaryAutosaveTimer);
+        diaryAutosaveTimer = window.setTimeout(() => {
+          diaryAutosaveTimer = 0;
+          saveDiaryToday(true, diaryRenderedKey || todayDiaryKey());
+        }, 700);
+      }
+
+      function flushDiaryAutosave() {
+        if (diaryAutosaveTimer) {
+          window.clearTimeout(diaryAutosaveTimer);
+          diaryAutosaveTimer = 0;
+        }
+        const input = document.getElementById("diaryInput");
+        if (!input) return;
+        saveDiaryToday(true, diaryRenderedKey || todayDiaryKey());
+      }
+
+      // 页面一直开着过了零点：把昨天那篇收好，换成新的一天。
+      function checkDiaryDayRollover() {
+        if (!diaryRenderedKey || !document.getElementById("diaryInput")) return;
+        if (diaryRenderedKey === todayDiaryKey()) return;
+        const input = document.getElementById("diaryInput");
+        const typingNow = input && document.activeElement === input && input.value.trim();
+        if (typingNow) return;
+        flushDiaryAutosave();
+        loadDiaryApp();
+        renderDiaryApp();
+        diaryStatus("");
+      }
+
+      window.addEventListener("pagehide", flushDiaryAutosave);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          flushDiaryAutosave();
+          return;
+        }
+        checkDiaryDayRollover();
+      });
+      window.setInterval(() => {
+        if (!document.hidden) checkDiaryDayRollover();
+      }, 60000);
+
+      function saveDiaryToday(silent, dateKey) {
         const input = document.getElementById("diaryInput");
         if (!input || !diaryApp) return false;
         const value = input.value.replace(/[ \t]+$/gm, "").trim();
-        const today = todayDiaryKey();
+        const today = dateKey || todayDiaryKey();
         const entry = diaryEntry(today);
 
         if (!value) {
