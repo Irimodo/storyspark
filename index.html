@@ -994,6 +994,35 @@
         display: none;
       }
 
+      .app-status-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .app-status-row span {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .app-retry {
+        flex: 0 0 auto;
+        padding: 3px 10px;
+        font-family: inherit;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        color: #21323a;
+        background: #fffdf8;
+        border: 2px solid #a8b9d2;
+        border-radius: 2px;
+        box-shadow: 2px 2px 0 rgba(38, 59, 67, 0.18);
+        cursor: pointer;
+      }
+
+      .app-retry.app-hide {
+        display: none;
+      }
+
       /* —— 聊天 —— */
       #appChat {
         background: #f2f8f3;
@@ -2824,7 +2853,9 @@
           <button type="button" id="chatAppSettingsBtn" class="app-btn">设置</button>
           <button type="button" id="chatAppClear" class="app-btn">清空</button>
         </header>
-        <p id="chatAppStatus" class="app-status app-hide" role="status"></p>
+        <p id="chatAppStatus" class="app-status app-hide" role="status">
+          <span class="app-status-row"><span id="chatAppStatusText"></span><button type="button" id="chatRetryBtn" class="app-retry app-hide">重试</button></span>
+        </p>
         <div id="chatAppLog" class="chat-log">
           <div class="chat-log-inner"></div>
         </div>
@@ -7778,7 +7809,19 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           throw new Error("故事伙伴现在还没连上，等一下再看看。");
         }
         if (!config.model) {
-          await discoverProxyModel(config);
+          // 先看上次问到过的；没有再问一次接口。
+          // 问不到也别停在这儿——那只是“名录没拿到”，不代表话发不出去。
+          const cachedModel = readCachedProxyModel();
+          if (cachedModel) {
+            config.model = cachedModel;
+          } else {
+            try {
+              await discoverProxyModel(config);
+            } catch (error) {
+              console.warn("[storyspark] 模型名录没拿到，先用默认模型硬发：", error.message);
+              config.model = PROXY_MODEL;
+            }
+          }
         }
         const all = buildProviderChain(config);
         // 正在冷却的先跳过；如果全都冷却了，还是按原顺序硬试一遍
@@ -9799,12 +9842,21 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         showChatInbox();
       }
 
-      function chatAppStatus(text, isError) {
+      function chatAppStatus(text, isError, canRetry) {
         const el = document.getElementById("chatAppStatus");
         if (!el) return;
-        el.textContent = text || "";
+        const label = document.getElementById("chatAppStatusText");
+        if (label) label.textContent = text || "";
+        else el.textContent = text || "";
         el.classList.toggle("is-error", Boolean(isError));
         el.classList.toggle("app-hide", !text);
+        const retry = document.getElementById("chatRetryBtn");
+        if (retry) retry.classList.toggle("app-hide", !(text && canRetry));
+      }
+
+      function chatLastIsUnanswered() {
+        const last = chatAppMessages[chatAppMessages.length - 1];
+        return Boolean(last && last.role === "user");
       }
 
       function setChatBusy(busy) {
@@ -9814,18 +9866,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (send) send.disabled = busy;
       }
 
-      async function sendChatApp(text) {
-        const value = String(text || "").trim();
-        if (chatAppBusy || !value || !chatActiveId) return;
-        chatAppMessages.push({ role: "user", content: value, at: Date.now() });
-        if (chatHasSafeWord(value)) {
-          chatSafeActive = true;
-          openChatSafeModal();
-        }
-        saveChatApp();
-        renderChatApp();
+      // 真正发请求：重试和正常发送走同一条路，不会重复存一条用户消息
+      async function runChatRequest() {
+        if (!chatActiveId || chatAppBusy) return;
+        if (!chatLastIsUnanswered()) return;
         const input = document.getElementById("chatAppInput");
-        if (input) input.value = "";
         chatAppBusy = true;
         setChatBusy(true);
         chatAppStatus("");
@@ -9846,12 +9891,42 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           maybeSummarizeChatMemory();
         } catch (error) {
           chatSafeActive = false;
-          chatAppStatus(error.message || "没接上，再发一次试试。", true);
+          chatAppStatus(error.message || "没连上，点「重试」再来一次。", true, true);
         } finally {
           chatAppBusy = false;
           setChatBusy(false);
           if (chatActiveId) renderChatApp();
           if (input) input.focus();
+        }
+      }
+
+      function retryChatApp() {
+        if (chatAppBusy) return;
+        if (!chatLastIsUnanswered()) {
+          chatAppStatus("");
+          return;
+        }
+        runChatRequest();
+      }
+
+      async function sendChatApp(text) {
+        const value = String(text || "").trim();
+        if (chatAppBusy || !value || !chatActiveId) return;
+        chatAppMessages.push({ role: "user", content: value, at: Date.now() });
+        if (chatHasSafeWord(value)) {
+          chatSafeActive = true;
+          openChatSafeModal();
+        }
+        saveChatApp();
+        renderChatApp();
+        const input = document.getElementById("chatAppInput");
+        if (input) input.value = "";
+        await runChatRequest();
+        // 没发出去就把刚打的话放回输入框，省得重新打
+        const inputAfter = document.getElementById("chatAppInput");
+        if (inputAfter && chatLastIsUnanswered() && !inputAfter.value.trim()) {
+          inputAfter.value = value;
+          autoGrowTextarea(inputAfter);
         }
       }
 
@@ -11992,6 +12067,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (chatClear) chatClear.addEventListener("click", clearChatApp);
         const chatRoomBack = document.getElementById("chatRoomBack");
         if (chatRoomBack) chatRoomBack.addEventListener("click", backToChatInbox);
+        const chatRetry = document.getElementById("chatRetryBtn");
+        if (chatRetry) chatRetry.addEventListener("click", retryChatApp);
         const chatSafeClose = document.getElementById("chatSafeClose");
         if (chatSafeClose) chatSafeClose.addEventListener("click", closeChatSafeModal);
         const chatSafePanel = document.getElementById("chatSafeModal");
