@@ -1013,6 +1013,7 @@
       .chat-log-inner {
         width: 100%;
         max-width: 720px;
+        min-height: 100%;
         margin: 0 auto;
         display: flex;
         flex-direction: column;
@@ -1181,15 +1182,19 @@
       }
 
       .chat-empty {
-        max-width: 280px;
-        margin: 26px auto 0;
-        text-align: center;
+        flex: 1 1 auto;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 8%;
       }
 
       .chat-empty .chat-avatar {
         width: 64px;
         height: 64px;
-        margin: 0 auto 12px;
+        margin: 0;
         background-size: 64px 64px;
         border-width: 3px;
         box-shadow: 3px 3px 0 rgba(8, 31, 28, 0.24);
@@ -1276,6 +1281,9 @@
       .chat-contact-main {
         flex: 1 1 auto;
         min-width: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
       }
 
       .chat-contact-top {
@@ -1305,15 +1313,6 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-      }
-
-      .chat-inbox-note {
-        max-width: 720px;
-        margin: 18px auto 0;
-        font-size: 12px;
-        line-height: 1.9;
-        text-align: center;
-        color: #7b8a86;
       }
 
       .chat-room-view .chat-avatar {
@@ -2753,7 +2752,6 @@
         </header>
         <div class="chat-inbox-scroll">
           <ul id="chatContactList" class="chat-contacts"></ul>
-          <p class="chat-inbox-note">两个搭子，都在这里。<br>想跟谁说，就跟谁说。</p>
         </div>
       </section>
       <section id="chatRoomView" class="chat-room-view app-hide">
@@ -9248,8 +9246,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       // —— 聊天：先选人，再聊 ——
 
       const CHAT_PARTNER_LIST = [
-        { id: "yan", name: "阿岩", line: "话不多，但一直在听" },
-        { id: "he", name: "阿禾", line: "爱问细节，也记得住" },
+        { id: "yan", name: "阿岩" },
+        { id: "he", name: "阿禾" },
       ];
 
       function chatPartnerById(id) {
@@ -9583,9 +9581,6 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           const empty = document.createElement("div");
           empty.className = "chat-empty";
           empty.appendChild(chatAvatarNode());
-          const hint = document.createElement("p");
-          hint.textContent = "想说什么就说，想到哪儿说到哪儿。" + activeChatPartner().name + "不会催你。";
-          empty.appendChild(hint);
           inner.appendChild(empty);
         }
         log.scrollTop = log.scrollHeight;
@@ -9620,16 +9615,14 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           time.textContent = last && last.at ? formatChatListTime(last.at) : "";
           top.append(name, time);
 
-          const line = document.createElement("p");
-          line.className = "chat-contact-line";
+          main.append(top);
           if (last) {
+            const line = document.createElement("p");
+            line.className = "chat-contact-line";
             const text = last.content.replace(/\s+/g, " ").trim();
             line.textContent = (last.role === "user" ? "你：" : "") + (text.length > 34 ? text.slice(0, 34) + "…" : text);
-          } else {
-            line.textContent = partner.line;
+            main.appendChild(line);
           }
-
-          main.append(top, line);
           button.append(avatar, main);
           button.addEventListener("click", () => openChatConversation(partner.id));
           item.appendChild(button);
