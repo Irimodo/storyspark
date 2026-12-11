@@ -1951,7 +1951,7 @@
     <div id="appChat" class="app-window app-hide" role="dialog" aria-modal="true" aria-labelledby="appChatTitle" aria-hidden="true">
       <header class="app-bar">
         <button type="button" class="app-btn" data-app-home="1">← 桌面</button>
-        <span id="appChatTitle" class="app-bar-title">聊天 · 小星</span>
+        <span id="appChatTitle" class="app-bar-title">聊天</span>
         <button type="button" id="chatAppClear" class="app-btn">清空</button>
       </header>
       <p id="chatAppStatus" class="app-status app-hide" role="status"></p>
@@ -1969,7 +1969,7 @@
     <div id="appNovel" class="app-window app-hide" role="dialog" aria-modal="true" aria-labelledby="appNovelTitle" aria-hidden="true">
       <header class="app-bar">
         <button type="button" class="app-btn" data-app-home="1">← 桌面</button>
-        <span id="appNovelTitle" class="app-bar-title">小说 · 和小星一起写</span>
+        <span id="appNovelTitle" class="app-bar-title">小说</span>
         <button type="button" id="novelExport" class="app-btn">导出</button>
         <button type="button" id="novelRestart" class="app-btn">重开</button>
       </header>
@@ -8563,7 +8563,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (form) form.classList.add("app-hide");
         box.replaceChildren();
         const barTitle = document.getElementById("appNovelTitle");
-        if (barTitle) barTitle.textContent = "小说 · 和小星一起写";
+        if (barTitle) barTitle.textContent = "小说";
         const answers = novelApp.answers;
 
         // 第一问：题材
@@ -8775,7 +8775,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         title.textContent = novelTitle() || "还没取名的小说";
         work.appendChild(title);
         const barTitle = document.getElementById("appNovelTitle");
-        if (barTitle) barTitle.textContent = novelTitle() || "小说 · 和小星一起写";
+        if (barTitle) barTitle.textContent = novelTitle() || "小说";
 
         if (novelApp.card) {
           const card = document.createElement("div");
