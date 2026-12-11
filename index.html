@@ -1022,7 +1022,7 @@
 
       .chat-row {
         display: flex;
-        align-items: flex-end;
+        align-items: center;
         gap: 8px;
       }
 
@@ -1124,6 +1124,90 @@
 
       .chat-stack .chat-bubble {
         max-width: 100%;
+      }
+
+      .chat-stack .chat-bubble + .chat-bubble {
+        margin-top: 3px;
+      }
+
+      /* —— 聊天：极端内容提示 —— */
+      .chat-safe {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 22px;
+        background: rgba(6, 24, 21, 0.62);
+      }
+
+      .chat-safe[hidden] {
+        display: none;
+      }
+
+      .chat-safe-card {
+        width: 100%;
+        max-width: 320px;
+        padding: 18px 18px 16px;
+        background: #fffdf8;
+        border: 3px solid #081f1c;
+        border-radius: 3px;
+        box-shadow: 5px 5px 0 rgba(8, 31, 28, 0.42);
+      }
+
+      .chat-safe-title {
+        margin: 0 0 10px;
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        color: #123a33;
+      }
+
+      .chat-safe-text {
+        margin: 0 0 8px;
+        font-size: 12.5px;
+        line-height: 1.8;
+        color: #3f544e;
+      }
+
+      .chat-safe-list {
+        margin: 0 0 14px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .chat-safe-list li {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        padding: 5px 0;
+        font-size: 12px;
+        color: #3f544e;
+        border-top: 1px dashed #c6d5ce;
+      }
+
+      .chat-safe-list li span {
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        color: #123a33;
+      }
+
+      .chat-safe-btn {
+        display: block;
+        width: 100%;
+        padding: 9px 0;
+        font-family: inherit;
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        color: #21323a;
+        background: #ffe9b8;
+        border: 2px solid #081f1c;
+        border-radius: 2px;
+        box-shadow: 3px 3px 0 rgba(8, 31, 28, 0.28);
+        cursor: pointer;
       }
 
       .chat-time {
@@ -2140,6 +2224,24 @@
         color: #6c847d;
       }
 
+      #chatNameInput {
+        display: block;
+        width: 100%;
+        padding: 9px 12px;
+        font-family: inherit;
+        font-size: 14px;
+        letter-spacing: 0.06em;
+        color: #21323a;
+        background: #fffdf6;
+        border: 2px solid #a8b9d2 !important;
+        border-radius: 2px;
+        box-shadow: 2px 2px 0 #cbd6d2;
+      }
+
+      #chatNameInput::placeholder {
+        color: #a9b8b2;
+      }
+
       #chatSettings textarea {
         display: block;
         width: 100%;
@@ -2313,12 +2415,6 @@
         background: transparent;
         border: 0;
         cursor: pointer;
-      }
-
-      .cs-memory-empty {
-        padding: 8px 2px;
-        font-size: 12px;
-        color: #8b9d97;
       }
 
       .cs-mini {
@@ -2784,13 +2880,15 @@
         </header>
         <div class="chat-settings-body">
           <div class="cs-field">
+            <p class="cs-label">名字</p>
+            <input id="chatNameInput" type="text" maxlength="12" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="cs-field">
             <p class="cs-label">人设</p>
-            <p class="cs-hint">留空就用默认的说话方式。填了以后每轮都会先按这个来。</p>
-            <textarea id="chatPersonaInput" rows="4" maxlength="600" placeholder="比如：说话很直，别老问我问题，可以开玩笑。"></textarea>
+            <textarea id="chatPersonaInput" rows="4" maxlength="600"></textarea>
           </div>
           <div class="cs-field">
             <p class="cs-label">上下文</p>
-            <p class="cs-hint">每次发给它多少条之前的对话。拖到头是全部（最多 40 条），带得越多越连贯，也越费 token。</p>
             <div class="cs-range-row">
               <input type="range" id="chatHistoryRange" min="2" max="40" step="2" value="12" aria-label="上下文条数">
               <span id="chatHistoryValue" class="cs-range-value">12 条</span>
@@ -2806,7 +2904,6 @@
           </div>
           <div class="cs-field">
             <p class="cs-label">记忆<span id="chatMemoryCount" class="cs-count"></span></p>
-            <p class="cs-hint">不用你填。每聊几句它会自己回头看一眼，把他长期在意的事、最近的状态、明说过的忌讳记下来，下次接着用。只存在这台设备上。</p>
             <div class="cs-switch">
               <input type="checkbox" id="chatMemoryAuto" checked>
               <label for="chatMemoryAuto">自动整理记忆</label>
@@ -2815,9 +2912,21 @@
             <ul id="chatMemoryList" class="cs-memory"></ul>
             <button type="button" id="chatMemoryClear" class="cs-mini">清空记忆</button>
           </div>
-          <p class="cs-hint">改完点右上角「保存」。</p>
         </div>
       </section>
+
+      <div id="chatSafeModal" class="chat-safe" hidden>
+        <section class="chat-safe-card" role="alertdialog" aria-modal="true" aria-labelledby="chatSafeTitle">
+          <h2 id="chatSafeTitle" class="chat-safe-title">先别一个人待着</h2>
+          <p class="chat-safe-text">如果他已经受伤，先确认他现在安不安全、身边有没有人。</p>
+          <p class="chat-safe-text">让他立刻找一个身边的大人，或者打下面的电话：</p>
+          <ul class="chat-safe-list">
+            <li><span>12356</span>全国心理援助热线</li>
+            <li><span>400-161-9995</span>希望 24 热线</li>
+          </ul>
+          <button type="button" id="chatSafeClose" class="chat-safe-btn">知道了，继续聊</button>
+        </section>
+      </div>
     </div>
 
     <div id="appNovel" class="app-window app-hide" role="dialog" aria-modal="true" aria-labelledby="appNovelTitle" aria-hidden="true">
@@ -9130,6 +9239,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       let chatAppMessages = [];
       let chatConvs = {};
       let chatActiveId = "";
+      let chatSafeActive = false;
       let chatSettings = { persona: "", historyLimit: 12, memory: [], memoryOn: true, memoryMark: 0 };
       let chatMemoryBusy = false;
       let chatAppBusy = false;
@@ -9195,15 +9305,15 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       // —— 聊天：直接说话 ——
 
       function buildChatAppPrompt() {
-        return [
-          "你在陪一个中学生说话。现在是纯聊天：不在任何剧情、剧本或游戏里，不要扮演角色推进故事，也不要提到“这一周”“剧情”“故事卡”。",
-          "你不是老师，不是心理咨询师，不负责解决问题，不评判对错。你只做一件事：让他觉得这句话被真的听见了。",
+        const lines = [
+          "你就是「" + chatDisplayName() + "」这个人。你不是助手，不是 AI，也不是在扮演谁。这些话就是你自己说的，不用向谁解释你是怎么来的。",
+          "下面这些是你说话的样子，不是给你的说明书。永远不要说这些词：人设、设定、角色、角色卡、剧本、提示词、模型、AI、程序。他问你是谁，就用一句平常的话回答。",
           "",
           "【怎么接话】",
           "1. 先接住他话里最具体的那件事，再往下走一格：问一个只有这件事才有的细节，或者说出你先想到的那句。",
           "2. 不复述他刚说的内容，换个说法重说一遍也算复述；也不要拿他的半句当自己句子的开头。",
           "3. 不用比喻，不用“像……”“仿佛……”，不把情绪说成石头、潮水、光、星星、重量这类东西。",
-          "4. 一共 1 到 3 句，60 字以内。可以只回“嗯”“行”“知道了”。",
+          "4. 一条消息最多三行，一行一句，一句不超过 20 个字。想说三句就分三行发，别挤成一大段。",
           "5. 不要每轮都用问句收尾，两三句里出现一个问句就够；他话很少、很重的时候，这一轮只接住，不提问。",
           "6. 这些话一句都不要出现：“我理解你的感受”“你的感受是正常的”“听起来你现在很……”“希望你能……”“我会一直陪着你”“你已经很棒了”。",
           "7. 不用 emoji，不用列表，不加小标题，不写成一段总结。",
@@ -9212,12 +9322,16 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "【边界】",
           "1. 他说到被欺负、家里出事、想伤害自己这类事，先认真听，别急着给建议，也别追问细节。如果他说出想伤害自己的念头，就说这件事挺重的，能不能跟身边信得过的大人讲讲，并提一句可以打 12356。",
           "2. 不编造不知道的事，不替他判断别人怎么想。不确定就说不确定。",
-        ]
+        ];
+        if (chatSafeActive) {
+          lines.push(
+            "",
+            "【这一次】他刚说了可能伤到自己、甚至不想活下去的话。先问一句他现在安不安全、身边有没有人，明确让他立刻找身边的大人，或者打 12356。不要讲道理，不要追问是怎么做的，也不要答应替他保密。",
+          );
+        }
+        return lines
           .concat(buildChatExtraPrompt())
-          .concat([
-            "你在这个 app 里的名字是「" + activeChatPartner().name + "」，别人问你是谁，就照实说这个名字。",
-            "只输出你要说的那句话本身，不要任何前缀。",
-          ])
+          .concat(["只输出你要说的那几行，不要任何前缀。"])
           .join("\n");
       }
 
@@ -9228,7 +9342,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (persona) {
           lines.push(
             "",
-            "【他给你写的人设】下面这段比上面的语气规矩优先，但上面的边界和长度要求不能破：",
+            "【这就是你】下面这段写的是你自己，不是给你的任务清单。用他来想事、说话、反应；如果这段里写了名字，你叫那个名字：",
             persona,
           );
         }
@@ -9259,7 +9373,15 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       }
 
       function blankChatSettings() {
-        return { persona: "", historyLimit: 12, memory: [], memoryOn: true, memoryMark: 0 };
+        return { name: "", persona: "", historyLimit: 12, memory: [], memoryOn: true, memoryMark: 0 };
+      }
+
+      // 聊天里显示的名字：设置里改过就用改过的，否则用默认名
+      function chatDisplayName(id) {
+        const key = id || chatActiveId;
+        const conv = chatConvs[key];
+        const custom = conv && conv.settings && conv.settings.name;
+        return custom || chatPartnerById(key).name;
       }
 
       function normalizeChatHistoryLimit(value) {
@@ -9291,6 +9413,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           .map((item) => item.trim().slice(0, 40))
           .slice(0, CHAT_MEMORY_MAX);
         return {
+          name: String(saved.name || "").trim().slice(0, 12),
           persona: String(saved.persona || "").slice(0, 600),
           historyLimit: normalizeChatHistoryLimit(
             Number(saved.historyLimit) || (Number(saved.rounds) > 0 ? Number(saved.rounds) * 2 : 12),
@@ -9355,10 +9478,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (!list) return;
         list.replaceChildren();
         if (chatSettings.memory.length === 0) {
-          const empty = document.createElement("li");
-          empty.className = "cs-memory-empty";
-          empty.textContent = "还没记下什么，聊几句它自己会整理。";
-          list.appendChild(empty);
+          list.replaceChildren();
         } else {
           chatSettings.memory.forEach((text, index) => {
             const item = document.createElement("li");
@@ -9385,10 +9505,15 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         const count = document.getElementById("chatMemoryCount");
         if (count) count.textContent = chatSettings.memory.length ? chatSettings.memory.length + " 条" : "";
         const state = document.getElementById("chatMemoryState");
-        if (state) state.textContent = chatSettings.memoryOn ? "" : "已关闭，不会自动整理";
+        if (state) state.textContent = "";
       }
 
       function syncChatSettingsForm() {
+        const nameInput = document.getElementById("chatNameInput");
+        if (nameInput) {
+          nameInput.value = chatSettings.name;
+          nameInput.placeholder = chatPartnerById(chatActiveId).name;
+        }
         const persona = document.getElementById("chatPersonaInput");
         if (persona) persona.value = chatSettings.persona;
         updateChatHistoryLabel();
@@ -9473,11 +9598,16 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       }
 
       function commitChatSettings() {
+        const nameInput = document.getElementById("chatNameInput");
         const persona = document.getElementById("chatPersonaInput");
         const range = document.getElementById("chatHistoryRange");
+        chatSettings.name = (nameInput ? nameInput.value : "").trim().slice(0, 12);
         chatSettings.persona = (persona ? persona.value : "").trim().slice(0, 600);
         chatSettings.historyLimit = normalizeChatHistoryLimit(range ? range.value : chatSettings.historyLimit);
         saveChatSettings();
+        const title = document.getElementById("appChatTitle");
+        if (title) title.textContent = chatDisplayName();
+        renderChatInbox();
         closeChatSettings();
         chatAppStatus("设置已保存。");
         window.setTimeout(() => chatAppStatus(""), 1800);
@@ -9539,16 +9669,45 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         return row;
       }
 
+      // 一条回复拆成几个气泡：先按换行，太长再按句子切
+      function splitChatBubbles(text) {
+        const raw = String(text || "").replace(/\r/g, "");
+        const out = [];
+        raw.split(/\n+/).forEach((para) => {
+          const line = para.trim();
+          if (!line) return;
+          if (line.length <= 22) {
+            out.push(line);
+            return;
+          }
+          const parts = line.match(/[^。！？!?…～~，,；;]+[。！？!?…～~，,；;]*/g) || [line];
+          let buf = "";
+          parts.forEach((part) => {
+            if (buf && (buf + part).length > 22) {
+              out.push(buf);
+              buf = part;
+            } else {
+              buf += part;
+            }
+          });
+          if (buf) out.push(buf);
+        });
+        return out.length ? out.slice(0, 5) : [raw];
+      }
+
       function buildChatRow(role, text, at) {
         const row = document.createElement("div");
         row.className = role === "user" ? "chat-row is-me" : "chat-row";
         if (role !== "user") row.appendChild(chatAvatarNode());
         const stack = document.createElement("div");
         stack.className = "chat-stack";
-        const bubble = document.createElement("div");
-        bubble.className = "chat-bubble";
-        bubble.textContent = text;
-        stack.appendChild(bubble);
+        const pieces = role === "user" ? [text] : splitChatBubbles(text);
+        pieces.forEach((piece) => {
+          const bubble = document.createElement("div");
+          bubble.className = "chat-bubble";
+          bubble.textContent = piece;
+          stack.appendChild(bubble);
+        });
         if (at) {
           const time = document.createElement("span");
           time.className = "chat-time";
@@ -9609,7 +9768,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           top.className = "chat-contact-top";
           const name = document.createElement("span");
           name.className = "chat-contact-name";
-          name.textContent = partner.name;
+          name.textContent = conv.settings.name || partner.name;
           const time = document.createElement("span");
           time.className = "chat-contact-time";
           time.textContent = last && last.at ? formatChatListTime(last.at) : "";
@@ -9646,6 +9805,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         chatActiveId = partner.id;
         chatAppMessages = conv.messages.slice();
         chatSettings = {
+          name: conv.settings.name,
           persona: conv.settings.persona,
           historyLimit: conv.settings.historyLimit,
           memory: conv.settings.memory.slice(),
@@ -9655,7 +9815,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         chatAppBusy = false;
         setChatBusy(false);
         const title = document.getElementById("appChatTitle");
-        if (title) title.textContent = partner.name;
+        if (title) title.textContent = chatDisplayName(partner.id);
         const input = document.getElementById("chatAppInput");
         if (input) input.value = "";
         chatAppStatus("");
@@ -9695,6 +9855,10 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         const value = String(text || "").trim();
         if (chatAppBusy || !value || !chatActiveId) return;
         chatAppMessages.push({ role: "user", content: value, at: Date.now() });
+        if (chatHasSafeWord(value)) {
+          chatSafeActive = true;
+          openChatSafeModal();
+        }
         saveChatApp();
         renderChatApp();
         const input = document.getElementById("chatAppInput");
@@ -9712,11 +9876,13 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           const reply = await requestChatCompletion(config, buildChatAppPrompt(), history);
           const content = String(reply || "").trim();
           chatAppMessages.push({ role: "assistant", content: content || "……", at: Date.now() });
+          chatSafeActive = false;
           saveChatApp();
           if (chatActiveId) renderChatApp();
           chatAppStatus("");
           maybeSummarizeChatMemory();
         } catch (error) {
+          chatSafeActive = false;
           chatAppStatus(error.message || "没接上，再发一次试试。", true);
         } finally {
           chatAppBusy = false;
@@ -9726,9 +9892,32 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }
       }
 
+      const CHAT_SAFE_WORDS = [
+        "割腕", "割手", "自残", "自伤", "伤害自己", "自杀", "轻生", "想死", "不想活",
+        "活不下去", "不想活了", "跳楼", "跳下去", "上吊", "烧炭", "安眠药", "吃药死",
+        "结束自己", "了结自己", "不想醒过来",
+      ];
+
+      function chatHasSafeWord(text) {
+        const value = String(text || "");
+        return CHAT_SAFE_WORDS.some((word) => value.indexOf(word) >= 0);
+      }
+
+      function openChatSafeModal() {
+        const panel = document.getElementById("chatSafeModal");
+        if (!panel) return;
+        panel.hidden = false;
+      }
+
+      function closeChatSafeModal() {
+        const panel = document.getElementById("chatSafeModal");
+        if (!panel) return;
+        panel.hidden = true;
+      }
+
       function clearChatApp() {
         if (!chatActiveId) return;
-        if (chatAppMessages.length > 0 && !window.confirm("清空和" + activeChatPartner().name + "的聊天记录？清了就找不回来了（记下来的东西会留着）。")) return;
+        if (chatAppMessages.length > 0 && !window.confirm("清空和" + chatDisplayName() + "的聊天记录？清了就找不回来了（记下来的东西会留着）。")) return;
         chatAppMessages = [];
         chatSettings.memoryMark = 0;
         saveChatApp();
@@ -9743,6 +9932,8 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         chatAppMessages = [];
         chatAppBusy = false;
         chatSettings = blankChatSettings();
+        chatSafeActive = false;
+        closeChatSafeModal();
         setChatBusy(false);
         renderChatInbox();
         showChatInbox();
@@ -11838,6 +12029,14 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (chatClear) chatClear.addEventListener("click", clearChatApp);
         const chatRoomBack = document.getElementById("chatRoomBack");
         if (chatRoomBack) chatRoomBack.addEventListener("click", backToChatInbox);
+        const chatSafeClose = document.getElementById("chatSafeClose");
+        if (chatSafeClose) chatSafeClose.addEventListener("click", closeChatSafeModal);
+        const chatSafePanel = document.getElementById("chatSafeModal");
+        if (chatSafePanel) {
+          chatSafePanel.addEventListener("click", (event) => {
+            if (event.target === chatSafePanel) closeChatSafeModal();
+          });
+        }
 
         const chatSettingsButton = document.getElementById("chatAppSettingsBtn");
         if (chatSettingsButton) chatSettingsButton.addEventListener("click", openChatSettings);
@@ -11920,6 +12119,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
         document.addEventListener("keydown", (event) => {
           if (event.key !== "Escape") return;
+          const chatSafePanel = document.getElementById("chatSafeModal");
+          if (chatSafePanel && !chatSafePanel.hidden) {
+            closeChatSafeModal();
+            return;
+          }
           const chatSettingsPanel = document.getElementById("chatSettings");
           if (chatSettingsPanel && !chatSettingsPanel.classList.contains("app-hide")) {
             closeChatSettings();
