@@ -1533,6 +1533,113 @@
         color: #4a3216;
       }
 
+      /* —— 小说设置页 —— */
+      .novel-settings {
+        position: absolute;
+        inset: 0;
+        z-index: 8;
+        display: flex;
+        flex-direction: column;
+        background: #fbf7ec;
+      }
+
+      .novel-settings .app-bar {
+        background: #4a3216;
+      }
+
+      .novel-settings-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 18px 16px 34px;
+      }
+
+      .novel-settings .app-btn {
+        background: #fffaf0;
+      }
+
+      .novel-settings .app-btn.is-accent {
+        background: #ffd98a;
+      }
+
+      .novel-settings .cs-label {
+        color: #4a3216;
+      }
+
+      .novel-settings .cs-seg {
+        gap: 7px;
+      }
+
+      .novel-settings .cs-seg button {
+        padding: 7px 10px;
+        font-size: 12px;
+        color: #4a3216;
+        border-color: #c9b18c;
+        box-shadow: 2px 2px 0 #e2d6be;
+      }
+
+      .novel-settings .cs-seg button.is-on {
+        background: #f0d49a;
+        border-color: #a97f36;
+        box-shadow: 2px 2px 0 #c09b5c;
+      }
+
+      #novelStyleInput {
+        display: block;
+        width: 100%;
+        margin-top: 10px;
+        padding: 9px 12px;
+        font-family: inherit;
+        font-size: 14px;
+        letter-spacing: 0.06em;
+        color: #4a3216;
+        background: #fffdf6;
+        border: 2px solid #c9b18c !important;
+        border-radius: 2px;
+        box-shadow: 2px 2px 0 #e2d6be;
+      }
+
+      #novelStyleInput::placeholder {
+        color: #b9a98f;
+      }
+
+      .novel-words-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      #novelWordsInput {
+        width: 112px;
+        padding: 8px 10px;
+        font-family: inherit;
+        font-size: 14px;
+        letter-spacing: 0.06em;
+        color: #4a3216;
+        background: #fffdf6;
+        border: 2px solid #c9b18c !important;
+        border-radius: 2px;
+        box-shadow: 2px 2px 0 #e2d6be;
+        -moz-appearance: textfield;
+      }
+
+      #novelWordsInput::-webkit-outer-spin-button,
+      #novelWordsInput::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      #novelWordsInput::placeholder {
+        color: #b9a98f;
+      }
+
+      .novel-words-unit {
+        font-size: 12.5px;
+        color: #7a6647;
+      }
+
       .novel-scroll {
         flex: 1 1 auto;
         min-height: 0;
@@ -2968,6 +3075,7 @@
         <button type="button" class="app-btn" data-app-home="1">← 桌面</button>
         <span id="appNovelTitle" class="app-bar-title">小说</span>
         <button type="button" id="novelExport" class="app-btn">导出</button>
+        <button type="button" id="novelSettingsBtn" class="app-btn">设置</button>
         <button type="button" id="novelRestart" class="app-btn">重开</button>
       </header>
       <p id="novelStatus" class="app-status app-hide" role="status"></p>
@@ -2986,6 +3094,48 @@
           </div>
         </div>
       </form>
+      <section id="novelSettings" class="novel-settings app-hide" aria-hidden="true">
+        <header class="app-bar">
+          <button type="button" id="novelSettingsClose" class="app-btn">← 返回</button>
+          <span class="app-bar-title">设置</span>
+          <button type="button" id="novelSettingsSave" class="app-btn is-accent">保存</button>
+        </header>
+        <div class="novel-settings-body">
+          <div class="cs-field">
+            <p class="cs-label">每段字数</p>
+            <div id="novelWordsSeg" class="cs-seg">
+              <button type="button" data-words="300">300 字</button>
+              <button type="button" data-words="600">600 字</button>
+              <button type="button" data-words="1000">1000 字</button>
+              <button type="button" data-words="2000">2000 字</button>
+            </div>
+            <div class="novel-words-row">
+              <input id="novelWordsInput" type="number" inputmode="numeric" min="80" max="5000" step="50" placeholder="自己填" autocomplete="off" spellcheck="false">
+              <span class="novel-words-unit">字</span>
+            </div>
+          </div>
+          <div class="cs-field">
+            <p class="cs-label">文风</p>
+            <div id="novelStyleSeg" class="cs-seg">
+              <button type="button" data-style="白描">白描</button>
+              <button type="button" data-style="温柔">温柔</button>
+              <button type="button" data-style="清冷">清冷</button>
+              <button type="button" data-style="明亮">明亮</button>
+              <button type="button" data-style="古风">古风</button>
+              <button type="button" data-style="悬疑">悬疑</button>
+            </div>
+            <input id="novelStyleInput" type="text" maxlength="24" placeholder="自己写一个" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="cs-field">
+            <p class="cs-label">人称</p>
+            <div id="novelPersonSeg" class="cs-seg">
+              <button type="button" data-person="跟着上文">跟着上文</button>
+              <button type="button" data-person="第一人称">第一人称</button>
+              <button type="button" data-person="第三人称">第三人称</button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
     <div id="appDiary" class="app-window app-hide" role="dialog" aria-modal="true" aria-labelledby="appDiaryTitle" aria-hidden="true">
@@ -9280,6 +9430,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       const NOVEL_APP_STORE = "storyspark.app.novel.v1";
       const NOVEL_GENRES = ["奇幻冒险", "古风江湖", "悬疑推理", "校园生活", "末日求生"];
       const NOVEL_HEROES = ["男生", "女生", "先不指定"];
+      const NOVEL_WORD_OPTIONS = [300, 600, 1000, 2000];
+      const NOVEL_WORDS_MIN = 80;
+      const NOVEL_WORDS_MAX = 5000;
+      const NOVEL_STYLES = ["白描", "温柔", "清冷", "明亮", "古风", "悬疑"];
+      const NOVEL_PERSONS = ["跟着上文", "第一人称", "第三人称"];
 
       let appWindowOpen = false;
       let chatAppMessages = [];
@@ -10028,12 +10183,31 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       // —— 小说：问三句，定下设定，然后一人一段轮流写 ——
 
+      function blankNovelSettings() {
+        return { words: 300, style: "白描", custom: "", person: "跟着上文" };
+      }
+
+      function normalizeNovelSettings(raw) {
+        const conf = raw && typeof raw === "object" ? raw : {};
+        const words = Math.round(Number(conf.words));
+        return {
+          words:
+            Number.isFinite(words) && words >= NOVEL_WORDS_MIN
+              ? Math.min(words, NOVEL_WORDS_MAX)
+              : 300,
+          style: NOVEL_STYLES.indexOf(String(conf.style || "")) >= 0 ? String(conf.style) : "白描",
+          custom: String(conf.custom || "").trim().slice(0, 24),
+          person: NOVEL_PERSONS.indexOf(String(conf.person || "")) >= 0 ? String(conf.person) : "跟着上文",
+        };
+      }
+
       function blankNovelApp() {
         return {
           phase: "setup",
           answers: { genre: "", hero: "", heroReady: false, opening: "" },
           card: "",
           paragraphs: [],
+          settings: blankNovelSettings(),
         };
       }
 
@@ -10050,6 +10224,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
               opening: String(answers.opening || "").slice(0, 200),
             },
             card: String(saved.card || "").slice(0, 1600),
+            settings: normalizeNovelSettings(saved.settings),
             paragraphs: saved.paragraphs
               .filter((item) => item && typeof item.text === "string" && item.text.trim())
               .map((item) => ({ by: item.by === "ai" ? "ai" : "me", text: item.text.slice(0, 4000) }))
@@ -10359,8 +10534,28 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }
       }
 
-      function buildNovelContinuePrompt(card, tail) {
-        return [
+      function novelStyleLine(conf) {
+        const hints = {
+          白描: "白描为主：少用形容词和比喻，把动作和东西写清楚就够了。",
+          温柔: "温柔一点：句子慢下来，多写触感、温度和细小的动作。",
+          清冷: "清冷一点：句子短，情绪收着，不解释心情。",
+          明亮: "明亮一点：多写具体的声音、颜色、气味，句子轻快。",
+          古风: "古风：用词偏书面、带点旧时味道，但不用生僻字，对话不要写成文言。",
+          悬疑: "悬疑一点：多留没说出口的信息，靠细节让人不安，不写血腥。",
+        };
+        if (conf.custom) return "文风按“" + conf.custom + "”来写。";
+        return hints[conf.style] || hints["白描"];
+      }
+
+      function buildNovelContinuePrompt(card, tail, settings) {
+        const conf = normalizeNovelSettings(settings);
+        const personLine =
+          conf.person === "第一人称"
+            ? "8. 整段用第一人称“我”来写。"
+            : conf.person === "第三人称"
+              ? "8. 整段用第三人称来写，主角用名字或“他/她”。"
+              : "";
+        const lines = [
           "你正和一个中学生轮流写同一部小说，一人写一段。他刚写完了，现在轮到你接。",
           "",
           "【这部小说的设定】",
@@ -10372,12 +10567,14 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "【怎么接】",
           "1. 只输出正文：直接接着往下写，不要标题、不要“它：”“我：”这类前缀、不要解释你的写法、不要点评他写得怎么样。",
           "2. 人称、时态、语气跟着上文，不要突然换视角；不跳场景，不替他把故事收尾，不写“后来他们……”这种概括。",
-          "3. 一段 120 到 200 字。只往前推一小步：一个动作、一句对话、一个新出现的细节。",
+          "3. 一段大约 " + conf.words + " 字，不要超过 " + (conf.words + 60) + " 字。只往前推一小步：一个动作、一句对话、一个新出现的细节。",
           "4. 不总结、不升华、不写成作文的结尾段；结尾留一个能往下接的口子，但不要用问句问读者。",
-          "5. 白描为主，少用形容词和比喻，不写排比，不用 emoji。",
+          "5. " + novelStyleLine(conf) + "不写排比，不用 emoji。",
           "6. 不写血腥暴力的细节、不写恋爱亲密、不写自伤；如果上文往这些方向走，把冲突拉回日常的、可以解决的范围。",
           "7. 用中文，段落不要超过两段。",
-        ].join("\n");
+        ];
+        if (personLine) lines.push(personLine);
+        return lines.join("\n");
       }
 
       function renderNovelWork() {
@@ -10481,7 +10678,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             .slice(-8)
             .map((item) => `${item.by === "ai" ? "它" : "我"}：${item.text}`)
             .join("\n\n");
-          const content = await requestChatCompletion(config, buildNovelContinuePrompt(novelApp.card, tail), "接着往下写一段。");
+          const content = await requestChatCompletion(
+            config,
+            buildNovelContinuePrompt(novelApp.card, tail, normalizeNovelSettings(novelApp.settings)),
+            "接着往下写一段。",
+          );
           const text = String(content || "")
             .trim()
             .replace(/^(它|我)\s*[:：]\s*/, "")
@@ -10523,7 +10724,9 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       function restartNovel() {
         if (!window.confirm("从头再写一部？现在这部会清空，导出了就还在。")) return;
+        const keepSettings = normalizeNovelSettings(novelApp && novelApp.settings);
         novelApp = blankNovelApp();
+        novelApp.settings = keepSettings;
         saveNovelApp();
         novelStatus("");
         renderNovelSetup();
@@ -10531,8 +10734,62 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (scroll) scroll.scrollTop = 0;
       }
 
+      function syncNovelSettingsForm() {
+        const conf = normalizeNovelSettings(novelApp && novelApp.settings);
+        const panel = document.getElementById("novelSettings");
+        document.querySelectorAll("#novelWordsSeg button").forEach((button) => {
+          button.classList.toggle("is-on", Number(button.dataset.words) === conf.words);
+        });
+        document.querySelectorAll("#novelStyleSeg button").forEach((button) => {
+          button.classList.toggle("is-on", !conf.custom && button.dataset.style === conf.style);
+        });
+        document.querySelectorAll("#novelPersonSeg button").forEach((button) => {
+          button.classList.toggle("is-on", button.dataset.person === conf.person);
+        });
+        const input = document.getElementById("novelStyleInput");
+        if (input) input.value = conf.custom;
+        const wordsInput = document.getElementById("novelWordsInput");
+        if (wordsInput) wordsInput.value = conf.words;
+        const body = panel ? panel.querySelector(".novel-settings-body") : null;
+        if (body) body.scrollTop = 0;
+      }
+
+      function openNovelSettings() {
+        syncNovelSettingsForm();
+        const panel = document.getElementById("novelSettings");
+        if (!panel) return;
+        panel.classList.remove("app-hide");
+        panel.setAttribute("aria-hidden", "false");
+      }
+
+      function closeNovelSettings() {
+        const panel = document.getElementById("novelSettings");
+        if (!panel) return;
+        panel.classList.add("app-hide");
+        panel.setAttribute("aria-hidden", "true");
+      }
+
+      function commitNovelSettings() {
+        if (!novelApp) return;
+        const wordsInput = document.getElementById("novelWordsInput");
+        const styleOn = document.querySelector("#novelStyleSeg button.is-on");
+        const personOn = document.querySelector("#novelPersonSeg button.is-on");
+        const input = document.getElementById("novelStyleInput");
+        novelApp.settings = normalizeNovelSettings({
+          words: wordsInput ? wordsInput.value : 300,
+          style: styleOn ? styleOn.dataset.style : "白描",
+          custom: input ? input.value : "",
+          person: personOn ? personOn.dataset.person : "跟着上文",
+        });
+        saveNovelApp();
+        closeNovelSettings();
+        novelStatus("设置已保存。");
+        window.setTimeout(() => novelStatus(""), 1600);
+      }
+
       function openNovelApp() {
         loadNovelApp();
+        closeNovelSettings();
         if (novelApp.phase === "write") renderNovelWork();
         else renderNovelSetup();
         novelStatus("");
@@ -12239,6 +12496,57 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (novelExportButton) novelExportButton.addEventListener("click", exportNovel);
         const novelRestartButton = document.getElementById("novelRestart");
         if (novelRestartButton) novelRestartButton.addEventListener("click", restartNovel);
+        const novelSettingsButton = document.getElementById("novelSettingsBtn");
+        if (novelSettingsButton) novelSettingsButton.addEventListener("click", openNovelSettings);
+        const novelSettingsCloseButton = document.getElementById("novelSettingsClose");
+        if (novelSettingsCloseButton) novelSettingsCloseButton.addEventListener("click", closeNovelSettings);
+        const novelSettingsSaveButton = document.getElementById("novelSettingsSave");
+        if (novelSettingsSaveButton) novelSettingsSaveButton.addEventListener("click", commitNovelSettings);
+        const novelWordsInput = document.getElementById("novelWordsInput");
+        document.querySelectorAll("#novelWordsSeg button").forEach((button) => {
+          button.addEventListener("click", () => {
+            const input = document.getElementById("novelWordsInput");
+            if (input) input.value = button.dataset.words;
+            document.querySelectorAll("#novelWordsSeg button").forEach((item) => {
+              item.classList.toggle("is-on", item === button);
+            });
+          });
+        });
+        if (novelWordsInput) {
+          const syncWordsChips = () => {
+            const value = Number(novelWordsInput.value);
+            document.querySelectorAll("#novelWordsSeg button").forEach((button) => {
+              button.classList.toggle("is-on", Number(button.dataset.words) === value);
+            });
+          };
+          novelWordsInput.addEventListener("input", syncWordsChips);
+          novelWordsInput.addEventListener("blur", () => {
+            const value = Math.round(Number(novelWordsInput.value));
+            if (!Number.isFinite(value)) return;
+            const fixed = Math.min(NOVEL_WORDS_MAX, Math.max(NOVEL_WORDS_MIN, value));
+            novelWordsInput.value = fixed;
+            syncWordsChips();
+          });
+        }
+        const novelStyleInput = document.getElementById("novelStyleInput");
+        if (novelStyleInput) {
+          novelStyleInput.addEventListener("input", () => {
+            const filled = Boolean(novelStyleInput.value.trim());
+            const current = normalizeNovelSettings(novelApp && novelApp.settings).style;
+            document.querySelectorAll("#novelStyleSeg button").forEach((button) => {
+              button.classList.toggle("is-on", !filled && button.dataset.style === current);
+            });
+          });
+        }
+        document.querySelectorAll("#novelStyleSeg button").forEach((button) => {
+          button.addEventListener("click", () => {
+            document.querySelectorAll("#novelStyleSeg button").forEach((item) => {
+              item.classList.toggle("is-on", item === button);
+            });
+            const input = document.getElementById("novelStyleInput");
+            if (input) input.value = "";
+          });
+        });
 
         const diarySaveButton = document.getElementById("diarySave");
         if (diarySaveButton) diarySaveButton.addEventListener("click", () => saveDiaryToday(false));
@@ -12265,6 +12573,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           const chatSettingsPanel = document.getElementById("chatSettings");
           if (chatSettingsPanel && !chatSettingsPanel.classList.contains("app-hide")) {
             closeChatSettings();
+            return;
+          }
+          const novelSettingsPanel = document.getElementById("novelSettings");
+          if (novelSettingsPanel && !novelSettingsPanel.classList.contains("app-hide")) {
+            closeNovelSettings();
             return;
           }
           const roomView = document.getElementById("chatRoomView");
