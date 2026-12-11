@@ -569,6 +569,308 @@
         backdrop-filter: blur(7px);
       }
 
+      /* ———————————————— 手机桌面（Launcher） ———————————————— */
+      #launcherRoot {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 120;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: #0c1026;
+        color: #ffffff;
+        transition: opacity 260ms ease, transform 260ms ease, visibility 0s linear 0s;
+      }
+
+      /* 进 app：桌面放大淡出；回桌面：反过来 */
+      #launcherRoot.ss-off {
+        opacity: 0;
+        transform: scale(1.05);
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 260ms ease, transform 260ms ease, visibility 0s linear 260ms;
+      }
+
+      .ss-wallpaper {
+        position: absolute;
+        top: -4%;
+        right: -4%;
+        bottom: -4%;
+        left: -4%;
+        background-color: #101534;
+        background-image: url("第一周图片/夜晚星空.webp");
+        background-position: center 38%;
+        background-size: cover;
+        background-repeat: no-repeat;
+        animation: ss-wall-drift 52s ease-in-out infinite alternate;
+        will-change: transform;
+      }
+
+      .ss-wallpaper::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background:
+          radial-gradient(130% 62% at 50% 0%, rgba(6, 8, 24, 0.7) 0%, rgba(6, 8, 24, 0) 62%),
+          linear-gradient(180deg, rgba(6, 8, 24, 0.42) 0%, rgba(6, 8, 24, 0.04) 28%, rgba(6, 8, 24, 0.16) 66%, rgba(6, 8, 24, 0.72) 100%);
+      }
+
+      @keyframes ss-wall-drift {
+        from { transform: scale(1.02); }
+        to { transform: scale(1.11) translate3d(0, -1.4%, 0); }
+      }
+
+      .ss-statusbar {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: calc(env(safe-area-inset-top, 0px) + 10px) 20px 0;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: rgba(255, 255, 255, 0.92);
+        text-shadow: 0 1px 0 rgba(4, 6, 18, 0.65);
+      }
+
+      .ss-clock {
+        font-variant-numeric: tabular-nums;
+      }
+
+      .ss-status-icons {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .ss-status-icons svg {
+        display: block;
+      }
+
+      .ss-page {
+        position: relative;
+        z-index: 2;
+        flex: 1 1 auto;
+        width: 100%;
+        max-width: 480px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+      }
+
+      /* 桌面小组件：显示这周走到哪儿了，点一下直接进 storyspark */
+      .ss-widget {
+        display: block;
+        width: 100%;
+        margin-top: 24px;
+        padding: 13px 15px 14px;
+        border: 2px solid rgba(255, 255, 255, 0.32);
+        background: linear-gradient(155deg, rgba(58, 48, 112, 0.62) 0%, rgba(16, 20, 46, 0.44) 100%);
+        box-shadow: 4px 4px 0 rgba(5, 7, 20, 0.55);
+        backdrop-filter: blur(7px);
+        text-align: left;
+        color: #ffffff;
+        cursor: pointer;
+        transition: transform 120ms ease, box-shadow 120ms ease, background 180ms ease;
+      }
+
+      .ss-widget:hover {
+        background: linear-gradient(155deg, rgba(72, 60, 138, 0.7) 0%, rgba(20, 24, 54, 0.5) 100%);
+      }
+
+      .ss-widget:active {
+        transform: translate(2px, 2px);
+        box-shadow: 2px 2px 0 rgba(5, 7, 20, 0.55);
+      }
+
+      .ss-widget-kicker {
+        display: block;
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        color: #ffe0a0;
+      }
+
+      .ss-widget-main {
+        display: block;
+        margin-top: 6px;
+        font-size: 18px;
+        line-height: 1.45;
+        text-shadow: 0 2px 0 rgba(4, 6, 18, 0.5);
+      }
+
+      .ss-widget-sub {
+        display: block;
+        margin-top: 3px;
+        font-size: 12px;
+        line-height: 1.6;
+        color: rgba(255, 255, 255, 0.74);
+      }
+
+      .ss-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 22px 6px;
+        margin: 30px 0 8px;
+        align-content: start;
+      }
+
+      .ss-app {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 9px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .ss-app-tile {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 100%;
+        max-width: 72px;
+        aspect-ratio: 1 / 1;
+        border: 2px solid #141b32;
+        background: linear-gradient(155deg, #4b3a8a 0%, #2b2356 58%, #191a3d 100%);
+        box-shadow: 3px 3px 0 rgba(5, 7, 20, 0.6);
+        transition: transform 120ms ease, box-shadow 120ms ease, filter 180ms ease;
+        overflow: hidden;
+      }
+
+      .ss-app:hover .ss-app-tile {
+        filter: brightness(1.1);
+      }
+
+      .ss-app:active .ss-app-tile {
+        transform: translate(2px, 2px);
+        box-shadow: 1px 1px 0 rgba(5, 7, 20, 0.6);
+      }
+
+      .ss-app-name {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: 12px;
+        line-height: 1.3;
+        color: #ffffff;
+        text-shadow: 0 1px 2px rgba(3, 5, 16, 0.85), 0 0 10px rgba(3, 5, 16, 0.55);
+      }
+
+      /* storyspark 的图标：夜里那颗星 */
+      .ss-icon-star {
+        width: 54%;
+        height: 54%;
+        background: linear-gradient(180deg, #fff4cd 0%, #ffd875 46%, #f0a63a 100%);
+        clip-path: polygon(38% 0, 62% 0, 62% 25%, 88% 25%, 88% 38%, 100% 38%, 100% 62%, 75% 62%, 75% 75%, 62% 75%, 62% 100%, 38% 100%, 38% 75%, 25% 75%, 25% 62%, 0 62%, 0 38%, 25% 38%, 25% 25%, 38% 25%);
+        filter: drop-shadow(0 0 6px rgba(255, 219, 138, 0.6));
+      }
+
+      .ss-icon-glint {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: #ffffff;
+        opacity: 0.85;
+      }
+
+      .ss-icon-glint.g1 {
+        top: 15%;
+        right: 17%;
+      }
+
+      .ss-icon-glint.g2 {
+        bottom: 19%;
+        left: 15%;
+        width: 3px;
+        height: 3px;
+        opacity: 0.6;
+      }
+
+      /* 空位：留给以后的新 app */
+      .ss-slot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .ss-slot-tile {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        max-width: 72px;
+        aspect-ratio: 1 / 1;
+        border: 2px dashed rgba(255, 255, 255, 0.24);
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.3);
+      }
+
+      .ss-homebar {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        justify-content: center;
+        padding: 14px 0 calc(env(safe-area-inset-bottom, 0px) + 10px);
+      }
+
+      .ss-homebar i {
+        display: block;
+        width: 116px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.45);
+      }
+
+      /* 游戏右上角的「回桌面」按钮 */
+      .ss-home-btn {
+        display: grid;
+        place-items: center;
+        flex: 0 0 auto;
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+        transition: background 160ms ease;
+      }
+
+      .ss-home-btn:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+
+      .ss-home-btn svg {
+        display: block;
+      }
+
+      /* 老浏览器没有 aspect-ratio 时，图标也要有高度 */
+      @supports not (aspect-ratio: 1 / 1) {
+        .ss-app-tile,
+        .ss-slot-tile {
+          height: 72px;
+        }
+      }
+
+      @media (max-height: 560px) {
+        .ss-widget { margin-top: 12px; }
+        .ss-grid { margin-top: 18px; gap: 14px 6px; }
+        .ss-statusbar { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
+        .ss-homebar { padding-top: 8px; }
+      }
+
       @media (max-width: 700px) {
         .scene-label {
           display: none;
@@ -617,6 +919,7 @@
           background: #fff !important;
         }
 
+        body > #launcherRoot,
         body > main,
         body > #setupModal,
         body > #settingsModal,
@@ -654,6 +957,46 @@
     </style>
   </head>
   <body class="h-screen w-screen overflow-hidden bg-slate-950 text-stone-100">
+    <!-- 手机桌面：打开页面先落在桌面，storyspark 只是桌面上的一个 app -->
+    <div id="launcherRoot" role="region" aria-label="手机桌面">
+      <div class="ss-wallpaper" aria-hidden="true"></div>
+
+      <div class="ss-statusbar">
+        <span id="ssClock" class="ss-clock">10:26</span>
+        <span class="ss-status-icons" aria-hidden="true">
+          <svg width="17" height="12" viewBox="0 0 17 12" shape-rendering="crispEdges">
+            <rect x="0" y="8" width="3" height="4" fill="currentColor" />
+            <rect x="4" y="6" width="3" height="6" fill="currentColor" />
+            <rect x="8" y="3" width="3" height="9" fill="currentColor" />
+            <rect x="12" y="0" width="3" height="12" fill="currentColor" opacity="0.4" />
+          </svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" shape-rendering="crispEdges">
+            <rect x="6" y="9" width="4" height="3" fill="currentColor" />
+            <rect x="3" y="6" width="3" height="3" fill="currentColor" opacity="0.9" />
+            <rect x="10" y="6" width="3" height="3" fill="currentColor" opacity="0.9" />
+            <rect x="0" y="3" width="3" height="3" fill="currentColor" opacity="0.8" />
+            <rect x="13" y="3" width="3" height="3" fill="currentColor" opacity="0.8" />
+          </svg>
+          <svg width="22" height="12" viewBox="0 0 22 12">
+            <rect x="0.5" y="1.5" width="18" height="9" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.9" />
+            <rect x="3" y="4" width="13" height="4" fill="currentColor" />
+            <rect x="20" y="4" width="2" height="4" fill="currentColor" opacity="0.8" />
+          </svg>
+        </span>
+      </div>
+
+      <div class="ss-page">
+        <button id="ssWidget" type="button" class="ss-widget" aria-label="打开 storyspark">
+          <span id="ssGreeting" class="ss-widget-kicker">你好</span>
+          <span id="ssWidgetMain" class="ss-widget-main">故事还没开场</span>
+          <span id="ssWidgetSub" class="ss-widget-sub">点开 storyspark，先认识你的故事伙伴</span>
+        </button>
+        <div id="ssAppGrid" class="ss-grid"></div>
+      </div>
+
+      <div class="ss-homebar" aria-hidden="true"><i></i></div>
+    </div>
+
     <audio id="bgm" src="背景音乐.mp3" loop preload="auto"></audio>
     <audio id="clickSe" src="点击音效.flac" preload="auto"></audio>
     <main id="gameRoot" class="relative flex h-screen w-screen flex-col overflow-hidden bg-slate-950">
@@ -666,6 +1009,14 @@
 
       <header class="relative z-20 flex min-h-[64px] flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-slate-950/65 px-3 py-2 backdrop-blur-md sm:min-h-[72px] sm:px-6">
         <div class="flex min-w-0 items-center gap-2">
+          <button id="ssHomeButton" type="button" class="ss-home-btn" title="回到桌面" aria-label="回到桌面">
+            <svg width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="2" y="2" width="5" height="5" fill="currentColor" />
+              <rect x="9" y="2" width="5" height="5" fill="currentColor" opacity="0.72" />
+              <rect x="2" y="9" width="5" height="5" fill="currentColor" opacity="0.72" />
+              <rect x="9" y="9" width="5" height="5" fill="currentColor" opacity="0.5" />
+            </svg>
+          </button>
           <label class="flex min-w-0 items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-xs text-white/80 sm:text-sm">
             <span class="hidden whitespace-nowrap sm:inline">章节</span>
             <select id="weekPicker" class="min-w-0 max-w-[130px] cursor-pointer bg-transparent font-semibold text-white outline-none sm:max-w-[180px]" aria-label="切换周次"></select>
@@ -1117,6 +1468,8 @@
 
       function tryPlayBgm() {
         if (!bgmUnlocked) return;
+        // 桌面盖在最上面的时候先别放，进了 app 再放
+        if (launcherVisible) return;
         if (bgmAudio.paused) bgmAudio.play().catch(() => {});
       }
       function unlockAudio() {
@@ -6442,7 +6795,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         document.getElementById("setupStatus").classList.add("hidden");
         document.getElementById("setupModal").classList.remove("hidden");
         document.getElementById("setupModal").classList.add("flex");
-        document.getElementById("childNickname").focus();
+        if (!launcherVisible) document.getElementById("childNickname").focus();
       }
 
       function closeSetup() {
@@ -7264,8 +7617,164 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         });
       }
 
+      // ————————————————————————————————————————————————
+      // 手机桌面（Launcher）
+      // 打开页面先落在桌面，storyspark 只是桌面上的一个 app。
+      // 以后加新 app：往 SS_APPS 里加一条就行（status 改成 "ready" 才能点开）。
+      // ————————————————————————————————————————————————
+      const SS_ICONS = {
+        star:
+          '<span class="ss-icon-star" aria-hidden="true"></span>' +
+          '<span class="ss-icon-glint g1" aria-hidden="true"></span>' +
+          '<span class="ss-icon-glint g2" aria-hidden="true"></span>',
+      };
+
+      const SS_APPS = [
+        {
+          id: "storyspark",
+          name: "storyspark",
+          icon: "star",
+          status: "ready",
+          // 打开游戏本体不用做额外动作：它一直在桌面底下跑着，撤掉遮罩就看见了
+          onOpen: () => {},
+        },
+        // 例：{ id: "journal", name: "手账", icon: "star", status: "soon", onOpen: () => {} },
+      ];
+
+      const launcherRoot = document.getElementById("launcherRoot");
+      // 用 var：BGM 的媒体事件可能在脚本执行到底之前就回调，避免暂时性死区
+      var launcherVisible = true;
+
+      function setLauncherVisible(visible) {
+        launcherVisible = visible;
+        launcherRoot.classList.toggle("ss-off", !visible);
+        launcherRoot.setAttribute("aria-hidden", visible ? "false" : "true");
+        // 桌面在场时，下面的游戏整块退出键盘焦点，也不会被误触
+        Array.from(document.body.children).forEach((node) => {
+          if (node === launcherRoot) return;
+          if (node.tagName === "SCRIPT" || node.tagName === "AUDIO") return;
+          if (visible) node.setAttribute("inert", "");
+          else node.removeAttribute("inert");
+        });
+        if (visible) {
+          // 回桌面 = 把 app 收进后台，音乐先停
+          if (!bgmAudio.paused) bgmAudio.pause();
+          refreshLauncherInfo();
+        } else {
+          tryPlayBgm();
+          window.setTimeout(() => {
+            const setup = document.getElementById("setupModal");
+            const nickname = document.getElementById("childNickname");
+            if (setup && nickname && !setup.classList.contains("hidden")) nickname.focus();
+          }, 300);
+        }
+      }
+
+      function openLauncherApp(app) {
+        if (!app || app.status !== "ready") return;
+        if (typeof app.onOpen === "function") app.onOpen();
+        setLauncherVisible(false);
+      }
+
+      function refreshLauncherInfo() {
+        const now = new Date();
+        const hour = now.getHours();
+        const clock = `${String(hour).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        const clockEl = document.getElementById("ssClock");
+        if (clockEl) clockEl.textContent = clock;
+
+        const greeting =
+          hour < 5 ? "夜深了" : hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
+
+        const started = Boolean(gameState && gameState.started);
+        const week = started ? Number(gameState.week) || 1 : 0;
+        const weekInfo = started && WEEKLY_SCRIPTS ? WEEKLY_SCRIPTS[week] : null;
+        const done = started && Array.isArray(gameState.completedWeeks) ? gameState.completedWeeks.length : 0;
+
+        const greetingEl = document.getElementById("ssGreeting");
+        const mainEl = document.getElementById("ssWidgetMain");
+        const subEl = document.getElementById("ssWidgetSub");
+        if (greetingEl) greetingEl.textContent = greeting;
+        if (mainEl) {
+          mainEl.textContent = started
+            ? weekInfo
+              ? `第 ${week} 周 · ${weekInfo.title}`
+              : `第 ${week} 周`
+            : "故事还没开场";
+        }
+        if (subEl) {
+          subEl.textContent = started
+            ? done > 0
+              ? `已经点亮 ${done} / 6 颗星`
+              : "点开 storyspark，接着往下走"
+            : "点开 storyspark，先认识你的故事伙伴";
+        }
+      }
+
+      function renderLauncherGrid() {
+        const grid = document.getElementById("ssAppGrid");
+        if (!grid) return;
+        grid.replaceChildren();
+        SS_APPS.forEach((app) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "ss-app";
+          button.dataset.appId = app.id;
+          button.setAttribute("aria-label", `打开 ${app.name}`);
+          const tile = document.createElement("span");
+          tile.className = "ss-app-tile";
+          if (app.icon && SS_ICONS[app.icon]) tile.innerHTML = SS_ICONS[app.icon];
+          const name = document.createElement("span");
+          name.className = "ss-app-name";
+          name.textContent = app.name;
+          button.append(tile, name);
+          button.addEventListener("click", () => openLauncherApp(app));
+          grid.appendChild(button);
+        });
+
+        // 补满一行空位，桌面才像桌面，也给以后的 app 留位置
+        const remainder = SS_APPS.length % 4;
+        const emptyCount = remainder === 0 ? 0 : 4 - remainder;
+        for (let index = 0; index < emptyCount; index += 1) {
+          const slot = document.createElement("div");
+          slot.className = "ss-slot";
+          slot.setAttribute("aria-hidden", "true");
+          slot.innerHTML =
+            '<span class="ss-slot-tile"><svg width="14" height="14" viewBox="0 0 14 14" shape-rendering="crispEdges"><rect x="6" y="1" width="2" height="12" fill="currentColor" /><rect x="1" y="6" width="12" height="2" fill="currentColor" /></svg></span>';
+          grid.appendChild(slot);
+        }
+      }
+
+      function initLauncher() {
+        try {
+          renderLauncherGrid();
+          setLauncherVisible(true);
+          const widget = document.getElementById("ssWidget");
+          const storyApp = SS_APPS.find((app) => app.id === "storyspark");
+          if (widget && storyApp) widget.addEventListener("click", () => openLauncherApp(storyApp));
+          const homeButton = document.getElementById("ssHomeButton");
+          if (homeButton) homeButton.addEventListener("click", () => setLauncherVisible(true));
+          window.setInterval(() => {
+            if (launcherVisible) refreshLauncherInfo();
+          }, 20000);
+          document.addEventListener("visibilitychange", () => {
+            if (!document.hidden && launcherVisible) refreshLauncherInfo();
+          });
+        } catch (error) {
+          // 桌面自己出问题，也不能把人挡在门外：直接把游戏露出来
+          launcherVisible = false;
+          launcherRoot.classList.add("ss-off");
+          launcherRoot.setAttribute("aria-hidden", "true");
+          Array.from(document.body.children).forEach((node) => {
+            if (node.removeAttribute) node.removeAttribute("inert");
+          });
+          if (window.console) console.warn("桌面初始化失败：", error);
+        }
+      }
+
       initialize();
       preloadSceneImages();
+      initLauncher();
 
       document.addEventListener("click", unlockAudio, { once: true });
       document.addEventListener("keydown", unlockAudio, { once: true });
