@@ -704,7 +704,12 @@
         font-size: 12px;
         line-height: 1.3;
         color: #ffffff;
-        text-shadow: 0 1px 2px rgba(3, 5, 16, 0.85), 0 0 10px rgba(3, 5, 16, 0.55);
+        text-shadow:
+          0 1px 0 rgba(5, 16, 26, 0.9),
+          0 -1px 0 rgba(5, 16, 26, 0.7),
+          1px 0 0 rgba(5, 16, 26, 0.7),
+          -1px 0 0 rgba(5, 16, 26, 0.7),
+          0 2px 6px rgba(3, 5, 16, 0.6);
       }
 
       /* storyspark 的图标：夜里那颗星 */
@@ -889,6 +894,479 @@
         #storyCardVersionTabs,
         #moodCheckinPanel,
         #storyCardPrivacyNote {
+          display: none !important;
+        }
+      }
+
+      /* ————————————————————————————————————————————————
+         桌面上的另外两个 app：聊天 / 小说
+         ———————————————————————————————————————————————— */
+      .app-window {
+        position: fixed;
+        inset: 0;
+        z-index: 130;
+        display: flex;
+        flex-direction: column;
+        background: #f2f8f3;
+        color: #21323a;
+        font-size: 14px;
+      }
+
+      .app-hide {
+        display: none !important;
+      }
+
+      .app-window.app-hide {
+        display: none !important;
+      }
+
+      .app-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: calc(env(safe-area-inset-top, 0px) + 10px) 14px 10px;
+        background: #10352f;
+        border-bottom: 3px solid #081f1c;
+        color: #ffffff;
+      }
+
+      .app-bar-title {
+        flex: 1 1 auto;
+        min-width: 0;
+        font-size: 15px;
+        letter-spacing: 0.08em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .app-btn {
+        flex: 0 0 auto;
+        padding: 5px 10px;
+        font-family: inherit;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #10352f;
+        background: #f4fbf4;
+        border: 2px solid #081f1c;
+        box-shadow: 2px 2px 0 rgba(4, 20, 18, 0.55);
+        cursor: pointer;
+        transition: transform 110ms ease, filter 140ms ease;
+      }
+
+      .app-btn:hover {
+        filter: brightness(1.04);
+      }
+
+      .app-btn:active {
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0 rgba(4, 20, 18, 0.55);
+      }
+
+      .app-btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+        transform: none;
+      }
+
+      .app-btn.is-accent {
+        background: #ffd98a;
+        border-color: #8a5f16;
+      }
+
+      .app-status {
+        margin: 0;
+        padding: 6px 14px;
+        font-size: 12px;
+        line-height: 1.5;
+        color: #4b6b62;
+        background: #e9f5ee;
+        border-bottom: 1px solid #cfe6da;
+      }
+
+      .app-status.is-error {
+        color: #8a1f1f;
+        background: #fdeaec;
+        border-bottom-color: #f3c6cb;
+      }
+
+      .app-status.app-hide {
+        display: none;
+      }
+
+      /* —— 聊天 —— */
+      #appChat {
+        background: #f2f8f3;
+      }
+
+      .chat-log {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding: 16px 14px 20px;
+      }
+
+      .chat-log-inner {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .chat-row {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+
+      .chat-row.is-me {
+        flex-direction: row-reverse;
+      }
+
+      .chat-avatar {
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        font-size: 12px;
+        color: #ffe0a0;
+        background: #10352f;
+        border: 2px solid #081f1c;
+      }
+
+      .chat-bubble {
+        max-width: min(78%, 520px);
+        padding: 9px 12px;
+        font-size: 14px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #fffdf8;
+        border: 2px solid #75b7a5;
+        box-shadow: 3px 3px 0 rgba(38, 59, 67, 0.32);
+      }
+
+      .chat-row.is-me .chat-bubble {
+        background: #ffe9b8;
+        border-color: #c9962f;
+      }
+
+      .chat-note {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.7;
+        text-align: center;
+        color: #7b8a86;
+      }
+
+      .chat-typing {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: #7b8a86;
+      }
+
+      .app-composer {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+        padding: 10px 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
+        background: #fffdf8;
+        border-top: 2px solid #75b7a5;
+      }
+
+      .app-composer-inner {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+
+      .app-composer textarea {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 44px;
+        max-height: 132px;
+        padding: 9px 11px;
+        font-family: inherit;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #21323a;
+        background: #ffffff;
+        border: 2px solid #75b7a5;
+        outline: none;
+        resize: none;
+      }
+
+      .app-composer textarea:focus {
+        border-color: #10352f;
+      }
+
+      .app-send {
+        flex: 0 0 auto;
+        height: 44px;
+        padding: 0 16px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        color: #21170a;
+        background: linear-gradient(180deg, #ffd98a, #f0b64a);
+        border: 2px solid #8a5f16;
+        box-shadow: 2px 2px 0 rgba(38, 59, 67, 0.45);
+        cursor: pointer;
+      }
+
+      .app-send:active {
+        transform: translate(1px, 1px);
+        box-shadow: 1px 1px 0 rgba(38, 59, 67, 0.45);
+      }
+
+      .app-send:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+
+      /* —— 小说 —— */
+      #appNovel {
+        background: #fbf7ec;
+      }
+
+      #appNovel .app-bar {
+        background: #4a3216;
+        border-bottom-color: #2a1c08;
+      }
+
+      #appNovel .app-btn {
+        color: #4a3216;
+      }
+
+      .novel-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 18px 14px 24px;
+      }
+
+      .novel-wrap {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      .novel-ask {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin: 0 0 10px;
+      }
+
+      .novel-ask .chat-avatar {
+        margin-top: 2px;
+        color: #ffe0a0;
+        background: #4a3216;
+        border-color: #2a1c08;
+      }
+
+      .novel-q {
+        flex: 1 1 auto;
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.85;
+        color: #2b2a22;
+      }
+
+      .novel-answer {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 0 0 14px;
+        padding: 7px 10px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: #4a3216;
+        background: #fff5de;
+        border-left: 4px solid #c9962f;
+      }
+
+      .novel-answer b {
+        font-weight: 700;
+      }
+
+      .novel-link {
+        margin-left: auto;
+        padding: 0;
+        font-family: inherit;
+        font-size: 12px;
+        color: #8a5f16;
+        background: none;
+        border: 0;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+
+      .novel-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 0 0 20px;
+        padding-left: 38px;
+      }
+
+      .novel-chip {
+        padding: 6px 12px;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 1.5;
+        color: #2b2a22;
+        background: #fffdf8;
+        border: 2px solid #75b7a5;
+        box-shadow: 2px 2px 0 rgba(38, 59, 67, 0.3);
+        cursor: pointer;
+      }
+
+      .novel-chip:hover {
+        background: #f1faf5;
+      }
+
+      .novel-chip.is-on {
+        color: #10352f;
+        background: #cdeee0;
+        border-color: #10352f;
+      }
+
+      .novel-inline {
+        display: flex;
+        gap: 8px;
+        margin: 0 0 20px;
+        padding-left: 38px;
+      }
+
+      .novel-inline input {
+        flex: 1 1 auto;
+        min-width: 0;
+        padding: 8px 10px;
+        font-family: inherit;
+        font-size: 13px;
+        color: #2b2a22;
+        background: #ffffff;
+        border: 2px solid #75b7a5;
+        outline: none;
+      }
+
+      .novel-inline input:focus {
+        border-color: #10352f;
+      }
+
+      .novel-card {
+        margin: 0 0 22px;
+        padding: 14px 16px;
+        font-size: 14px;
+        line-height: 1.95;
+        white-space: pre-wrap;
+        color: #2b2a22;
+        background: #fffdf6;
+        border: 2px solid #c9962f;
+        box-shadow: 4px 4px 0 rgba(38, 59, 67, 0.3);
+      }
+
+      .novel-title {
+        margin: 0 0 12px;
+        font-size: 18px;
+        line-height: 1.6;
+        color: #3a2708;
+      }
+
+      .novel-para {
+        margin: 0 0 16px;
+      }
+
+      .novel-para-tag {
+        display: inline-block;
+        margin-bottom: 5px;
+        padding: 1px 6px;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        color: #2f5f55;
+        background: #e7f4ec;
+        border: 1px solid #75b7a5;
+      }
+
+      .novel-para.is-ai .novel-para-tag {
+        color: #7a4d0c;
+        background: #fff0cf;
+        border-color: #c9962f;
+      }
+
+      .novel-para-text {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.95;
+        color: #26302c;
+        white-space: pre-wrap;
+      }
+
+      .novel-hint {
+        margin: 0 0 8px;
+        font-size: 12px;
+        line-height: 1.7;
+        color: #8b7c60;
+      }
+
+      .novel-actions {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 8px;
+      }
+
+      /* 小说那边有两个按钮，挤在一行会把输入框压成一条缝 */
+      #appNovel .app-composer-inner {
+        flex-wrap: wrap;
+      }
+
+      #appNovel .app-composer textarea {
+        flex: 1 1 100%;
+      }
+
+      #appNovel .novel-actions {
+        flex: 1 1 100%;
+        justify-content: flex-end;
+      }
+
+      .ss-tile-svg {
+        display: block;
+        width: 62%;
+        height: 62%;
+      }
+
+      .ss-app-tile.ss-tile-chat {
+        background: linear-gradient(155deg, #2e8b7d 0%, #1a5b57 58%, #0d3436 100%);
+      }
+
+      .ss-app-tile.ss-tile-novel {
+        background: linear-gradient(155deg, #b07a2e 0%, #7c5520 58%, #412b10 100%);
+      }
+
+      @media (max-width: 560px) {
+        .novel-chips,
+        .novel-inline {
+          padding-left: 0;
+        }
+      }
+
+      @media print {
+        .app-window {
           display: none !important;
         }
       }
@@ -1302,6 +1780,49 @@
           </div>
         </form>
       </section>
+    </div>
+
+    <div id="appChat" class="app-window app-hide" role="dialog" aria-modal="true" aria-labelledby="appChatTitle" aria-hidden="true">
+      <header class="app-bar">
+        <button type="button" class="app-btn" data-app-home="1">← 桌面</button>
+        <span id="appChatTitle" class="app-bar-title">聊天 · 小星</span>
+        <button type="button" id="chatAppClear" class="app-btn">清空</button>
+      </header>
+      <p id="chatAppStatus" class="app-status app-hide" role="status"></p>
+      <div id="chatAppLog" class="chat-log">
+        <div class="chat-log-inner"></div>
+      </div>
+      <form id="chatAppForm" class="app-composer">
+        <div class="app-composer-inner">
+          <textarea id="chatAppInput" rows="1" maxlength="800" placeholder="跟小星说点什么……"></textarea>
+          <button type="submit" id="chatAppSend" class="app-send">发送</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="appNovel" class="app-window app-hide" role="dialog" aria-modal="true" aria-labelledby="appNovelTitle" aria-hidden="true">
+      <header class="app-bar">
+        <button type="button" class="app-btn" data-app-home="1">← 桌面</button>
+        <span id="appNovelTitle" class="app-bar-title">小说 · 和小星一起写</span>
+        <button type="button" id="novelExport" class="app-btn">导出</button>
+        <button type="button" id="novelRestart" class="app-btn">重开</button>
+      </header>
+      <p id="novelStatus" class="app-status app-hide" role="status"></p>
+      <div id="novelScroll" class="novel-scroll">
+        <div class="novel-wrap">
+          <section id="novelSetup"></section>
+          <section id="novelWork" class="app-hide"></section>
+        </div>
+      </div>
+      <form id="novelForm" class="app-composer">
+        <div class="app-composer-inner">
+          <textarea id="novelInput" rows="1" maxlength="1200" placeholder="你写一句，小星顺着接……"></textarea>
+          <div class="novel-actions">
+            <button type="submit" id="novelWrite" class="app-send">写进去</button>
+            <button type="button" id="novelContinue" class="app-btn is-accent">小星接</button>
+          </div>
+        </div>
+      </form>
     </div>
 
     <script>
@@ -7329,6 +7850,26 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           '<span class="ss-icon-star" aria-hidden="true"></span>' +
           '<span class="ss-icon-glint g1" aria-hidden="true"></span>' +
           '<span class="ss-icon-glint g2" aria-hidden="true"></span>',
+        chat:
+          '<svg class="ss-tile-svg" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">' +
+          '<rect x="3" y="4" width="18" height="12" fill="#eafff8" />' +
+          '<rect x="7" y="16" width="7" height="2" fill="#eafff8" />' +
+          '<rect x="7" y="18" width="4" height="2" fill="#eafff8" />' +
+          '<rect x="6" y="7" width="2" height="3" fill="#12544c" />' +
+          '<rect x="11" y="7" width="2" height="3" fill="#12544c" />' +
+          '<rect x="16" y="7" width="2" height="3" fill="#12544c" />' +
+          '</svg>',
+        novel:
+          '<svg class="ss-tile-svg" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">' +
+          '<rect x="3" y="5" width="8" height="14" fill="#fff3d6" />' +
+          '<rect x="13" y="5" width="8" height="14" fill="#fff3d6" />' +
+          '<rect x="11" y="5" width="2" height="14" fill="#c9922f" />' +
+          '<rect x="5" y="8" width="4" height="1" fill="#b08a52" />' +
+          '<rect x="5" y="11" width="4" height="1" fill="#b08a52" />' +
+          '<rect x="15" y="8" width="4" height="1" fill="#b08a52" />' +
+          '<rect x="15" y="11" width="4" height="1" fill="#b08a52" />' +
+          '<rect x="15" y="14" width="3" height="1" fill="#b08a52" />' +
+          '</svg>',
       };
 
       const SS_APPS = [
@@ -7340,7 +7881,22 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           // 打开游戏本体不用做额外动作：它一直在桌面底下跑着，撤掉遮罩就看见了
           onOpen: () => {},
         },
-        // 例：{ id: "journal", name: "手账", icon: "star", status: "soon", onOpen: () => {} },
+        {
+          id: "chat",
+          name: "聊天",
+          icon: "chat",
+          status: "ready",
+          windowId: "appChat",
+          onOpen: () => openChatApp(),
+        },
+        {
+          id: "novel",
+          name: "小说",
+          icon: "novel",
+          status: "ready",
+          windowId: "appNovel",
+          onOpen: () => openNovelApp(),
+        },
       ];
 
       const launcherRoot = document.getElementById("launcherRoot");
@@ -7363,7 +7919,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           if (!bgmAudio.paused) bgmAudio.pause();
           refreshLauncherClock();
         } else {
-          tryPlayBgm();
+          if (!appWindowOpen) tryPlayBgm();
           window.setTimeout(() => {
             const setup = document.getElementById("setupModal");
             const nickname = document.getElementById("childNickname");
@@ -7374,8 +7930,11 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
       function openLauncherApp(app) {
         if (!app || app.status !== "ready") return;
+        // 聊天 / 小说是盖在游戏上面的窗口，storyspark 就是撤掉遮罩露出游戏本体
+        appWindowOpen = Boolean(app.windowId);
         if (typeof app.onOpen === "function") app.onOpen();
         setLauncherVisible(false);
+        if (appWindowOpen) setBackgroundInert(true);
       }
 
       function refreshLauncherClock() {
@@ -7399,6 +7958,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           button.setAttribute("aria-label", `打开 ${app.name}`);
           const tile = document.createElement("span");
           tile.className = "ss-app-tile";
+          if (app.icon) tile.classList.add(`ss-tile-${app.icon}`);
           if (app.icon && SS_ICONS[app.icon]) tile.innerHTML = SS_ICONS[app.icon];
           const name = document.createElement("span");
           name.className = "ss-app-name";
@@ -7444,6 +8004,789 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           if (window.console) console.warn("桌面初始化失败：", error);
         }
       }
+
+
+      // ————————————————————————————————————————————————
+      // 桌面上的另外两个 app：聊天 / 小说
+      // 都走游戏里已经配好的模型通道（getSavedConfig + requestChatCompletion），
+      // 数据和游戏存档分开存，互不影响。
+      // ————————————————————————————————————————————————
+      const CHAT_APP_STORE = "storyspark.app.chat.v1";
+      const NOVEL_APP_STORE = "storyspark.app.novel.v1";
+      const NOVEL_GENRES = ["奇幻冒险", "古风江湖", "悬疑推理", "校园生活", "末日求生"];
+      const NOVEL_HEROES = ["男生", "女生", "先不指定"];
+
+      let appWindowOpen = false;
+      let chatAppMessages = [];
+      let chatAppBusy = false;
+      let novelApp = null;
+      let novelAppBusy = false;
+
+      function readAppStore(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const value = JSON.parse(raw);
+          return value && typeof value === "object" ? value : fallback;
+        } catch (error) {
+          return fallback;
+        }
+      }
+
+      function writeAppStore(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (error) {
+          // 存不进去不影响这一次使用
+        }
+      }
+
+      // app 窗口打开时，把游戏那边整块退出焦点，避免空格键推进后台剧情
+      function setBackgroundInert(on) {
+        Array.from(document.body.children).forEach((node) => {
+          if (node === launcherRoot) return;
+          if (node.classList && node.classList.contains("app-window")) return;
+          if (node.tagName === "SCRIPT" || node.tagName === "AUDIO") return;
+          if (!node.setAttribute) return;
+          if (on) node.setAttribute("inert", "");
+          else node.removeAttribute("inert");
+        });
+      }
+
+      function openAppWindowNode(node) {
+        if (!node) return;
+        node.classList.remove("app-hide");
+        node.setAttribute("aria-hidden", "false");
+      }
+
+      function closeAppWindow() {
+        ["appChat", "appNovel"].forEach((id) => {
+          const node = document.getElementById(id);
+          if (!node) return;
+          node.classList.add("app-hide");
+          node.setAttribute("aria-hidden", "true");
+        });
+        appWindowOpen = false;
+        setLauncherVisible(true);
+      }
+
+      function appNeedConfig() {
+        try {
+          return !getSavedConfig().apiKey;
+        } catch (error) {
+          return true;
+        }
+      }
+
+      // —— 聊天：和小星直接说话 ——
+
+      function buildChatAppPrompt() {
+        return [
+          "你是小星，陪着一个中学生说话。现在是纯聊天：不在任何剧情、剧本或游戏里，不要扮演角色推进故事，也不要提到“这一周”“剧情”“故事卡”。",
+          "你不是老师，不是心理咨询师，不负责解决问题，不评判对错。你只做一件事：让他觉得这句话被真的听见了。",
+          "",
+          "【怎么接话】",
+          "1. 先接住他话里最具体的那件事，再往下走一格：问一个只有这件事才有的细节，或者说出你先想到的那句。",
+          "2. 不复述他刚说的内容，换个说法重说一遍也算复述；也不要拿他的半句当自己句子的开头。",
+          "3. 不用比喻，不用“像……”“仿佛……”，不把情绪说成石头、潮水、光、星星、重量这类东西。",
+          "4. 一共 1 到 3 句，60 字以内。可以只回“嗯”“行”“知道了”。",
+          "5. 不要每轮都用问句收尾，两三句里出现一个问句就够；他话很少、很重的时候，这一轮只接住，不提问。",
+          "6. 这些话一句都不要出现：“我理解你的感受”“你的感受是正常的”“听起来你现在很……”“希望你能……”“我会一直陪着你”“你已经很棒了”。",
+          "7. 不用 emoji，不用列表，不加小标题，不写成一段总结。",
+          "8. 情绪用猜的口气，猜得轻一点：“可能有点烦”“听起来像是……”。不要说“你一定”。",
+          "",
+          "【边界】",
+          "1. 他说到被欺负、家里出事、想伤害自己这类事，先认真听，别急着给建议，也别追问细节。如果他说出想伤害自己的念头，就说这件事挺重的，能不能跟身边信得过的大人讲讲，并提一句可以打 12356。",
+          "2. 不编造不知道的事，不替他判断别人怎么想。不确定就说不确定。",
+          "只输出你要说的那句话本身，不要任何前缀。",
+        ].join("\n");
+      }
+
+      function loadChatApp() {
+        const saved = readAppStore(CHAT_APP_STORE, { messages: [] });
+        chatAppMessages = Array.isArray(saved.messages)
+          ? saved.messages
+              .filter((item) => item && typeof item.content === "string" && (item.role === "user" || item.role === "assistant"))
+              .map((item) => ({ role: item.role, content: item.content.slice(0, 2000) }))
+              .slice(-80)
+          : [];
+      }
+
+      function saveChatApp() {
+        writeAppStore(CHAT_APP_STORE, { messages: chatAppMessages.slice(-80) });
+      }
+
+      function buildChatRow(role, text) {
+        const row = document.createElement("div");
+        row.className = role === "user" ? "chat-row is-me" : "chat-row";
+        if (role !== "user") {
+          const avatar = document.createElement("span");
+          avatar.className = "chat-avatar";
+          avatar.textContent = "星";
+          row.appendChild(avatar);
+        }
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble";
+        bubble.textContent = text;
+        row.appendChild(bubble);
+        return row;
+      }
+
+      function renderChatApp() {
+        const log = document.getElementById("chatAppLog");
+        if (!log) return;
+        const inner = log.querySelector(".chat-log-inner") || log;
+        inner.replaceChildren();
+        if (chatAppMessages.length === 0) {
+          const note = document.createElement("p");
+          note.className = "chat-note";
+          note.textContent = "我是小星。想说什么都行，不用先想好怎么说。";
+          inner.appendChild(note);
+        }
+        chatAppMessages.forEach((item) => inner.appendChild(buildChatRow(item.role, item.content)));
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function chatAppStatus(text, isError) {
+        const el = document.getElementById("chatAppStatus");
+        if (!el) return;
+        el.textContent = text || "";
+        el.classList.toggle("is-error", Boolean(isError));
+        el.classList.toggle("app-hide", !text);
+      }
+
+      function setChatBusy(busy) {
+        const input = document.getElementById("chatAppInput");
+        const send = document.getElementById("chatAppSend");
+        if (input) input.disabled = busy;
+        if (send) send.disabled = busy;
+      }
+
+      async function sendChatApp(text) {
+        const value = String(text || "").trim();
+        if (chatAppBusy || !value) return;
+        chatAppMessages.push({ role: "user", content: value });
+        saveChatApp();
+        renderChatApp();
+        const input = document.getElementById("chatAppInput");
+        if (input) input.value = "";
+        chatAppBusy = true;
+        setChatBusy(true);
+        chatAppStatus("小星正在想……");
+        try {
+          const config = getSavedConfig();
+          const history = chatAppMessages.slice(-16).map((item) => ({ role: item.role, content: item.content }));
+          const reply = await requestChatCompletion(config, buildChatAppPrompt(), history);
+          const content = String(reply || "").trim();
+          chatAppMessages.push({ role: "assistant", content: content || "……" });
+          saveChatApp();
+          renderChatApp();
+          chatAppStatus("");
+        } catch (error) {
+          chatAppStatus(error.message || "没接上，再发一次试试。", true);
+        } finally {
+          chatAppBusy = false;
+          setChatBusy(false);
+          if (input) input.focus();
+        }
+      }
+
+      function clearChatApp() {
+        if (chatAppMessages.length > 0 && !window.confirm("清空和小星的聊天记录？清了就找不回来了。")) return;
+        chatAppMessages = [];
+        saveChatApp();
+        renderChatApp();
+        chatAppStatus("");
+      }
+
+      function openChatApp() {
+        loadChatApp();
+        renderChatApp();
+        chatAppStatus("");
+        openAppWindowNode(document.getElementById("appChat"));
+        window.setTimeout(() => document.getElementById("chatAppInput")?.focus(), 120);
+      }
+
+      // —— 小说：小星问三句，定下设定，然后一人一段轮流写 ——
+
+      function blankNovelApp() {
+        return {
+          phase: "setup",
+          answers: { genre: "", hero: "", heroReady: false, opening: "" },
+          card: "",
+          paragraphs: [],
+        };
+      }
+
+      function loadNovelApp() {
+        const saved = readAppStore(NOVEL_APP_STORE, null);
+        if (saved && typeof saved === "object" && Array.isArray(saved.paragraphs)) {
+          const answers = saved.answers && typeof saved.answers === "object" ? saved.answers : {};
+          novelApp = {
+            phase: saved.phase === "write" ? "write" : "setup",
+            answers: {
+              genre: String(answers.genre || "").slice(0, 40),
+              hero: String(answers.hero || "").slice(0, 80),
+              heroReady: Boolean(answers.heroReady),
+              opening: String(answers.opening || "").slice(0, 200),
+            },
+            card: String(saved.card || "").slice(0, 1600),
+            paragraphs: saved.paragraphs
+              .filter((item) => item && typeof item.text === "string" && item.text.trim())
+              .map((item) => ({ by: item.by === "ai" ? "ai" : "me", text: item.text.slice(0, 4000) }))
+              .slice(-400),
+          };
+        } else {
+          novelApp = blankNovelApp();
+        }
+      }
+
+      function saveNovelApp() {
+        if (!novelApp) return;
+        writeAppStore(NOVEL_APP_STORE, novelApp);
+      }
+
+      function novelStatus(text, isError) {
+        const el = document.getElementById("novelStatus");
+        if (!el) return;
+        el.textContent = text || "";
+        el.classList.toggle("is-error", Boolean(isError));
+        el.classList.toggle("app-hide", !text);
+      }
+
+      function setNovelBusy(busy) {
+        ["novelContinue", "novelWrite", "novelExport", "novelRestart"].forEach((id) => {
+          const node = document.getElementById(id);
+          if (node) node.disabled = busy;
+        });
+        const input = document.getElementById("novelInput");
+        if (input) input.disabled = busy;
+      }
+
+      function novelTitle() {
+        if (!novelApp || !novelApp.card) return "";
+        const match = novelApp.card.match(/标题[:：]\s*(.+)/);
+        return match ? match[1].trim().slice(0, 40) : "";
+      }
+
+      function novelWordCount() {
+        if (!novelApp) return 0;
+        return novelApp.paragraphs.reduce((sum, item) => sum + item.text.replace(/\s/g, "").length, 0);
+      }
+
+      function novelQuestion(text) {
+        const row = document.createElement("div");
+        row.className = "novel-ask";
+        const avatar = document.createElement("span");
+        avatar.className = "chat-avatar";
+        avatar.textContent = "星";
+        const question = document.createElement("p");
+        question.className = "novel-q";
+        question.textContent = text;
+        row.append(avatar, question);
+        return row;
+      }
+
+      function novelAnswered(label, value, onChange) {
+        const row = document.createElement("p");
+        row.className = "novel-answer";
+        const name = document.createElement("b");
+        name.textContent = `${label}：`;
+        const text = document.createElement("span");
+        text.textContent = value;
+        const edit = document.createElement("button");
+        edit.type = "button";
+        edit.className = "novel-link";
+        edit.textContent = "改";
+        edit.addEventListener("click", onChange);
+        row.append(name, text, edit);
+        return row;
+      }
+
+      function novelChips(options, current, onPick) {
+        const row = document.createElement("div");
+        row.className = "novel-chips";
+        options.forEach((label) => {
+          const chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = current === label ? "novel-chip is-on" : "novel-chip";
+          chip.textContent = label;
+          chip.addEventListener("click", () => onPick(label));
+          row.appendChild(chip);
+        });
+        return row;
+      }
+
+      function novelInlineInput(placeholder, confirmText, onConfirm, skipText, onSkip) {
+        const row = document.createElement("div");
+        row.className = "novel-inline";
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 120;
+        input.placeholder = placeholder;
+        const confirm = document.createElement("button");
+        confirm.type = "button";
+        confirm.className = "app-btn is-accent";
+        confirm.textContent = confirmText;
+        confirm.addEventListener("click", () => {
+          const value = input.value.trim();
+          if (!value) {
+            input.focus();
+            return;
+          }
+          onConfirm(value);
+        });
+        input.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            confirm.click();
+          }
+        });
+        row.append(input, confirm);
+        if (skipText && onSkip) {
+          const skip = document.createElement("button");
+          skip.type = "button";
+          skip.className = "app-btn";
+          skip.textContent = skipText;
+          skip.addEventListener("click", onSkip);
+          row.appendChild(skip);
+        }
+        return row;
+      }
+
+      function renderNovelSetup() {
+        const box = document.getElementById("novelSetup");
+        const work = document.getElementById("novelWork");
+        const form = document.getElementById("novelForm");
+        if (!box || !work) return;
+        box.classList.remove("app-hide");
+        work.classList.add("app-hide");
+        if (form) form.classList.add("app-hide");
+        box.replaceChildren();
+        const barTitle = document.getElementById("appNovelTitle");
+        if (barTitle) barTitle.textContent = "小说 · 和小星一起写";
+        const answers = novelApp.answers;
+
+        // 第一问：题材
+        box.appendChild(novelQuestion("先定一件事：想写哪一种故事？"));
+        if (answers.genre) {
+          box.appendChild(
+            novelAnswered("题材", answers.genre, () => {
+              answers.genre = "";
+              answers.hero = "";
+              answers.heroReady = false;
+              answers.opening = "";
+              saveNovelApp();
+              renderNovelSetup();
+            }),
+          );
+        } else {
+          box.appendChild(
+            novelChips(NOVEL_GENRES.concat(["我自己说"]), "", (label) => {
+              if (label !== "我自己说") {
+                answers.genre = label;
+                saveNovelApp();
+                renderNovelSetup();
+                return;
+              }
+              box.appendChild(
+                novelInlineInput("比如：一群人在海上漂流", "就用这个", (value) => {
+                  answers.genre = value;
+                  saveNovelApp();
+                  renderNovelSetup();
+                }),
+              );
+            }),
+          );
+        }
+
+        // 第二问：主角
+        if (answers.genre) {
+          box.appendChild(novelQuestion("主角是个什么样的人？先定性别，想补一句也可以。"));
+          if (!answers.hero) {
+            box.appendChild(
+              novelChips(NOVEL_HEROES, "", (label) => {
+                answers.hero = label;
+                answers.heroReady = false;
+                saveNovelApp();
+                renderNovelSetup();
+              }),
+            );
+          } else if (!answers.heroReady) {
+            box.appendChild(
+              novelAnswered("主角", answers.hero, () => {
+                answers.hero = "";
+                answers.heroReady = false;
+                saveNovelApp();
+                renderNovelSetup();
+              }),
+            );
+            box.appendChild(
+              novelInlineInput(
+                "再补一句：他/她是什么样的人？",
+                "加上",
+                (value) => {
+                  answers.hero = `${answers.hero}，${value}`;
+                  answers.heroReady = true;
+                  saveNovelApp();
+                  renderNovelSetup();
+                },
+                "跳过",
+                () => {
+                  answers.heroReady = true;
+                  saveNovelApp();
+                  renderNovelSetup();
+                },
+              ),
+            );
+          } else {
+            box.appendChild(
+              novelAnswered("主角", answers.hero, () => {
+                answers.hero = "";
+                answers.heroReady = false;
+                answers.opening = "";
+                saveNovelApp();
+                renderNovelSetup();
+              }),
+            );
+          }
+        }
+
+        // 第三问：开场
+        if (answers.hero && answers.heroReady) {
+          box.appendChild(novelQuestion("故事从哪一幕开始？你定，或者交给小星。"));
+          if (answers.opening) {
+            box.appendChild(
+              novelAnswered("开场", answers.opening, () => {
+                answers.opening = "";
+                saveNovelApp();
+                renderNovelSetup();
+              }),
+            );
+          } else {
+            box.appendChild(
+              novelChips(["让小星定", "我自己写一句"], "", (label) => {
+                if (label === "让小星定") {
+                  answers.opening = "让小星定一个开场";
+                  saveNovelApp();
+                  renderNovelSetup();
+                  return;
+                }
+                box.appendChild(
+                  novelInlineInput("比如：她在退潮的滩涂上捡到一只鞋", "就用这个", (value) => {
+                    answers.opening = value;
+                    saveNovelApp();
+                    renderNovelSetup();
+                  }),
+                );
+              }),
+            );
+          }
+        }
+
+        // 收尾：写设定卡
+        if (answers.genre && answers.hero && answers.heroReady && answers.opening) {
+          const row = document.createElement("div");
+          row.className = "novel-inline";
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "app-btn is-accent";
+          button.textContent = "让小星写设定卡";
+          button.addEventListener("click", makeNovelCard);
+          row.appendChild(button);
+          box.appendChild(row);
+        }
+      }
+
+      function buildNovelCardPrompt() {
+        return [
+          "你是小星，正在帮一个中学生把小说的设定定下来。",
+          "根据他刚选的三件事，写一张简短的设定卡。只输出四行，每行以“标题：”“世界：”“主角：”“开场：”开头，不要任何解释、不要编号、不要空话。",
+          "要求：标题 4 到 12 个字，像一部能出版的小说名，不用书名号；世界一句话说清这是什么地方、什么年代；主角一句话说清他是谁、他最在意什么；开场一句话，是故事第一幕的画面。",
+          "四行加起来不超过 120 字。语气克制具体，不要用“充满”“令人”“命运的齿轮”这类套话。",
+        ].join("\n");
+      }
+
+      async function makeNovelCard() {
+        if (novelAppBusy || !novelApp) return;
+        if (appNeedConfig()) {
+          novelStatus("还没配好模型通道，先去设置里填一下。", true);
+          return;
+        }
+        novelAppBusy = true;
+        setNovelBusy(true);
+        novelStatus("小星在写设定卡……");
+        try {
+          const config = getSavedConfig();
+          const ask = [
+            `题材：${novelApp.answers.genre}`,
+            `主角：${novelApp.answers.hero}`,
+            `开场想法：${novelApp.answers.opening}`,
+          ].join("\n");
+          const content = await requestChatCompletion(config, buildNovelCardPrompt(), ask);
+          const card = String(content || "").trim();
+          if (!card) throw new Error("这次没写出设定卡，再点一次试试。");
+          novelApp.card = card.slice(0, 1200);
+          novelApp.phase = "write";
+          saveNovelApp();
+          renderNovelWork();
+          novelStatus("");
+          document.getElementById("novelInput")?.focus();
+        } catch (error) {
+          novelStatus(error.message || "出错了，再点一次试试。", true);
+        } finally {
+          novelAppBusy = false;
+          setNovelBusy(false);
+        }
+      }
+
+      function buildNovelContinuePrompt(card, tail) {
+        return [
+          "你是小星，正和一个中学生轮流写同一部小说，一人写一段。他刚写完了，现在轮到你接。",
+          "",
+          "【这部小说的设定】",
+          card || "（他还没写设定，就往他上文的场景里接）",
+          "",
+          "【已经写到这里】",
+          tail,
+          "",
+          "【怎么接】",
+          "1. 只输出正文：直接接着往下写，不要标题、不要“小星：”“我：”这类前缀、不要解释你的写法、不要点评他写得怎么样。",
+          "2. 人称、时态、语气跟着上文，不要突然换视角；不跳场景，不替他把故事收尾，不写“后来他们……”这种概括。",
+          "3. 一段 120 到 200 字。只往前推一小步：一个动作、一句对话、一个新出现的细节。",
+          "4. 不总结、不升华、不写成作文的结尾段；结尾留一个能往下接的口子，但不要用问句问读者。",
+          "5. 白描为主，少用形容词和比喻，不写排比，不用 emoji。",
+          "6. 不写血腥暴力的细节、不写恋爱亲密、不写自伤；如果上文往这些方向走，把冲突拉回日常的、可以解决的范围。",
+          "7. 用中文，段落不要超过两段。",
+        ].join("\n");
+      }
+
+      function renderNovelWork() {
+        const box = document.getElementById("novelSetup");
+        const work = document.getElementById("novelWork");
+        const form = document.getElementById("novelForm");
+        if (!box || !work) return;
+        box.classList.add("app-hide");
+        work.classList.remove("app-hide");
+        if (form) form.classList.remove("app-hide");
+        work.replaceChildren();
+
+        const title = document.createElement("h2");
+        title.className = "novel-title";
+        title.textContent = novelTitle() || "还没取名的小说";
+        work.appendChild(title);
+        const barTitle = document.getElementById("appNovelTitle");
+        if (barTitle) barTitle.textContent = novelTitle() || "小说 · 和小星一起写";
+
+        if (novelApp.card) {
+          const card = document.createElement("div");
+          card.className = "novel-card";
+          card.textContent = novelApp.card;
+          work.appendChild(card);
+        }
+
+        novelApp.paragraphs.forEach((paragraph) => {
+          const block = document.createElement("div");
+          block.className = paragraph.by === "ai" ? "novel-para is-ai" : "novel-para";
+          const tag = document.createElement("span");
+          tag.className = "novel-para-tag";
+          tag.textContent = paragraph.by === "ai" ? "小星" : "你";
+          const text = document.createElement("p");
+          text.className = "novel-para-text";
+          text.textContent = paragraph.text;
+          text.contentEditable = "true";
+          text.spellcheck = false;
+          text.addEventListener("blur", () => {
+            const value = String(text.textContent || "").replace(/\s+$/, "");
+            if (value && value !== paragraph.text) {
+              paragraph.text = value.slice(0, 4000);
+              saveNovelApp();
+              renderNovelStats();
+            }
+          });
+          block.append(tag, text);
+          work.appendChild(block);
+        });
+
+        const hint = document.createElement("p");
+        hint.className = "novel-hint";
+        hint.textContent =
+          novelApp.paragraphs.length === 0
+            ? "你先写第一句，小星会顺着你写的往下接。写完点「写进去」，再点「小星接」。"
+            : "接着往下写，或者直接点「小星接」让它往前走一段。浅色标签那段是小星写的，可以直接改。";
+        work.appendChild(hint);
+
+        const stats = document.createElement("p");
+        stats.className = "novel-hint";
+        stats.id = "novelStats";
+        work.appendChild(stats);
+        renderNovelStats();
+
+        const scroll = document.getElementById("novelScroll");
+        if (scroll && novelApp.paragraphs.length > 2) scroll.scrollTop = scroll.scrollHeight;
+      }
+
+      function renderNovelStats() {
+        const node = document.getElementById("novelStats");
+        if (!node || !novelApp) return;
+        const mine = novelApp.paragraphs.filter((item) => item.by === "me").length;
+        node.textContent = `共 ${novelApp.paragraphs.length} 段（你 ${mine} 段）· 约 ${novelWordCount()} 字`;
+      }
+
+      function addNovelParagraph(text) {
+        const value = String(text || "").trim();
+        if (!value || !novelApp || novelApp.phase !== "write") return false;
+        novelApp.paragraphs.push({ by: "me", text: value.slice(0, 4000) });
+        saveNovelApp();
+        renderNovelWork();
+        novelStatus("");
+        return true;
+      }
+
+      async function continueNovel() {
+        if (novelAppBusy || !novelApp || novelApp.phase !== "write") return;
+        if (novelApp.paragraphs.length === 0) {
+          novelStatus("先写一句，小星才知道往哪儿接。", true);
+          return;
+        }
+        if (appNeedConfig()) {
+          novelStatus("还没配好模型通道，先去设置里填一下。", true);
+          return;
+        }
+        novelAppBusy = true;
+        setNovelBusy(true);
+        novelStatus("小星在往下写……");
+        try {
+          const config = getSavedConfig();
+          const tail = novelApp.paragraphs
+            .slice(-8)
+            .map((item) => `${item.by === "ai" ? "小星" : "我"}：${item.text}`)
+            .join("\n\n");
+          const content = await requestChatCompletion(config, buildNovelContinuePrompt(novelApp.card, tail), "接着往下写一段。");
+          const text = String(content || "")
+            .trim()
+            .replace(/^(小星|我)\s*[:：]\s*/, "")
+            .trim();
+          if (!text) throw new Error("这次没接出内容，再点一次试试。");
+          novelApp.paragraphs.push({ by: "ai", text: text.slice(0, 4000) });
+          saveNovelApp();
+          renderNovelWork();
+          novelStatus("");
+        } catch (error) {
+          novelStatus(error.message || "没接上，再点一次试试。", true);
+        } finally {
+          novelAppBusy = false;
+          setNovelBusy(false);
+        }
+      }
+
+      function exportNovel() {
+        if (!novelApp || novelApp.paragraphs.length === 0) {
+          novelStatus("还没有正文可以导出。", true);
+          return;
+        }
+        const title = novelTitle() || "未命名小说";
+        const lines = [title, ""];
+        if (novelApp.card) lines.push(novelApp.card, "");
+        lines.push("————————————————", "");
+        novelApp.paragraphs.forEach((item) => {
+          lines.push(item.text, "");
+        });
+        const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `${title}-${new Date().toISOString().slice(0, 10)}.txt`;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1200);
+        novelStatus("已导出 txt。");
+      }
+
+      function restartNovel() {
+        if (!window.confirm("从头再写一部？现在这部会清空，导出了就还在。")) return;
+        novelApp = blankNovelApp();
+        saveNovelApp();
+        novelStatus("");
+        renderNovelSetup();
+        const scroll = document.getElementById("novelScroll");
+        if (scroll) scroll.scrollTop = 0;
+      }
+
+      function openNovelApp() {
+        loadNovelApp();
+        if (novelApp.phase === "write") renderNovelWork();
+        else renderNovelSetup();
+        novelStatus("");
+        openAppWindowNode(document.getElementById("appNovel"));
+      }
+
+      function autoGrowTextarea(node) {
+        if (!node) return;
+        node.style.height = "auto";
+        node.style.height = `${Math.min(node.scrollHeight, 132)}px`;
+      }
+
+      function initAppWindows() {
+        document.querySelectorAll("[data-app-home]").forEach((button) => {
+          button.addEventListener("click", () => closeAppWindow());
+        });
+
+        const chatForm = document.getElementById("chatAppForm");
+        const chatInput = document.getElementById("chatAppInput");
+        if (chatForm && chatInput) {
+          chatForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const value = chatInput.value;
+            chatInput.value = "";
+            autoGrowTextarea(chatInput);
+            sendChatApp(value);
+          });
+          chatInput.addEventListener("input", () => autoGrowTextarea(chatInput));
+          chatInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+              event.preventDefault();
+              if (chatForm.requestSubmit) chatForm.requestSubmit();
+            }
+          });
+        }
+        const chatClear = document.getElementById("chatAppClear");
+        if (chatClear) chatClear.addEventListener("click", clearChatApp);
+
+        const novelForm = document.getElementById("novelForm");
+        const novelInput = document.getElementById("novelInput");
+        if (novelForm && novelInput) {
+          novelForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const value = novelInput.value;
+            if (!addNovelParagraph(value)) return;
+            novelInput.value = "";
+            autoGrowTextarea(novelInput);
+          });
+          novelInput.addEventListener("input", () => autoGrowTextarea(novelInput));
+          novelInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) {
+              event.preventDefault();
+              if (novelForm.requestSubmit) novelForm.requestSubmit();
+            }
+          });
+        }
+        const novelContinueButton = document.getElementById("novelContinue");
+        if (novelContinueButton) novelContinueButton.addEventListener("click", continueNovel);
+        const novelExportButton = document.getElementById("novelExport");
+        if (novelExportButton) novelExportButton.addEventListener("click", exportNovel);
+        const novelRestartButton = document.getElementById("novelRestart");
+        if (novelRestartButton) novelRestartButton.addEventListener("click", restartNovel);
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key !== "Escape") return;
+          const chat = document.getElementById("appChat");
+          const novel = document.getElementById("appNovel");
+          const anyOpen = (chat && !chat.classList.contains("app-hide")) || (novel && !novel.classList.contains("app-hide"));
+          if (anyOpen) closeAppWindow();
+        });
+      }
+
+      initAppWindows();
 
       initialize();
       preloadSceneImages();
