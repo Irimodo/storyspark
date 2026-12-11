@@ -596,17 +596,25 @@
 
       .ss-wallpaper {
         position: absolute;
-        top: -4%;
-        right: -4%;
-        bottom: -4%;
-        left: -4%;
-        background-color: #101534;
-        background-image: url("第一周图片/夜晚星空.webp");
-        background-position: center 38%;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background-color: #5aa6dd;
+        background-image: url("桌面素材/壁纸-横.png");
+        background-position: center 56%;
         background-size: cover;
         background-repeat: no-repeat;
-        animation: ss-wall-drift 52s ease-in-out infinite alternate;
-        will-change: transform;
+        /* 像素图放大时不要让浏览器做插值，不然糊成一片 */
+        image-rendering: pixelated;
+      }
+
+      /* 竖屏换成竖版构图，横版裁到手机上只剩一条草坡 */
+      @media (max-aspect-ratio: 1 / 1) {
+        .ss-wallpaper {
+          background-image: url("桌面素材/壁纸-竖.png");
+          background-position: center 46%;
+        }
       }
 
       .ss-wallpaper::after {
@@ -617,8 +625,8 @@
         bottom: 0;
         left: 0;
         background:
-          radial-gradient(130% 62% at 50% 0%, rgba(6, 8, 24, 0.7) 0%, rgba(6, 8, 24, 0) 62%),
-          linear-gradient(180deg, rgba(6, 8, 24, 0.42) 0%, rgba(6, 8, 24, 0.04) 28%, rgba(6, 8, 24, 0.16) 66%, rgba(6, 8, 24, 0.72) 100%);
+          radial-gradient(130% 62% at 50% 0%, rgba(6, 26, 48, 0.26) 0%, rgba(6, 26, 48, 0) 62%),
+          linear-gradient(180deg, rgba(6, 26, 48, 0.2) 0%, rgba(6, 26, 48, 0) 24%, rgba(6, 26, 48, 0) 58%, rgba(10, 34, 18, 0.34) 100%);
       }
 
       @keyframes ss-wall-drift {
@@ -668,52 +676,22 @@
         overscroll-behavior: contain;
       }
 
-      /* 桌面小组件：显示这周走到哪儿了，点一下直接进 storyspark */
-      .ss-widget {
-        display: block;
-        width: 100%;
-        margin-top: 24px;
-        padding: 13px 15px 14px;
-        border: 2px solid rgba(255, 255, 255, 0.32);
-        background: linear-gradient(155deg, rgba(58, 48, 112, 0.62) 0%, rgba(16, 20, 46, 0.44) 100%);
-        box-shadow: 4px 4px 0 rgba(5, 7, 20, 0.55);
-        backdrop-filter: blur(7px);
-        text-align: left;
+      /* 桌面时钟：原来写"第几周"的地方，现在只有时间 */
+      .ss-clockbox {
+        margin-top: 28px;
+        text-align: center;
         color: #ffffff;
-        cursor: pointer;
-        transition: transform 120ms ease, box-shadow 120ms ease, background 180ms ease;
       }
 
-      .ss-widget:hover {
-        background: linear-gradient(155deg, rgba(72, 60, 138, 0.7) 0%, rgba(20, 24, 54, 0.5) 100%);
-      }
-
-      .ss-widget:active {
-        transform: translate(2px, 2px);
-        box-shadow: 2px 2px 0 rgba(5, 7, 20, 0.55);
-      }
-
-      .ss-widget-kicker {
-        display: block;
-        font-size: 11px;
-        letter-spacing: 0.22em;
-        color: #ffe0a0;
-      }
-
-      .ss-widget-main {
-        display: block;
-        margin-top: 6px;
-        font-size: 18px;
-        line-height: 1.45;
-        text-shadow: 0 2px 0 rgba(4, 6, 18, 0.5);
-      }
-
-      .ss-widget-sub {
-        display: block;
-        margin-top: 3px;
-        font-size: 12px;
-        line-height: 1.6;
-        color: rgba(255, 255, 255, 0.74);
+      .ss-big-clock {
+        margin: 0;
+        font-size: clamp(54px, 15vw, 92px);
+        line-height: 1;
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
+        text-shadow:
+          0 4px 0 rgba(16, 52, 82, 0.32),
+          0 8px 22px rgba(8, 40, 66, 0.32);
       }
 
       .ss-grid {
@@ -815,9 +793,9 @@
         width: 100%;
         max-width: 72px;
         aspect-ratio: 1 / 1;
-        border: 2px dashed rgba(255, 255, 255, 0.24);
-        background: rgba(255, 255, 255, 0.05);
-        color: rgba(255, 255, 255, 0.3);
+        border: 2px dashed rgba(255, 255, 255, 0.55);
+        background: rgba(255, 255, 255, 0.12);
+        color: rgba(255, 255, 255, 0.55);
       }
 
       .ss-homebar {
@@ -832,7 +810,8 @@
         display: block;
         width: 116px;
         height: 4px;
-        background: rgba(255, 255, 255, 0.45);
+        background: rgba(255, 255, 255, 0.82);
+        box-shadow: 0 1px 2px rgba(12, 40, 24, 0.4);
       }
 
       /* 游戏右上角的「回桌面」按钮 */
@@ -865,7 +844,8 @@
       }
 
       @media (max-height: 560px) {
-        .ss-widget { margin-top: 12px; }
+        .ss-clockbox { margin-top: 10px; }
+        .ss-big-clock { font-size: clamp(38px, 11vw, 56px); }
         .ss-grid { margin-top: 18px; gap: 14px 6px; }
         .ss-statusbar { padding-top: calc(env(safe-area-inset-top, 0px) + 6px); }
         .ss-homebar { padding-top: 8px; }
@@ -986,11 +966,9 @@
       </div>
 
       <div class="ss-page">
-        <button id="ssWidget" type="button" class="ss-widget" aria-label="打开 storyspark">
-          <span id="ssGreeting" class="ss-widget-kicker">你好</span>
-          <span id="ssWidgetMain" class="ss-widget-main">故事还没开场</span>
-          <span id="ssWidgetSub" class="ss-widget-sub">点开 storyspark，先认识你的故事伙伴</span>
-        </button>
+        <div class="ss-clockbox">
+          <p id="ssBigClock" class="ss-big-clock">10:26</p>
+        </div>
         <div id="ssAppGrid" class="ss-grid"></div>
       </div>
 
@@ -7659,7 +7637,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (visible) {
           // 回桌面 = 把 app 收进后台，音乐先停
           if (!bgmAudio.paused) bgmAudio.pause();
-          refreshLauncherInfo();
+          refreshLauncherClock();
         } else {
           tryPlayBgm();
           window.setTimeout(() => {
@@ -7676,39 +7654,13 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         setLauncherVisible(false);
       }
 
-      function refreshLauncherInfo() {
+      function refreshLauncherClock() {
         const now = new Date();
-        const hour = now.getHours();
-        const clock = `${String(hour).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-        const clockEl = document.getElementById("ssClock");
-        if (clockEl) clockEl.textContent = clock;
-
-        const greeting =
-          hour < 5 ? "夜深了" : hour < 11 ? "早上好" : hour < 13 ? "中午好" : hour < 18 ? "下午好" : "晚上好";
-
-        const started = Boolean(gameState && gameState.started);
-        const week = started ? Number(gameState.week) || 1 : 0;
-        const weekInfo = started && WEEKLY_SCRIPTS ? WEEKLY_SCRIPTS[week] : null;
-        const done = started && Array.isArray(gameState.completedWeeks) ? gameState.completedWeeks.length : 0;
-
-        const greetingEl = document.getElementById("ssGreeting");
-        const mainEl = document.getElementById("ssWidgetMain");
-        const subEl = document.getElementById("ssWidgetSub");
-        if (greetingEl) greetingEl.textContent = greeting;
-        if (mainEl) {
-          mainEl.textContent = started
-            ? weekInfo
-              ? `第 ${week} 周 · ${weekInfo.title}`
-              : `第 ${week} 周`
-            : "故事还没开场";
-        }
-        if (subEl) {
-          subEl.textContent = started
-            ? done > 0
-              ? `已经点亮 ${done} / 6 颗星`
-              : "点开 storyspark，接着往下走"
-            : "点开 storyspark，先认识你的故事伙伴";
-        }
+        const clock = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+        const smallClock = document.getElementById("ssClock");
+        const bigClock = document.getElementById("ssBigClock");
+        if (smallClock) smallClock.textContent = clock;
+        if (bigClock) bigClock.textContent = clock;
       }
 
       function renderLauncherGrid() {
@@ -7749,16 +7701,13 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         try {
           renderLauncherGrid();
           setLauncherVisible(true);
-          const widget = document.getElementById("ssWidget");
-          const storyApp = SS_APPS.find((app) => app.id === "storyspark");
-          if (widget && storyApp) widget.addEventListener("click", () => openLauncherApp(storyApp));
           const homeButton = document.getElementById("ssHomeButton");
           if (homeButton) homeButton.addEventListener("click", () => setLauncherVisible(true));
           window.setInterval(() => {
-            if (launcherVisible) refreshLauncherInfo();
+            if (launcherVisible) refreshLauncherClock();
           }, 20000);
           document.addEventListener("visibilitychange", () => {
-            if (!document.hidden && launcherVisible) refreshLauncherInfo();
+            if (!document.hidden && launcherVisible) refreshLauncherClock();
           });
         } catch (error) {
           // 桌面自己出问题，也不能把人挡在门外：直接把游戏露出来
