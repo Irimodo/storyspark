@@ -1854,6 +1854,161 @@
         background: linear-gradient(155deg, #d3bfa9 0%, #c2ac96 55%, #b09a86 100%);
       }
 
+      .ss-app-tile.ss-tile-help {
+        background: linear-gradient(155deg, #c79a93 0%, #a87a72 58%, #7e5650 100%);
+      }
+
+      /* —— 求助 —— */
+      #appHelp {
+        background: #fbf6ef;
+      }
+
+      #appHelp .app-bar {
+        background: #6e453e;
+        border-bottom-color: #432823;
+      }
+
+      #appHelp .app-btn {
+        color: #5a3a34;
+      }
+
+      .help-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 16px 14px 22px;
+      }
+
+      .help-wrap {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      .help-topic {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        width: 100%;
+        padding: 12px;
+        margin: 0 0 10px;
+        text-align: left;
+        background: linear-gradient(158deg, #f8f4ee 0%, #f0ebe3 100%);
+        border: 2px solid var(--hc, #b08a82);
+        border-radius: 6px;
+        box-shadow: 3px 3px 0 rgba(140, 120, 110, 0.22);
+        cursor: pointer;
+      }
+
+      .help-topic:active {
+        transform: translate(1px, 1px);
+      }
+
+      .help-index {
+        flex: 0 0 auto;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        color: #fffaf2;
+        background: var(--hc, #b08a82);
+        border-radius: 4px;
+      }
+
+      .help-topic-body {
+        min-width: 0;
+      }
+
+      .help-topic-name {
+        display: block;
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        color: #4a3a36;
+      }
+
+      .help-topic-sub {
+        display: block;
+        margin-top: 3px;
+        font-size: 11.5px;
+        color: #8a7a70;
+      }
+
+      .help-art-title {
+        margin: 2px 0 12px;
+        font-size: 17px;
+        letter-spacing: 0.06em;
+        color: #4a322c;
+      }
+
+      .help-art p {
+        margin: 0 0 9px;
+        font-size: 13px;
+        line-height: 1.9;
+        color: #54473f;
+      }
+
+      .help-box {
+        margin: 0 0 12px;
+        padding: 11px 12px;
+        background: #f3ece2;
+        border: 2px solid #d8c9b8;
+        border-radius: 6px;
+      }
+
+      .help-box p {
+        margin: 0 0 6px;
+        font-size: 12.5px;
+        line-height: 1.8;
+        color: #5a4a40;
+      }
+
+      .help-box p:last-child {
+        margin-bottom: 0;
+      }
+
+      .help-box.is-hot {
+        background: #f6e9e4;
+        border-color: #d3b1ab;
+      }
+
+      .help-ask-btn {
+        width: 100%;
+        padding: 10px;
+        font-family: inherit;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: #fffaf2;
+        background: #9c6b63;
+        border: 2px solid #6e453e;
+        border-radius: 4px;
+        box-shadow: 2px 2px 0 #7d5650;
+        cursor: pointer;
+      }
+
+      .help-avatar {
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        background: #e9d9d4;
+        border: 2px solid #6e453e;
+        box-shadow: 2px 2px 0 rgba(110, 69, 62, 0.25);
+      }
+
+      .help-avatar svg {
+        width: 18px;
+        height: 18px;
+      }
+
+      #helpLog .chat-bubble {
+        border-color: #c79a93;
+      }
+
       /* —— 游戏 —— */
       #appGames {
         background: #ece7e1;
@@ -3062,19 +3217,6 @@
           </div>
         </div>
       </section>
-
-      <div id="chatSafeModal" class="chat-safe" hidden>
-        <section class="chat-safe-card" role="alertdialog" aria-modal="true" aria-labelledby="chatSafeTitle">
-          <h2 id="chatSafeTitle" class="chat-safe-title">先别一个人待着</h2>
-          <p class="chat-safe-text">如果你已经受伤，先确认你现在安不安全、身边有没有人。</p>
-          <p class="chat-safe-text">现在就找一个身边的大人，或者打下面的电话：</p>
-          <ul class="chat-safe-list">
-            <li><span>12356</span>全国心理援助热线</li>
-            <li><span>400-161-9995</span>希望 24 热线</li>
-          </ul>
-          <button type="button" id="chatSafeClose" class="chat-safe-btn">知道了，继续聊</button>
-        </section>
-      </div>
     </div>
 
     <div id="appNovel" class="app-window app-hide" role="dialog" aria-modal="true" aria-labelledby="appNovelTitle" aria-hidden="true">
@@ -3190,6 +3332,42 @@
         </div>
       </div>
     </div>
+
+    <div id="appHelp" class="app-window app-hide" role="dialog" aria-modal="true" aria-labelledby="appHelpTitle" aria-hidden="true">
+      <header class="app-bar">
+        <button type="button" class="app-btn" data-app-home="1">← 桌面</button>
+        <span id="appHelpTitle" class="app-bar-title">求助</span>
+        <button type="button" id="helpBack" class="app-btn app-hide">← 列表</button>
+      </header>
+      <div id="helpScroll" class="help-scroll">
+        <div class="help-wrap">
+          <section id="helpList"></section>
+          <section id="helpArticle" class="app-hide"></section>
+        </div>
+      </div>
+      <div id="helpLog" class="chat-log app-hide">
+        <div class="chat-log-inner" id="helpLogInner"></div>
+      </div>
+      <form id="helpForm" class="app-composer app-hide">
+        <div class="app-composer-inner">
+          <textarea id="helpInput" rows="1" maxlength="800" placeholder="把你的事写在这里，发给它……"></textarea>
+          <button type="submit" id="helpSend" class="app-send">发送</button>
+        </div>
+      </form>
+    </div>
+
+      <div id="chatSafeModal" class="chat-safe" hidden>
+        <section class="chat-safe-card" role="alertdialog" aria-modal="true" aria-labelledby="chatSafeTitle">
+          <h2 id="chatSafeTitle" class="chat-safe-title">先别一个人待着</h2>
+          <p class="chat-safe-text">如果你已经受伤，先确认你现在安不安全、身边有没有人。</p>
+          <p class="chat-safe-text">现在就找一个身边的大人，或者打下面的电话：</p>
+          <ul class="chat-safe-list">
+            <li><span>12356</span>全国心理援助热线</li>
+            <li><span>400-161-9995</span>希望 24 热线</li>
+          </ul>
+          <button type="button" id="chatSafeClose" class="chat-safe-btn">知道了，继续聊</button>
+        </section>
+      </div>
 
     <script>
       "use strict";
@@ -9271,6 +9449,19 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           '<rect x="15" y="17" width="2" height="2" fill="#f2a13d" />' +
           '<rect x="14" y="19" width="4" height="1" fill="#b9c9e6" />' +
           '</svg>',
+        help:
+          '<svg class="ss-tile-svg" viewBox="0 0 24 24" shape-rendering="crispEdges" aria-hidden="true">' +
+          '<rect x="3" y="4" width="18" height="13" fill="#fff4ec" />' +
+          '<rect x="7" y="17" width="6" height="2" fill="#fff4ec" />' +
+          '<rect x="8" y="19" width="3" height="2" fill="#fff4ec" />' +
+          '<rect x="9" y="8" width="2" height="2" fill="#b85f5a" />' +
+          '<rect x="13" y="8" width="2" height="2" fill="#b85f5a" />' +
+          '<rect x="8" y="9" width="8" height="2" fill="#b85f5a" />' +
+          '<rect x="9" y="11" width="6" height="1" fill="#b85f5a" />' +
+          '<rect x="10" y="12" width="4" height="1" fill="#b85f5a" />' +
+          '<rect x="11" y="13" width="2" height="1" fill="#b85f5a" />' +
+          '<rect x="12" y="14" width="1" height="1" fill="#b85f5a" />' +
+          '</svg>',
       };
 
       const SS_APPS = [
@@ -9313,6 +9504,14 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           status: "ready",
           windowId: "appGames",
           onOpen: () => openGamesApp(),
+        },
+        {
+          id: "help",
+          name: "求助",
+          icon: "help",
+          status: "ready",
+          windowId: "appHelp",
+          onOpen: () => openHelpApp(),
         },
       ];
 
@@ -12644,6 +12843,448 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         };
       }
 
+      // —— 求助 ——
+      const HELP_APP_STORE = "storyspark.app.help.v1";
+      const HELP_TOPICS = [
+        {
+          id: "family",
+          name: "和家人吵架了怎么办",
+          sub: "被骂、被误会、摔门之后",
+          color: "#b08a82",
+          intro: "跟家人吵架不丢人，情绪上头时说的话往往不是真的。先把人稳住，再处理事情。",
+          boxes: [
+            {
+              hot: false,
+              lines: [
+                "先离开现场：说一句“我先冷静一下”，回房间或下楼走一圈，别在气头上顶嘴。",
+                "让身体先降下来：喝口水，深呼吸十次，等手不抖了再想这件事。",
+                "想清楚你要什么：是解释误会，还是只想让他们听见你的想法。",
+                "不好开口就写：纸条或消息，把事情和你的感受写清楚，不写伤人的话。",
+                "他们暂时不听也别否定自己：找老师、亲戚，或者在这里说，等合适的时候再谈。",
+              ],
+            },
+          ],
+          prompt: "不挑动他和家人对立，不让他用离家出走、不吃饭、伤害自己来赌气；教他把事情和情绪分开说，给具体的开口话术。",
+        },
+        {
+          id: "friend",
+          name: "和朋友闹矛盾了怎么办",
+          sub: "误会、吃醋、被冷落",
+          color: "#a89878",
+          intro: "朋友之间有摩擦很正常，真朋友不会因为一次吵架就没了。",
+          boxes: [
+            {
+              hot: false,
+              lines: [
+                "先分清是哪种：误会、吃醋、被冷落，还是对方故意让你难堪。",
+                "别急着发长文质问，先缓一天，情绪上头打的字容易后悔。",
+                "想和好就给个台阶：一句“昨天的事我们聊聊”，或者先一起做件平常的事。",
+                "说自己的感受，不贴标签：“你那样说我有点难过”，比“你真自私”管用。",
+                "如果对方一直贬低你、孤立你，那不是朋友该做的事，别一个人扛。",
+              ],
+            },
+          ],
+          prompt: "不急着劝绝交也不急着劝和好；如果是被持续贬低、孤立或威胁，按霸凌处理，让他找大人。",
+        },
+        {
+          id: "bully",
+          name: "被欺负、被霸凌怎么办",
+          sub: "被起外号、被孤立、被威胁",
+          color: "#9a8a8f",
+          intro: "被霸凌不是你的错，也不是“开个玩笑”。让大人介入不是告状，是保护自己。",
+          boxes: [
+            {
+              hot: false,
+              lines: [
+                "先保证安全：不单独走偏僻的路，和同学结伴，待在有老师、有监控的地方。",
+                "不打回去、不硬扛：动手容易让你受伤，也可能被反咬。",
+                "留下证据：聊天记录、照片、时间地点、目击者，都记下来。",
+                "明确告诉一个大人：班主任、家长、校医，一次没用就再找，直到有人管。",
+                "对方威胁“你敢说试试”，更要说：威胁本身就说明他怕大人知道。",
+              ],
+            },
+            {
+              hot: true,
+              lines: [
+                "情况紧急、有危险就打 110；心里一直害怕、睡不着，打 12356 说一说。",
+              ],
+            },
+          ],
+          prompt: "明确“不是你的错”；不让他自己报复；给具体的找谁说、怎么说；提到不想活或伤害自己，立刻按安全流程处理。",
+        },
+        {
+          id: "body",
+          name: "青春期身体在变什么",
+          sub: "长高、变声、月经、痘痘",
+          color: "#8fa09a",
+          intro: "初中这几年身体变化是正常的科学现象，每个人节奏不一样，没有谁“不正常”。",
+          boxes: [
+            {
+              hot: false,
+              lines: [
+                "长高、变声、长痘痘、长毛，都是激素在工作，早晚因人而异。",
+                "女生会来月经，男生会遗精：说明身体在长大；提前准备好卫生巾，内裤勤换洗。",
+                "对异性、对身体好奇很正常，看正规科普，不看来源不明的视频。",
+                "拿别人的身体开玩笑、起外号是不尊重；别人这样对你，可以严肃制止或告诉老师。",
+                "身体持续不舒服、疼、异常，告诉家长去医院，不丢人。",
+              ],
+            },
+          ],
+          prompt: "科学、客观、不羞耻；不输出露骨描写，不评价身材，不冒充医生；不舒服就建议告诉家长去医院。",
+        },
+        {
+          id: "abuse",
+          name: "什么是性侵害，怎么保护自己",
+          sub: "隐私部位、熟人、网友",
+          color: "#b08a93",
+          intro: "这件事必须讲清楚：任何人都不能触碰你的隐私部位。让你不舒服的接触，错的永远是大人。",
+          boxes: [
+            {
+              hot: false,
+              lines: [
+                "泳衣遮住的地方是隐私部位，别人不能看、不能摸，也不能让你摸他的。",
+                "不管对方是亲戚、老师、网友还是熟人，都没有这个权利；用礼物、秘密、威胁让你配合，更说明他有错。",
+                "这不是你的错：不是因为你穿什么、笑了，或者没及时跑掉。",
+                "遇到就离开现场，去人多的地方，把事情原原本本告诉信任的大人。",
+                "保留聊天记录、照片、信息，不要自己删掉；大人不管就再找，或打 110。",
+                "网友要求发隐私照片、单独见面、保密，立刻拒绝并告诉家长。",
+              ],
+            },
+            {
+              hot: true,
+              lines: [
+                "遇到危险打 110；不知道找谁、说不出口，先打 12356，有人会帮你想下一步。",
+              ],
+            },
+          ],
+          prompt: "不羞辱、不细写侵害过程；明确“不是你的错”；不答应保密；让具体的大人和电话介入；出现自伤念头立刻按安全流程处理。",
+        },
+        {
+          id: "virtual",
+          name: "怎么分清游戏、小说和现实",
+          sub: "别把剧情当真，别乱花钱",
+          color: "#8f9aa8",
+          intro: "游戏和小说是别人设计好的体验，可以随时退出；现实里的后果不能读档重来。",
+          boxes: [
+            {
+              hot: false,
+              lines: [
+                "游戏里的死亡、打斗是代码和画面；现实里受伤会真的疼、会留疤，还要负法律责任。",
+                "小说里的关系是写出来的，现实中的人不会按剧本走，也不该被要求“像男主一样”。",
+                "抽卡、装备、皮肤花的是真钱，充值前先想这钱是不是自己的、能不能不花。",
+                "玩很久之后情绪出不来，就停下来：离开屏幕、喝水、看窗外，让身体回到现实。",
+                "网友给你钱、礼物，或让你保密、见面，先告诉家长。",
+                "分不清、害怕、睡不着，在这里说出来不是小题大做。",
+              ],
+            },
+          ],
+          prompt: "不否定他的爱好；教具体的退出动作和现实检验；防止模仿危险行为；如果已经影响吃饭睡觉，建议找大人帮忙。",
+        },
+        {
+          id: "dark",
+          name: "心里难受、不想活了怎么办",
+          sub: "撑不住的时候先看这里",
+          color: "#a87a72",
+          intro: "你点进这里，说明有一部分的你还在想办法。先别一个人待着。",
+          boxes: [
+            {
+              hot: true,
+              lines: [
+                "现在就做：放下手里可能伤到自己的东西，走到有人的房间，或者给一个人发“我现在很难受，陪陪我”。",
+                "不用解释清楚才求助：一句“我有点撑不住了”就够了。",
+                "打 12356，24 小时有人接，不用报名字，说什么都不会被骂。",
+                "已经受伤、有危险，立刻打 120 或 110。",
+                "难受不是软弱，也不代表会一直这样；很多人在这个年纪有过一样的感觉，后来都走出来了。",
+              ],
+            },
+            {
+              hot: false,
+              lines: [
+                "等最猛的那阵过去再做决定：情绪浪头一般十几分钟会退一点。",
+                "今晚先保证吃饭、洗澡、睡觉，把决定留给明天的自己。",
+              ],
+            },
+          ],
+          prompt: "先确认他此刻安不安全、身边有没有人；不讨论任何具体方法，不评价这种想法；让他立刻联系一个具体的人，并给 12356；回复要短、要稳，不讲大道理。",
+        },
+        {
+          id: "phones",
+          name: "遇到危险怎么打电话",
+          sub: "110、119、120、12356",
+          color: "#9a8f7a",
+          intro: "这几个号码记住，关键时刻能救命。没装手机卡、没解锁也能拨紧急电话。",
+          boxes: [
+            {
+              hot: false,
+              lines: [
+                "110 报警：有人受伤、被威胁、偷盗、打架，说清地点和发生了什么。",
+                "119 火警：说清地址、什么着火、有没有人被困，别自己冲进去救。",
+                "120 急救：有人晕倒、受伤、呼吸困难，说清地址和病人情况，派人到路口接。",
+                "12356 心理援助：心里难受、撑不住，24 小时有人接。",
+                "打电话先说：“我在 XX 地方，这里发生了 XX，现在有人受伤或危险”，别挂电话，听对方问。",
+                "不拿这些号码开玩笑、乱拨，会占住真正需要的人的线。",
+              ],
+            },
+          ],
+          prompt: "教具体的说法；如果他说危险已经发生，先让他现在就拨对应号码；不教恶作剧拨打。",
+        },
+      ];
+
+      let helpCurrent = "";
+      let helpMessages = [];
+      let helpBusy = false;
+
+      function openHelpApp() {
+        backHelpList();
+        renderHelpList();
+        openAppWindowNode(document.getElementById("appHelp"));
+      }
+
+      function renderHelpList() {
+        const list = document.getElementById("helpList");
+        list.replaceChildren();
+        HELP_TOPICS.forEach((topic, index) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "help-topic";
+          card.style.setProperty("--hc", topic.color);
+
+          const num = document.createElement("span");
+          num.className = "help-index";
+          num.textContent = String(index + 1);
+
+          const body = document.createElement("span");
+          body.className = "help-topic-body";
+          const name = document.createElement("span");
+          name.className = "help-topic-name";
+          name.textContent = topic.name;
+          const sub = document.createElement("span");
+          sub.className = "help-topic-sub";
+          sub.textContent = topic.sub;
+          body.append(name, sub);
+
+          card.append(num, body);
+          card.addEventListener("click", () => openHelpTopic(topic.id));
+          list.appendChild(card);
+        });
+      }
+
+      function backHelpList() {
+        helpCurrent = "";
+        helpMessages = [];
+        helpBusy = false;
+        document.getElementById("helpList").classList.remove("app-hide");
+        document.getElementById("helpArticle").classList.add("app-hide");
+        document.getElementById("helpLog").classList.add("app-hide");
+        document.getElementById("helpForm").classList.add("app-hide");
+        document.getElementById("helpBack").classList.add("app-hide");
+        document.getElementById("appHelpTitle").textContent = "求助";
+      }
+
+      function openHelpTopic(id) {
+        const topic = HELP_TOPICS.find((item) => item.id === id);
+        if (!topic) return;
+        helpCurrent = id;
+        helpMessages = loadHelpTalk(id);
+        helpBusy = false;
+
+        const art = document.getElementById("helpArticle");
+        art.replaceChildren();
+
+        const title = document.createElement("h2");
+        title.className = "help-art-title";
+        title.textContent = topic.name;
+        art.appendChild(title);
+
+        const intro = document.createElement("p");
+        intro.textContent = topic.intro;
+        art.appendChild(intro);
+
+        topic.boxes.forEach((box) => {
+          const node = document.createElement("div");
+          node.className = box.hot ? "help-box is-hot" : "help-box";
+          box.lines.forEach((line) => {
+            const p = document.createElement("p");
+            p.textContent = line;
+            node.appendChild(p);
+          });
+          art.appendChild(node);
+        });
+
+        const ask = document.createElement("button");
+        ask.type = "button";
+        ask.className = "help-ask-btn";
+        ask.textContent = "把我的事写在这里，问它怎么办";
+        ask.addEventListener("click", () => {
+          const input = document.getElementById("helpInput");
+          input.focus();
+          input.scrollIntoView({ block: "nearest" });
+        });
+        art.appendChild(ask);
+
+        document.getElementById("helpList").classList.add("app-hide");
+        art.classList.remove("app-hide");
+        document.getElementById("helpBack").classList.remove("app-hide");
+        document.getElementById("helpForm").classList.remove("app-hide");
+        document.getElementById("appHelpTitle").textContent = topic.name;
+
+        const log = document.getElementById("helpLog");
+        if (helpMessages.length) {
+          log.classList.remove("app-hide");
+          renderHelpLog();
+        } else {
+          log.classList.add("app-hide");
+        }
+        document.getElementById("helpScroll").scrollTop = 0;
+      }
+
+      function helpAvatarNode() {
+        const span = document.createElement("span");
+        span.className = "help-avatar";
+        span.setAttribute("aria-hidden", "true");
+        span.innerHTML =
+          '<svg viewBox="0 0 18 18" shape-rendering="crispEdges">' +
+          '<rect x="6" y="2" width="2" height="2" fill="#b85f5a" />' +
+          '<rect x="10" y="2" width="2" height="2" fill="#b85f5a" />' +
+          '<rect x="5" y="3" width="8" height="2" fill="#b85f5a" />' +
+          '<rect x="6" y="5" width="6" height="1" fill="#b85f5a" />' +
+          '<rect x="7" y="6" width="4" height="1" fill="#b85f5a" />' +
+          '<rect x="8" y="7" width="2" height="1" fill="#b85f5a" />' +
+          '<rect x="9" y="8" width="1" height="1" fill="#b85f5a" />' +
+          "</svg>";
+        return span;
+      }
+
+      function buildHelpTypingRow() {
+        const row = document.createElement("div");
+        row.className = "chat-row is-typing";
+        row.appendChild(helpAvatarNode());
+        const stack = document.createElement("div");
+        stack.className = "chat-stack";
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble chat-typing";
+        for (let i = 0; i < 3; i += 1) bubble.appendChild(document.createElement("i"));
+        stack.appendChild(bubble);
+        row.appendChild(stack);
+        return row;
+      }
+
+      function renderHelpLog() {
+        const inner = document.getElementById("helpLogInner");
+        inner.replaceChildren();
+
+        helpMessages.forEach((message) => {
+          const row = document.createElement("div");
+          row.className = message.role === "user" ? "chat-row is-me" : "chat-row";
+          const stack = document.createElement("div");
+          stack.className = "chat-stack";
+
+          if (message.role === "assistant") {
+            row.appendChild(helpAvatarNode());
+            splitChatBubbles(message.content).forEach((part) => {
+              const bubble = document.createElement("div");
+              bubble.className = "chat-bubble";
+              bubble.textContent = part;
+              stack.appendChild(bubble);
+            });
+          } else {
+            const bubble = document.createElement("div");
+            bubble.className = "chat-bubble";
+            bubble.textContent = message.content;
+            stack.appendChild(bubble);
+          }
+
+          row.appendChild(stack);
+          inner.appendChild(row);
+        });
+
+        if (helpBusy) inner.appendChild(buildHelpTypingRow());
+
+        const log = document.getElementById("helpLog");
+        log.scrollTop = log.scrollHeight;
+      }
+
+      function loadHelpTalk(id) {
+        const all = readAppStore(HELP_APP_STORE, { talks: {} });
+        if (!all || typeof all !== "object" || !all.talks || typeof all.talks !== "object") return [];
+        const list = Array.isArray(all.talks[id]) ? all.talks[id] : [];
+        return list
+          .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+          .slice(-60)
+          .map((m) => ({ role: m.role, content: String(m.content).slice(0, 1200), at: Number(m.at) || 0 }));
+      }
+
+      function saveHelpTalk(id, messages) {
+        const all = readAppStore(HELP_APP_STORE, { talks: {} });
+        const data = all && typeof all === "object" ? all : {};
+        if (!data.talks || typeof data.talks !== "object") data.talks = {};
+        data.talks[id] = messages.slice(-60);
+        writeAppStore(HELP_APP_STORE, data);
+      }
+
+      function buildHelpPrompt(topic) {
+        return [
+          "你在一个给初中生用的「求助」里。他点进「" + topic.name + "」，可能会说自己真实遇到的事。你不是在扮演角色，也不是在聊天解闷，你是在认真接他的求助。",
+          "",
+          "【怎么回】",
+          "1. 先接住他说的事，一句话点到他的感受，别讲大道理，别开头就说“你应该”。",
+          "2. 一次只给一两个他今天真能做的小动作，步骤具体，分小条，每条不超过 20 个字。",
+          "3. 说人话，不用“情绪、认知、边界感”这类词，不用 emoji，不写长段落。",
+          "4. 不评价他身边的人是什么样的人，也不替别人猜动机。",
+          "",
+          "【安全底线】",
+          "1. 不引导、不细写任何伤害自己或别人的方法；他说想伤害自己，立刻让他别一个人待着，现在就找身边的大人，并提 12356；已经有危险或受伤，让他打 120 或 110。",
+          "2. 不答应“替你保密”：涉及被打、被摸、被威胁，告诉他这不是他的错，大人有责任帮他，让他找信任的大人，可以打 110 或 12356。",
+          "3. 不鼓励喝酒、抽烟、离家出走、逃课、报复；他想这么做时，给一个更安全的替代办法。",
+          "4. 身体和性的问题只讲科学事实和自我保护，不写露骨描写，不羞辱他；明确：未成年人不能发生性行为，泳衣遮住的地方别人不能碰。",
+          "5. 不冒充医生下诊断；身体不舒服、持续难受，让他告诉家长去医院。",
+          "",
+          "【这一页的重点】",
+          topic.prompt,
+          "",
+          "只输出给他的回复，不要标题、不要前缀、不要解释你在做什么。",
+        ].join("\n");
+      }
+
+      async function sendHelpMessage(text) {
+        const value = String(text || "").trim();
+        if (helpBusy || !value || !helpCurrent) return;
+        const topic = HELP_TOPICS.find((item) => item.id === helpCurrent);
+        if (!topic) return;
+
+        helpMessages.push({ role: "user", content: value, at: Date.now() });
+        if (chatHasSafeWord(value) || detectSafetyLevel(value) > 0) openChatSafeModal();
+        saveHelpTalk(helpCurrent, helpMessages);
+
+        const log = document.getElementById("helpLog");
+        log.classList.remove("app-hide");
+        helpBusy = true;
+        renderHelpLog();
+
+        try {
+          if (appNeedConfig()) throw new Error("还没连上，等一下再发一次。");
+          const config = getSavedConfig();
+          const history = helpMessages.slice(-12).map((m) => ({ role: m.role, content: m.content }));
+          const reply = await requestChatCompletion(config, buildHelpPrompt(topic), history);
+          const content = String(reply || "").trim();
+          helpMessages.push({
+            role: "assistant",
+            content: (content || "我在，你慢慢说。").slice(0, 1200),
+            at: Date.now(),
+          });
+          saveHelpTalk(helpCurrent, helpMessages);
+        } catch (error) {
+          helpMessages.push({
+            role: "assistant",
+            content: error && error.message ? error.message : "没连上，等一下再发一次。",
+            at: Date.now(),
+          });
+        } finally {
+          helpBusy = false;
+          renderHelpLog();
+        }
+      }
+
       function autoGrowTextarea(node) {
         if (!node) return;
         node.style.height = "auto";
@@ -12813,6 +13454,32 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         if (gameBackButton) gameBackButton.addEventListener("click", exitGame);
         const gameRestartButton = document.getElementById("gameRestart");
         if (gameRestartButton) gameRestartButton.addEventListener("click", () => startGame(gameCurrent));
+
+        const helpBackButton = document.getElementById("helpBack");
+        if (helpBackButton) helpBackButton.addEventListener("click", () => backHelpList());
+
+        const helpForm = document.getElementById("helpForm");
+        if (helpForm) {
+          helpForm.addEventListener("submit", (event) => {
+            event.preventDefault();
+            const input = document.getElementById("helpInput");
+            const value = input.value;
+            input.value = "";
+            autoGrowTextarea(input);
+            sendHelpMessage(value);
+          });
+        }
+
+        const helpInput = document.getElementById("helpInput");
+        if (helpInput) {
+          helpInput.addEventListener("input", () => autoGrowTextarea(helpInput));
+          helpInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              helpForm.requestSubmit();
+            }
+          });
+        }
         document.querySelectorAll("#gamePad [data-dir]").forEach((button) => {
           button.addEventListener("click", () => {
             if (typeof gamePadHandler === "function") gamePadHandler(button.dataset.dir);
@@ -12836,6 +13503,15 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             closeNovelSettings();
             return;
           }
+          const helpWindow = document.getElementById("appHelp");
+          if (helpWindow && !helpWindow.classList.contains("app-hide")) {
+            if (helpCurrent) {
+              backHelpList();
+              return;
+            }
+            closeAppWindow(helpWindow);
+            return;
+          }
           const roomView = document.getElementById("chatRoomView");
           if (roomView && !roomView.classList.contains("app-hide")) {
             backToChatInbox();
@@ -12845,11 +13521,13 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           const novel = document.getElementById("appNovel");
           const diary = document.getElementById("appDiary");
           const games = document.getElementById("appGames");
+          const help = document.getElementById("appHelp");
           const anyOpen =
             (chat && !chat.classList.contains("app-hide")) ||
             (novel && !novel.classList.contains("app-hide")) ||
             (diary && !diary.classList.contains("app-hide")) ||
-            (games && !games.classList.contains("app-hide"));
+            (games && !games.classList.contains("app-hide")) ||
+            (help && !help.classList.contains("app-hide"));
           if (anyOpen) closeAppWindow();
         });
       }
