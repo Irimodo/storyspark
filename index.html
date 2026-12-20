@@ -9691,13 +9691,12 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       }
 
       function closeAppWindow() {
-        ["appChat", "appNovel", "appDiary", "appGames"].forEach((id) => {
-          const node = document.getElementById(id);
-          if (!node) return;
+        document.querySelectorAll(".app-window").forEach((node) => {
           node.classList.add("app-hide");
           node.setAttribute("aria-hidden", "true");
         });
         appWindowOpen = false;
+        setBackgroundInert(false);
         setLauncherVisible(true);
       }
 
@@ -13252,9 +13251,10 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         const topic = HELP_TOPICS.find((item) => item.id === helpCurrent);
         if (!topic) return;
 
+        const topicId = topic.id;
         helpMessages.push({ role: "user", content: value, at: Date.now() });
         if (chatHasSafeWord(value) || detectSafetyLevel(value) > 0) openChatSafeModal();
-        saveHelpTalk(helpCurrent, helpMessages);
+        saveHelpTalk(topicId, helpMessages);
 
         const log = document.getElementById("helpLog");
         log.classList.remove("app-hide");
@@ -13272,16 +13272,17 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             content: (content || "我在，你慢慢说。").slice(0, 1200),
             at: Date.now(),
           });
-          saveHelpTalk(helpCurrent, helpMessages);
+          saveHelpTalk(topicId, helpMessages);
         } catch (error) {
           helpMessages.push({
             role: "assistant",
             content: error && error.message ? error.message : "没连上，等一下再发一次。",
             at: Date.now(),
           });
+          saveHelpTalk(topicId, helpMessages);
         } finally {
           helpBusy = false;
-          renderHelpLog();
+          if (helpCurrent === topicId) renderHelpLog();
         }
       }
 
@@ -13509,7 +13510,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
               backHelpList();
               return;
             }
-            closeAppWindow(helpWindow);
+            closeAppWindow();
             return;
           }
           const roomView = document.getElementById("chatRoomView");
