@@ -8097,6 +8097,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             frequency_penalty: 0.35,
             presence_penalty: 0.2,
             ...extra,
+            ...(options && options.maxTokens ? { max_tokens: options.maxTokens } : {}),
           });
           try {
             // 单个请求最多等 45 秒，超时就中断，免得一条卡住的请求把后面的都堵死
@@ -8160,9 +8161,12 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         }
 
         const result = await parseApiResponse(response);
+        const finishReason = String(result?.choices?.[0]?.finish_reason || "");
+        const withMeta = Boolean(options && options.withMeta);
+        const pack = (text) => (withMeta ? { content: text, finishReason } : text);
         const content = result?.choices?.[0]?.message?.content;
         if (typeof content === "string" && content.trim()) {
-          return content.trim();
+          return pack(content.trim());
         }
         if (Array.isArray(content)) {
           const text = content
@@ -8171,7 +8175,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
             .join("\n")
             .trim();
           if (text) {
-            return text;
+            return pack(text);
           }
         }
         const empty = new Error("API 请求成功，但响应中没有找到可显示的文字内容。");
@@ -13140,6 +13144,31 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         document.getElementById("helpScroll").scrollTop = 0;
       }
 
+      function helpSplitBubbles(text) {
+        const raw = String(text || "").replace(/\r/g, "");
+        const out = [];
+        raw.split(/\n+/).forEach((para) => {
+          const line = para.trim();
+          if (!line) return;
+          if (line.length <= 40) {
+            out.push(line);
+            return;
+          }
+          const parts = line.match(/[^。！？!?…～~]+[。！？!?…～~]*/g) || [line];
+          let buf = "";
+          parts.forEach((part) => {
+            if (buf && (buf + part).length > 40) {
+              out.push(buf);
+              buf = part;
+            } else {
+              buf += part;
+            }
+          });
+          if (buf) out.push(buf);
+        });
+        return out.length ? out : [raw];
+      }
+
       function helpAvatarNode() {
         const span = document.createElement("span");
         span.className = "help-avatar";
@@ -13183,7 +13212,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
 
           if (message.role === "assistant") {
             row.appendChild(helpAvatarNode());
-            splitChatBubbles(message.content).forEach((part) => {
+            helpSplitBubbles(message.content).forEach((part) => {
               const bubble = document.createElement("div");
               bubble.className = "chat-bubble";
               bubble.textContent = part;
@@ -13213,7 +13242,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         return list
           .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
           .slice(-60)
-          .map((m) => ({ role: m.role, content: String(m.content).slice(0, 1200), at: Number(m.at) || 0 }));
+          .map((m) => ({ role: m.role, content: String(m.content).slice(0, 2000), at: Number(m.at) || 0 }));
       }
 
       function saveHelpTalk(id, messages) {
@@ -13233,6 +13262,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "2. 一次只给一两个他今天真能做的小动作，步骤具体，分小条，每条不超过 20 个字。",
           "3. 说人话，不用“情绪、认知、边界感”这类词，不用 emoji，不写长段落。",
           "4. 不评价他身边的人是什么样的人，也不替别人猜动机。",
+          "5. 整条回复控制在 200 字以内，一次说完。不要出现“接下来有两件事”却停在那儿，宁可只讲一件事讲完整。",
           "",
           "【安全底线】",
           "1. 不引导、不细写任何伤害自己或别人的方法；他说想伤害自己，立刻让他别一个人待着，现在就找身边的大人，并提 12356；已经有危险或受伤，让他打 120 或 110。",
@@ -13246,6 +13276,13 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
           "",
           "只输出给他的回复，不要标题、不要前缀、不要解释你在做什么。",
         ].join("\n");
+      }
+
+      function helpLooksUnfinished(text) {
+        const value = String(text || "").replace(/\s+$/g, "");
+        if (!value) return false;
+        if (/[，,、；;：:（(“"「【]$/.test(value)) return true;
+        return /(这两件|两件|三件|两件事|三件事|两点|三点|下面|先做|实在的|步骤|办法)$/.test(value);
       }
 
       async function sendHelpMessage(text) {
@@ -13267,12 +13304,37 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         try {
           if (appNeedConfig()) throw new Error("还没连上，等一下再发一次。");
           const config = getSavedConfig();
-          const history = helpMessages.slice(-12).map((m) => ({ role: m.role, content: m.content }));
-          const reply = await requestChatCompletion(config, buildHelpPrompt(topic), history);
-          const content = String(reply || "").trim();
+          const history = helpMessages.slice(-20).map((m) => ({ role: m.role, content: m.content }));
+          const systemPrompt = buildHelpPrompt(topic);
+          const reply = await requestChatCompletion(config, systemPrompt, history, { maxTokens: 900, withMeta: true });
+          let content = String(typeof reply === "string" ? reply : (reply && reply.content) || "").trim();
+          const finishReason = typeof reply === "string" ? "" : String((reply && reply.finishReason) || "");
+          // 被长度截断、或者停在“接下来有两件事：”这种半句上，自动补一次，不让它说着说着就没了
+          if (content && (finishReason === "length" || helpLooksUnfinished(content))) {
+            try {
+              const followUp = history.concat([
+                { role: "assistant", content },
+                { role: "user", content: "（接着上面没说完的地方说完，别重复前面的话，也别重新开头。）" },
+              ]);
+              const more = await requestChatCompletion(config, systemPrompt, followUp, { maxTokens: 700, withMeta: true });
+              const moreText = String(typeof more === "string" ? more : (more && more.content) || "").trim();
+              if (moreText) {
+                let cut = 0;
+                for (let n = Math.min(24, moreText.length); n >= 6; n -= 1) {
+                  if (content.slice(-n) === moreText.slice(0, n)) {
+                    cut = n;
+                    break;
+                  }
+                }
+                content = (content + moreText.slice(cut)).replace(/\s+/g, " ").trim();
+              }
+            } catch (error) {
+              /* 补不上就用手上这段，至少前面是完整的 */
+            }
+          }
           helpMessages.push({
             role: "assistant",
-            content: (content || "我在，你慢慢说。").slice(0, 1200),
+            content: (content || "我在，你慢慢说。").slice(0, 2000),
             at: Date.now(),
           });
           saveHelpTalk(topicId, helpMessages);
