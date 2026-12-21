@@ -3356,7 +3356,7 @@
       </form>
     </div>
 
-      <div id="chatSafeModal" class="chat-safe" hidden>
+      <div id="chatSafeModal" class="chat-safe app-overlay" hidden>
         <section class="chat-safe-card" role="alertdialog" aria-modal="true" aria-labelledby="chatSafeTitle">
           <h2 id="chatSafeTitle" class="chat-safe-title">先别一个人待着</h2>
           <p class="chat-safe-text">如果你已经受伤，先确认你现在安不安全、身边有没有人。</p>
@@ -9526,6 +9526,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         // 桌面在场时，下面的游戏整块退出键盘焦点，也不会被误触
         Array.from(document.body.children).forEach((node) => {
           if (node === launcherRoot) return;
+          if (node.classList && node.classList.contains("app-overlay")) return;
           if (node.tagName === "SCRIPT" || node.tagName === "AUDIO") return;
           if (visible) node.setAttribute("inert", "");
           else node.removeAttribute("inert");
@@ -9677,6 +9678,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
         Array.from(document.body.children).forEach((node) => {
           if (node === launcherRoot) return;
           if (node.classList && node.classList.contains("app-window")) return;
+          if (node.classList && node.classList.contains("app-overlay")) return;
           if (node.tagName === "SCRIPT" || node.tagName === "AUDIO") return;
           if (!node.setAttribute) return;
           if (on) node.setAttribute("inert", "");
@@ -10352,6 +10354,7 @@ if (gameState.eventCg && !nextLine.week1EventCG) {
       function openChatSafeModal() {
         const panel = document.getElementById("chatSafeModal");
         if (!panel) return;
+        panel.removeAttribute("inert");
         panel.hidden = false;
       }
 
